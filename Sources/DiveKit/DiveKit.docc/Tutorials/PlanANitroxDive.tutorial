@@ -114,9 +114,10 @@
             }
 
             @Step {
-                Calculate the respiratory minute volume (RMV), the volume of gas
-                used per minute at the surface. About 13.3 liters per minute
-                applies to any tank.
+                Calculate the respiratory minute volume (RMV) from the 140 bar
+                the logged dive used. RMV is the volume of gas used per minute
+                at the surface, so its 13.3 liters per minute applies to any
+                tank.
 
                 @Code(name: "DivePlan.swift", file: "plan-03-03.swift")
             }
