@@ -176,4 +176,36 @@
             }
         }
     }
+
+    @Section(title: "Handle Invalid Input") {
+        @ContentAndMedia {
+            Values typed by a diver can be wrong. DiveKit validates its inputs
+            and throws `DiveKit.Error`, so a planning app can explain the
+            problem instead of producing a bad plan.
+        }
+
+        @Steps {
+            @Step {
+                In a new file, write a function that creates enriched air from
+                an oxygen fraction the diver enters. Catch the error and show
+                its localized description.
+
+                @Code(name: "OxygenInput.swift", file: "plan-05-01.swift")
+            }
+
+            @Step {
+                A common mistake is entering a percentage, such as 32, instead of
+                a fraction. Switch over the error to recognize a value above the
+                upper bound and give a more helpful message.
+
+                @Code(name: "OxygenInput.swift", file: "plan-05-02.swift")
+            }
+
+            @Step {
+                Try it with 32. The function prints the hint and returns `nil`.
+
+                @Code(name: "OxygenInput.swift", file: "plan-05-03.swift")
+            }
+        }
+    }
 }
