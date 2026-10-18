@@ -16,8 +16,8 @@ numeric presentation. Format-style locale controls string-catalog lookup,
 plural selection, and numeric formatting for that formatting operation.
 
 ```swift
-let pressureIncrease = Depth(33)
-let formattedPressureIncrease = pressureIncrease.formatted(
+let maximumDepth = Depth(33)
+let formattedMaximumDepth = maximumDepth.formatted(
     .depth(.feet, style: .short)
         .precision(.fractionLength(1))
         .locale(Locale(identifier: "en_US")))
