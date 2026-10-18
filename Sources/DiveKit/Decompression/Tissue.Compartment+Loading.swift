@@ -24,8 +24,11 @@ public extension Tissue.Compartment {
     ///
     /// ```swift
     /// switch try compartment.loaded(
-    ///     for: .init(2),
-    ///     inspired: try .init(of: .nitrogen, from: .init(0.74), to: .init(2.45))) {
+    ///     for: Minutes(2),
+    ///     inspired: try Tissue.Inspired(
+    ///         of: .nitrogen,
+    ///         from: PartialPressure<Nitrogen>(0.74),
+    ///         to: PartialPressure<Nitrogen>(2.45))) {
     /// case .tracked(let loaded):
     ///     compartment = loaded
     /// case .untracked(let loaded, let gases):

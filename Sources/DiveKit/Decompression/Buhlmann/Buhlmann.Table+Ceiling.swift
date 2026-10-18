@@ -38,8 +38,8 @@ public extension Buhlmann.Table {
     /// ```swift
     /// let ceiling = try Buhlmann.Table.zhl16c.ceiling(
     ///     of: compartments,
-    ///     gradientFactor: try .init(0.85),
-    ///     configuration: .init(units: .metric, water: .salt))
+    ///     gradientFactor: try GradientFactor(0.85),
+    ///     configuration: Configuration(units: .metric, water: .salt))
     /// ```
     ///
     /// - Warning: See ``Buhlmann`` before relying on this model.

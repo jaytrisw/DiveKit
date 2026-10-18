@@ -47,13 +47,14 @@ public extension Buhlmann.Table {
     ///   an invalid tension.
     ///
     /// ```swift
-    /// let compartments = try Buhlmann.Table.zhl16c.compartments(nitrogen: .init(0.74))
+    /// let compartments = try Buhlmann.Table.zhl16c.compartments(
+    ///     nitrogen: PartialPressure<Nitrogen>(0.74))
     /// let limit = try Buhlmann.Table.zhl16c.noDecompressionLimit(
     ///     of: compartments,
-    ///     at: .init(30),
+    ///     at: Depth(30),
     ///     breathing: .air,
-    ///     gradientFactor: try .init(0.85),
-    ///     configuration: .init(units: .metric, water: .salt))
+    ///     gradientFactor: try GradientFactor(0.85),
+    ///     configuration: Configuration(units: .metric, water: .salt))
     /// ```
     ///
     /// - Warning: See ``Buhlmann`` before relying on this model.

@@ -74,12 +74,20 @@ public extension Buhlmann.Table {
     /// ```swift
     /// let schedule = try Buhlmann.Table.zhl16c.schedule(
     ///     of: compartments,
-    ///     from: .init(40),
+    ///     from: Depth(40),
     ///     breathing: try .enrichedAir(0.21),
-    ///     switches: [.init(21): try .enrichedAir(0.5), .init(6): try .enrichedAir(1)],
-    ///     gradientFactors: try .init(low: try .init(0.3), high: try .init(0.85)),
-    ///     ascent: try .init(rate: .init(9), stopInterval: .init(3), lastStop: .init(3)),
-    ///     configuration: .init(units: .metric, water: .salt))
+    ///     switches: [
+    ///         Depth(21): try .enrichedAir(0.5),
+    ///         Depth(6): try .enrichedAir(1)
+    ///     ],
+    ///     gradientFactors: try GradientFactors(
+    ///         low: try GradientFactor(0.3),
+    ///         high: try GradientFactor(0.85)),
+    ///     ascent: try AscentProfile(
+    ///         rate: Rate<Depth>(9),
+    ///         stopInterval: Depth(3),
+    ///         lastStop: Depth(3)),
+    ///     configuration: Configuration(units: .metric, water: .salt))
     /// ```
     ///
     /// - Warning: See ``Buhlmann`` before relying on this model.
