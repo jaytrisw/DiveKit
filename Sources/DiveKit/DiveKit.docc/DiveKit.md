@@ -1,4 +1,4 @@
-# DiveKit
+# ``DiveKit``
 
 Build diving calculations with typed values, validated gas blends, localized units, and domain-specific errors.
 
