@@ -29,7 +29,7 @@ public extension Buhlmann.Table {
     ///   - depth: The depth, in the configured units.
     ///   - blend: The breathing gas.
     ///   - gradientFactor: The gradient factor. Defaults to
-    ///     ``GradientFactor/full``.
+    ///     ``/DiveKitCore/GradientFactor/full``.
     ///   - waterVapor: The alveolar water vapor pressure in atmospheres.
     ///     Defaults to ``Tissue/alveolarWaterVapor``.
     ///   - configuration: The units and water used to convert depth to pressure.

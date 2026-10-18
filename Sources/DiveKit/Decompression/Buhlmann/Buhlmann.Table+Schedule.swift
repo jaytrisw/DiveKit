@@ -23,9 +23,9 @@ public extension Buhlmann.Table {
     ///    to the high value at the surface. From the first stop on, gases are
     ///    switched at the first stop at or above their switch depths.
     ///
-    /// Stops after the first are at ``AscentProfile/lastStop`` and every
-    /// ``AscentProfile/stopInterval`` below it; the free ascent never goes
-    /// shallower than the last stop.
+    /// Stops after the first are at ``/DiveKitCore/AscentProfile/lastStop``
+    /// and every ``/DiveKitCore/AscentProfile/stopInterval`` below it; the free
+    /// ascent never goes shallower than the last stop.
     ///
     /// A gas whose switch depth is at or deeper than `depth` is breathed from
     /// the start instead of `blend`; if there are several, the shallowest is
@@ -53,7 +53,7 @@ public extension Buhlmann.Table {
     ///   - blend: The gas breathed at the start of the ascent.
     ///   - switches: Gases to switch to, keyed by switch depth in the configured units.
     ///   - gradientFactors: The gradient factors. Defaults to
-    ///     ``GradientFactors/full``.
+    ///     ``/DiveKitCore/GradientFactors/full``.
     ///   - ascent: The ascent rate and stop depths.
     ///   - waterVapor: The alveolar water vapor pressure in atmospheres.
     ///     Defaults to ``Tissue/alveolarWaterVapor``.
