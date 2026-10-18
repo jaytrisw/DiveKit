@@ -32,12 +32,12 @@ let calculator = BuhlmannCalculator(configuration: configuration)
 let tissues = try calculator.loaded(
     try calculator.surfaceTissues(),
     through: [
-        try DiveSegment(start: .init(0), end: .init(40), duration: .init(2), blend: .air),
-        try DiveSegment(start: .init(40), end: .init(40), duration: .init(25), blend: .air)
+        try DiveSegment(start: Depth(0), end: Depth(40), duration: Minutes(2), blend: .air),
+        try DiveSegment(start: Depth(40), end: Depth(40), duration: Minutes(25), blend: .air)
     ])
 let schedule = try calculator.schedule(
     of: tissues,
-    from: .init(40),
+    from: Depth(40),
     breathing: .air,
     switchingTo: [try .enrichedAir(0.5)])
 ```
@@ -46,8 +46,13 @@ Change the gradient factors, ascent rate, and stop depths through `BuhlmannCalcu
 
 ```swift
 var settings = BuhlmannCalculator.Settings.defaults(for: .metric)
-settings.gradientFactors = try .init(low: try .init(0.3), high: try .init(0.85))
-settings.ascent = try AscentProfile(rate: .init(9), stopInterval: .init(3), lastStop: .init(3))
+settings.gradientFactors = try GradientFactors(
+    low: try GradientFactor(0.3),
+    high: try GradientFactor(0.85))
+settings.ascent = try AscentProfile(
+    rate: Rate<Depth>(9),
+    stopInterval: Depth(3),
+    lastStop: Depth(3))
 let customCalculator = BuhlmannCalculator(configuration: configuration, settings: settings)
 ```
 
