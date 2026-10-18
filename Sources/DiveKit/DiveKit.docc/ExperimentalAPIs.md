@@ -27,7 +27,8 @@ They stay experimental until they have been validated. Each symbol's own documen
 ```swift
 @_spi(Experimental) import DiveKit
 
-let calculator = BuhlmannCalculator(configuration: .init(units: .metric, water: .salt))
+let configuration = Configuration(units: .metric, water: .salt)
+let calculator = BuhlmannCalculator(configuration: configuration)
 let tissues = try calculator.loaded(
     try calculator.surfaceTissues(),
     through: [
@@ -47,7 +48,7 @@ Change the gradient factors, ascent rate, and stop depths through `BuhlmannCalcu
 var settings = BuhlmannCalculator.Settings.defaults(for: .metric)
 settings.gradientFactors = try .init(low: try .init(0.3), high: try .init(0.85))
 settings.ascent = try AscentProfile(rate: .init(9), stopInterval: .init(3), lastStop: .init(3))
-let calculator = BuhlmannCalculator(configuration: configuration, settings: settings)
+let customCalculator = BuhlmannCalculator(configuration: configuration, settings: settings)
 ```
 
 The calculator is built on lower-level building blocks that are also available: `Tissue` for compartment loading with the Schreiner and Haldane equations, and `Buhlmann.Table` for coefficient tables, ceilings, no-decompression limits, and schedules on compartments loaded by hand.
@@ -67,6 +68,7 @@ let trimix = try Blend.trimix(oxygen: 0.18, helium: 0.45)
 `GasCalculator.equivalentNarcoticDepth(for:with:treating:)` calculates END from each gas's narcotic potency. Oxygen is not narcotic by default; pass `.narcotic(.oxygen)` to treat it as narcotic, as many agencies do.
 
 ```swift
+let gasCalculator = GasCalculator(configuration: configuration)
 let end = try gasCalculator.equivalentNarcoticDepth(
     for: 60,
     with: trimix,

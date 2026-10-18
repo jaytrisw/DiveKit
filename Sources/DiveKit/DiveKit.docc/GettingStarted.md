@@ -100,3 +100,4 @@ let formattedDepth = depth.formatted(.depth(.meters, style: .short))
 - <doc:GasBlends>
 - <doc:Localization>
 - <doc:Errors>
+- <doc:ExperimentalAPIs>
