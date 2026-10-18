@@ -29,22 +29,32 @@ func printGaugePressure(at depth: Depth, configuration: Configuration) {
 - `tank` for tank size validation failures.
 - `gas` for gases that are invalid for an operation, such as a metabolic gas in a tissue compartment, or a gas whose half-time a decompression table has no coefficients for.
 
-## Localized Descriptions
-
-`DiveKit.Error` conforms to `LocalizedError` through DiveKit's localization support.
+Each case carries a payload that describes the failure, and the `CallSite`
+where it occurred. Switch over the cases to respond to specific failures.
 
 ```swift
-func localizedErrorMessage(for depth: Depth, configuration: Configuration) -> String? {
-    let physicsCalculator = PhysicsCalculator(configuration: configuration)
-
-    do {
-        _ = try physicsCalculator.gaugePressure(at: depth)
-        return nil
-    } catch {
-        return error.localizedDescription
+func message(for error: DiveKit.Error) -> String {
+    switch error {
+        case .negative(.depth(let depth), _):
+            "Depth \(depth.value) must not be negative."
+        case .range(.lowerBound(let provided, let expected), _):
+            "\(provided) must be above \(expected)."
+        case .blend(.totalPressure(let total, _), _):
+            "The blend's fractions total \(total), not 1."
+        case .negative(_, let callSite),
+             .range(_, let callSite),
+             .blend(_, let callSite),
+             .tank(_, let callSite),
+             .gas(_, let callSite):
+            "\(error.localizedDescription) (\(callSite))"
     }
 }
 ```
+
+## Localized Descriptions
+
+`DiveKit.Error` conforms to `LocalizedError` through DiveKit's localization
+support, so `localizedDescription` returns a localized message for every case.
 
 ## Topics
 
