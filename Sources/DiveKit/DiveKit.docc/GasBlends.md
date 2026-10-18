@@ -22,6 +22,40 @@ let nitrox32 = try Blend<Unblended>()
 
 The total fractional pressure must equal `1`, within `1e-12` so that floating-point rounding in sums such as Tx 18/35 is accepted.
 
+## Edit a Blend
+
+An unblended mix can be changed in place with `add(_:pressure:)`,
+`update(_:pressure:)`, and `fill(with:)`.
+
+```swift
+var mix = Blend<Unblended>()
+try mix.add(Oxygen(), pressure: 0.21)
+try mix.update(Oxygen(), pressure: 0.32)
+try mix.fill(with: Nitrogen())
+
+let nitrox32 = try mix.blend()
+```
+
+`add` throws `DiveKit.Error` if the blend already contains the gas, and
+`update` throws if the blend does not contain it. Both throw if the fractional
+pressure is not within `0...1`. `fill(with:)` sets the gas to whatever fraction
+brings the total to `1`, replacing the gas's current fraction if the blend
+already contains it.
+
+`adding(_:pressure:)`, `updating(_:pressure:)`, and `filling(with:)` follow the
+same rules but return a new blend, so they can be chained. The add and update
+methods also accept a `FractionalPressure` in place of a gas and a pressure.
+
+```swift
+let nitrox36 = try mix
+    .updating(Oxygen(), pressure: 0.36)
+    .filling(with: Nitrogen())
+    .blend()
+```
+
+Use `totalPressure` and `fractionalPressure(of:)` to inspect a mix before
+blending it.
+
 ## Use Fractional Pressures
 
 Create validated fractional pressures with `FractionalPressure(of:fractionalPressure:)`.
