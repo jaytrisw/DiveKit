@@ -107,70 +107,11 @@ jobs:
         run: |
           set -euo pipefail
 
-          VERSION="$DOCUMENTATION_VERSION"
-
           OUTPUT_DIR=".build/docc"
-          WORK_DIR=".build/docc-work"
-          rm -rf "$OUTPUT_DIR" "$WORK_DIR"
 
-          # swift-docc-plugin can't include SPI symbols, so build the symbol
-          # graphs directly. SPI symbols are published so the experimental APIs
-          # are documented; DocC badges them as SPI. The default build system
-          # ignores --include-spi-symbols, so this uses the native one.
-          set +e
-          swift package \
-            --scratch-path "$WORK_DIR/build" \
-            --build-system native \
-            dump-symbol-graph \
-            --include-spi-symbols \
-            --emit-extension-block-symbols
-          DUMP_SYMBOL_GRAPH_STATUS=$?
-          set -e
-
-          SYMBOL_GRAPH_DIR="$(find "$WORK_DIR/build" -type d -name symbolgraph -print -quit)"
-
-          # The dump also tries the test module and fails on it, so check for
-          # the graphs this build needs rather than the exit status.
-          for module in DiveKit DiveKitCore DiveKitLocalization; do
-            if [[ ! -f "$SYMBOL_GRAPH_DIR/$module.symbols.json" ]]; then
-              echo "Missing $module symbol graph; dump-symbol-graph exited with status ${DUMP_SYMBOL_GRAPH_STATUS}."
-              exit 1
-            fi
-          done
-
-          # Build each module separately, linking each to the archives of the
-          # modules it depends on, then merge them. A single build fed every
-          # module's symbol graphs drops the DocC catalog's articles.
-          convert() {
-            local module="$1"
-            shift
-            mkdir -p "$WORK_DIR/graphs/$module"
-            cp "$SYMBOL_GRAPH_DIR/$module".symbols.json "$SYMBOL_GRAPH_DIR/$module"@*.symbols.json "$WORK_DIR/graphs/$module/"
-            xcrun docc convert "$@" \
-              --additional-symbol-graph-dir "$WORK_DIR/graphs/$module" \
-              --fallback-display-name "$module" \
-              --fallback-bundle-identifier "$module" \
-              --fallback-bundle-version "$VERSION" \
-              --enable-experimental-external-link-support \
-              --transform-for-static-hosting \
-              --hosting-base-path "/${{ github.event.repository.name }}" \
-              --output-path "$WORK_DIR/$module.doccarchive"
-          }
-
-          shopt -s nullglob
-          convert DiveKitCore
-          convert DiveKitLocalization \
-            --dependency "$WORK_DIR/DiveKitCore.doccarchive"
-          convert DiveKit Sources/DiveKit/DiveKit.docc \
-            --dependency "$WORK_DIR/DiveKitCore.doccarchive" \
-            --dependency "$WORK_DIR/DiveKitLocalization.doccarchive"
-
-          xcrun docc merge \
-            "$WORK_DIR/DiveKit.doccarchive" \
-            "$WORK_DIR/DiveKitCore.doccarchive" \
-            "$WORK_DIR/DiveKitLocalization.doccarchive" \
-            --synthesized-landing-page-name DiveKit \
-            --synthesized-landing-page-kind Package \
+          Scripts/build-documentation.sh \
+            --version "$DOCUMENTATION_VERSION" \
+            --hosting-base-path "/${{ github.event.repository.name }}" \
             --output-path "$OUTPUT_DIR"
 
           touch "$OUTPUT_DIR/.nojekyll"
