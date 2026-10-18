@@ -44,7 +44,51 @@ let partialPressure = try gasCalculator.partialPressure(
 
 Use ``GasCalculator/bestBlend(for:partialPressure:using:)``, ``GasCalculator/maximumOperatingDepth(for:in:)``, and ``GasCalculator/equivalentAirDepth(for:with:)`` for planning calculations.
 
-Use ``GasCalculator/surfaceAirConsumption(at:for:start:end:using:)`` and ``GasCalculator/respiratoryMinuteVolume(at:for:consuming:with:using:)`` for gas consumption calculations.
+## Gas Consumption Calculations
+
+``GasCalculator/surfaceAirConsumption(at:for:start:end:using:)`` calculates a
+surface air consumption (SAC) rate, the tank pressure used per minute at the
+surface, from the pressure used at a depth.
+
+```swift
+let surfaceAirConsumption = try gasCalculator.surfaceAirConsumption(
+    at: 66,
+    for: 30,
+    start: 3000,
+    end: 1500,
+    using: physicsCalculator)
+```
+
+Respiratory minute volume (RMV) is the volume of gas used per minute at the
+surface, so it also needs the size of the tank the pressure was drawn from.
+`Tank.cubicFeet(_:ratedPressure:with:)` creates a tank rated by its surface gas
+capacity and rated pressure.
+
+```swift
+let aluminum80 = Tank.cubicFeet(80, ratedPressure: 3000, with: .air)
+
+let respiratoryMinuteVolume = try gasCalculator.respiratoryMinuteVolume(
+    at: 66,
+    for: 30,
+    consuming: 1500,
+    with: aluminum80,
+    using: physicsCalculator)
+```
+
+Describe a liter tank by its internal water capacity with a `Tank.Size`. The
+rated pressure of a liter tank does not affect RMV. `Tank(blend:size:)` also
+accepts an unblended mix and throws `DiveKit.Error` if the mix fails blend
+validation.
+
+```swift
+let steel12 = Tank(
+    blend: try Blend.enrichedAir(0.32),
+    size: Tank.Size(volume: 12, ratedPressure: 232, unit: .liters))
+```
+
+Each calculation converts the tank's units to the configuration's unit system,
+so a liter tank works with an imperial configuration and a cubic-foot tank with
+a metric one.
 
 ## Buoyancy Calculations
 
@@ -80,3 +124,8 @@ Weight and volume inputs must be nonnegative.
 - ``/DiveKitCore/DecimalResult``
 - ``/DiveKitCore/ResultRepresentable``
 - ``/DiveKitCore/DecimalResultRepresentable``
+
+### Gas Consumption
+
+- ``/DiveKitCore/Tank``
+- ``/DiveKitCore/Tank/Size``
