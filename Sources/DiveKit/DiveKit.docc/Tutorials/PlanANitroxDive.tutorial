@@ -143,4 +143,37 @@
             }
         }
     }
+
+    @Section(title: "Present the Plan") {
+        @ContentAndMedia {
+            Format the results with localized units so the plan reads naturally
+            in the diver's language and unit system.
+        }
+
+        @Steps {
+            @Step {
+                Format the maximum operating depth. A calculation's result holds
+                the value and its unit, so wrap the value in `Depth` and format
+                it with the result's unit.
+
+                @Code(name: "DivePlan.swift", file: "plan-04-01.swift")
+            }
+
+            @Step {
+                Format the RMV as a rate, limited to one decimal place.
+
+                @Code(name: "DivePlan.swift", file: "plan-04-02.swift")
+            }
+
+            @Step {
+                Format the gas needed in the configuration's volume unit, then
+                print the plan.
+
+                In English, the plan prints a maximum depth of 33.75 m, a
+                breathing rate of 13.3 l/min, and 1,333 l of gas needed.
+
+                @Code(name: "DivePlan.swift", file: "plan-04-03.swift")
+            }
+        }
+    }
 }
