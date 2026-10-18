@@ -12,7 +12,9 @@ public extension GradientFactors {
     /// - Throws: `Error.range` if `low` is greater than `high`.
     ///
     /// ```swift
-    /// let gradientFactors = try GradientFactors(low: try .init(0.3), high: try .init(0.85))
+    /// let gradientFactors = try GradientFactors(
+    ///     low: try GradientFactor(0.3),
+    ///     high: try GradientFactor(0.85))
     /// ```
     ///
     /// - Warning: See ``Buhlmann`` before relying on this model.
