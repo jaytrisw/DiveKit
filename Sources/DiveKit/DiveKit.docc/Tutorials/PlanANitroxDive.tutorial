@@ -38,4 +38,54 @@
             }
         }
     }
+
+    @Section(title: "Check the Gas") {
+        @ContentAndMedia {
+            Nitrox carries more oxygen than air, which limits how deep it can be
+            breathed. Check that nitrox 32 suits the planned depth, then see how
+            it compares to air.
+        }
+
+        @Steps {
+            @Step {
+                Create nitrox 32, a blend of 32% oxygen with nitrogen as the
+                rest.
+
+                @Code(name: "DivePlan.swift", file: "plan-02-01.swift")
+            }
+
+            @Step {
+                Calculate the blend's maximum operating depth, the depth at
+                which its oxygen reaches a partial pressure of 1.4. For nitrox
+                32 in salt water, that's 33.75 meters.
+
+                Each calculation returns a `Calculation` that keeps the result
+                together with the configuration that produced it.
+
+                @Code(name: "DivePlan.swift", file: "plan-02-02.swift")
+            }
+
+            @Step {
+                Compare the planned depth with the maximum operating depth. At
+                30 meters, the plan is within the limit.
+
+                @Code(name: "DivePlan.swift", file: "plan-02-03.swift")
+            }
+
+            @Step {
+                Calculate the oxygen partial pressure at the planned depth. At
+                30 meters, nitrox 32 gives 1.28.
+
+                @Code(name: "DivePlan.swift", file: "plan-02-04.swift")
+            }
+
+            @Step {
+                Calculate the equivalent air depth, the depth at which air has
+                the same nitrogen partial pressure. At about 24.4 meters, the
+                planned dive carries the nitrogen load of a shallower air dive.
+
+                @Code(name: "DivePlan.swift", file: "plan-02-05.swift")
+            }
+        }
+    }
 }
