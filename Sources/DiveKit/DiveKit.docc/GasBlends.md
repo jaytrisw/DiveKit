@@ -44,23 +44,23 @@ let air = Blend.air
 let ean32 = try Blend.enrichedAir(0.32)
 ```
 
-## Additional API Names
+## Topics
 
 ### Blend Types
 
-- `Blend`
-- `BlendState`
-- `Blended`
-- `Unblended`
+- ``/DiveKitCore/Blend``
+- ``/DiveKitCore/BlendState``
+- ``/DiveKitCore/Blended``
+- ``/DiveKitCore/Unblended``
 
 ### Gas Types
 
-- `GasRepresentable`
-- `Oxygen`
-- `Nitrogen`
-- `NarcoticPotency`
+- ``/DiveKitCore/GasRepresentable``
+- ``/DiveKitCore/Oxygen``
+- ``/DiveKitCore/Nitrogen``
+- ``/DiveKitCore/NarcoticPotency``
 
 ### Fractional Pressure
 
-- `FractionalPressure`
-- `PartialPressure`
+- ``/DiveKitCore/FractionalPressure``
+- ``/DiveKitCore/PartialPressure``

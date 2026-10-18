@@ -82,59 +82,6 @@ DiveKit's calculations have not been validated for planning real dives. Do not u
 - **Ideal gas.** Respiratory minute volume treats gas as ideal, with no compressibility factor, which overstates the gas in a high-pressure cylinder by several percent.
 - **Unit conventions.** Metric salt water uses 10 m and imperial salt water 33 ft per atmosphere. These differ by about 0.6%, so the same dive gives slightly different results in each unit system.
 
-## Additional API Names
-
-### Essentials
-
-- `Configuration`
-- `Units`
-- `Water`
-
-### Calculations
-
-- `Calculation`
-- `PhysicsCalculating`
-- `GasCalculating`
-- `BuoyancyCalculating`
-
-### Domain Values
-
-- `Depth`
-- `Mass`
-- `Minutes`
-- `Pressure`
-- `Volume`
-- `Rate`
-- `PartialPressure`
-- `FractionalPressure`
-- `Buoyancy`
-- `Object`
-- `Tank`
-
-### Gas Blends
-
-- `Blend`
-- `BlendState`
-- `Blended`
-- `Unblended`
-- `GasRepresentable`
-- `Oxygen`
-- `Nitrogen`
-- `NarcoticPotency`
-
-### Localization
-
-- `LocalizationStyle`
-- `LocalizationComponent`
-- `LocalizationProviding`
-- `DecimalUnitLocalizable`
-- `DecimalUnitFormatStyle`
-
-### Errors
-
-- `Error`
-- `CallSite`
-
 ## Topics
 
 ### Articles
@@ -151,3 +98,54 @@ DiveKit's calculations have not been validated for planning real dives. Do not u
 - ``PhysicsCalculator``
 - ``GasCalculator``
 - ``BuoyancyCalculator``
+
+### Essentials
+
+- ``/DiveKitCore/Configuration``
+- ``/DiveKitCore/Units``
+- ``/DiveKitCore/Water``
+
+### Calculations
+
+- ``/DiveKitCore/Calculation``
+- ``/DiveKitCore/PhysicsCalculating``
+- ``/DiveKitCore/GasCalculating``
+- ``/DiveKitCore/BuoyancyCalculating``
+
+### Domain Values
+
+- ``/DiveKitCore/Depth``
+- ``/DiveKitCore/Mass``
+- ``/DiveKitCore/Minutes``
+- ``/DiveKitCore/Pressure``
+- ``/DiveKitCore/Volume``
+- ``/DiveKitCore/Rate``
+- ``/DiveKitCore/PartialPressure``
+- ``/DiveKitCore/FractionalPressure``
+- ``/DiveKitCore/Buoyancy``
+- ``/DiveKitCore/Object``
+- ``/DiveKitCore/Tank``
+
+### Gas Blends
+
+- ``/DiveKitCore/Blend``
+- ``/DiveKitCore/BlendState``
+- ``/DiveKitCore/Blended``
+- ``/DiveKitCore/Unblended``
+- ``/DiveKitCore/GasRepresentable``
+- ``/DiveKitCore/Oxygen``
+- ``/DiveKitCore/Nitrogen``
+- ``/DiveKitCore/NarcoticPotency``
+
+### Localization
+
+- ``/DiveKitLocalization/LocalizationStyle``
+- ``/DiveKitLocalization/LocalizationComponent``
+- ``/DiveKitLocalization/LocalizationProviding``
+- ``/DiveKitLocalization/DecimalUnitLocalizable``
+- ``/DiveKitLocalization/DecimalUnitFormatStyle``
+
+### Errors
+
+- ``/DiveKitCore/Error``
+- ``/DiveKitCore/CallSite``

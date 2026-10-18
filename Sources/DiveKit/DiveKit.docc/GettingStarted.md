@@ -80,11 +80,13 @@ let depth = Depth(30)
 let formattedDepth = depth.formatted(.depth(.meters, style: .short))
 ```
 
-## Additional API Names
-
-`Configuration`, `Calculation`, and `Error` are the core names used in this walkthrough.
-
 ## Topics
+
+### Essentials
+
+- ``/DiveKitCore/Configuration``
+- ``/DiveKitCore/Calculation``
+- ``/DiveKitCore/Error``
 
 ### Calculators
 

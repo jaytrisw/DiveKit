@@ -46,9 +46,9 @@ func localizedErrorMessage(for depth: Depth, configuration: Configuration) -> St
 }
 ```
 
-## Additional API Names
+## Topics
 
 ### Error Types
 
-- `Error`
-- `CallSite`
+- ``/DiveKitCore/Error``
+- ``/DiveKitCore/CallSite``

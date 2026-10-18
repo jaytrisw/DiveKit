@@ -133,21 +133,21 @@ Add `--dry-run` to preview the changes without writing. In Xcode, run the plugin
 
 The sync only adds missing keys. When the target catalog doesn't exist, the plugin copies DiveKit's catalog to that path. After that, existing keys are never changed, so the app's overrides and translations survive, but a DiveKit release that changes a default string, adds plural variants, or adds a localization to an existing key is not picked up. Review those keys by hand when updating DiveKit. The README covers projects without a `Package.swift` and catalogs outside the package directory.
 
-## Additional API Names
+## Topics
 
 ### Localization Types
 
-- `Localization`
-- `LocalizationResolver`
-- `LocalizationStyle`
-- `LocalizationComponent`
-- `LocalizationProviding`
-- `LocalizedTitleProviding`
-- `LocalizedDescriptionProviding`
+- ``/DiveKitLocalization/Localization``
+- ``/DiveKitLocalization/LocalizationResolver``
+- ``/DiveKitLocalization/LocalizationStyle``
+- ``/DiveKitLocalization/LocalizationComponent``
+- ``/DiveKitLocalization/LocalizationProviding``
+- ``/DiveKitLocalization/LocalizedTitleProviding``
+- ``/DiveKitLocalization/LocalizedDescriptionProviding``
 
 ### Formatting
 
-- `DecimalUnitLocalizable`
-- `DecimalUnitFormatStyle`
-- `DecimalUnitLocalizable.formatted(_:)`
-- `Double.formatted(_:)`
+- ``/DiveKitLocalization/DecimalUnitLocalizable``
+- ``/DiveKitLocalization/DecimalUnitFormatStyle``
+- ``/DiveKitLocalization/DecimalUnitLocalizable/formatted(_:)``
+- ``/DiveKitLocalization/Swift/Double/formatted(_:)``

@@ -60,10 +60,6 @@ let buoyancy = try buoyancyCalculator.buoyancyOfObject(
 
 Weight and volume inputs must be nonnegative.
 
-## Additional API Names
-
-`PhysicsCalculating`, `GasCalculating`, and `BuoyancyCalculating` describe calculator capabilities. `Calculation`, `DecimalResult`, `ResultRepresentable`, and `DecimalResultRepresentable` describe calculation result values.
-
 ## Topics
 
 ### Calculator Types
@@ -71,3 +67,16 @@ Weight and volume inputs must be nonnegative.
 - ``PhysicsCalculator``
 - ``GasCalculator``
 - ``BuoyancyCalculator``
+
+### Calculator Protocols
+
+- ``/DiveKitCore/PhysicsCalculating``
+- ``/DiveKitCore/GasCalculating``
+- ``/DiveKitCore/BuoyancyCalculating``
+
+### Results
+
+- ``/DiveKitCore/Calculation``
+- ``/DiveKitCore/DecimalResult``
+- ``/DiveKitCore/ResultRepresentable``
+- ``/DiveKitCore/DecimalResultRepresentable``
