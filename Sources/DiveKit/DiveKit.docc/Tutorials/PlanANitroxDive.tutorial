@@ -88,4 +88,59 @@
             }
         }
     }
+
+    @Section(title: "Plan the Gas Supply") {
+        @ContentAndMedia {
+            Use a logged dive to measure how fast the diver breathes, then work
+            out how much gas the planned dive needs and whether the tank holds
+            enough.
+        }
+
+        @Steps {
+            @Step {
+                Calculate the surface air consumption (SAC) rate from a logged
+                dive: 45 minutes at 18 meters, starting at 200 bar and ending at
+                60 bar. The diver used about 1.1 bar per minute at the surface.
+
+                @Code(name: "DivePlan.swift", file: "plan-03-01.swift")
+            }
+
+            @Step {
+                SAC is measured in tank pressure, so it only applies to a tank of
+                the same size. Describe the logged dive's 12-liter steel tank to
+                turn pressure into volume.
+
+                @Code(name: "DivePlan.swift", file: "plan-03-02.swift")
+            }
+
+            @Step {
+                Calculate the respiratory minute volume (RMV), the volume of gas
+                used per minute at the surface. About 13.3 liters per minute
+                applies to any tank.
+
+                @Code(name: "DivePlan.swift", file: "plan-03-03.swift")
+            }
+
+            @Step {
+                At 30 meters, the ambient pressure is 4 atmospheres, so each
+                breath takes four times as much gas as at the surface. Multiply
+                the RMV by the ambient pressure and the planned time: the dive
+                needs about 1,333 liters.
+
+                @Code(name: "DivePlan.swift", file: "plan-03-04.swift")
+            }
+
+            @Step {
+                Compare the gas needed with the tank's gas at a 200-bar fill,
+                keeping a third in reserve. The 1,600 liters available cover the
+                plan.
+
+                DiveKit treats gas as ideal, which overstates the gas in a
+                high-pressure tank by several percent. Leave room for that in a
+                real plan.
+
+                @Code(name: "DivePlan.swift", file: "plan-03-05.swift")
+            }
+        }
+    }
 }
