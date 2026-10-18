@@ -23,14 +23,6 @@ let formattedPressureIncrease = pressureIncrease.formatted(
         .locale(Locale(identifier: "en_US")))
 ```
 
-## Format Raw Values
-
-Format a raw `Double` when the format style supplies the domain type.
-
-```swift
-let formattedDepth = 30.0.formatted(.depth(.meters, style: .full))
-```
-
 ## Format Rates
 
 Rates use the base unit they are measured per minute in.
@@ -150,4 +142,3 @@ The sync only adds missing keys. When the target catalog doesn't exist, the plug
 - ``/DiveKitLocalization/DecimalUnitLocalizable``
 - ``/DiveKitLocalization/DecimalUnitFormatStyle``
 - ``/DiveKitLocalization/DecimalUnitLocalizable/formatted(_:)``
-- ``/DiveKitLocalization/Swift/Double/formatted(_:)``
