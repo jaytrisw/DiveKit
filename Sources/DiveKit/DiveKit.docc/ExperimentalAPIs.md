@@ -4,7 +4,7 @@ Opt in to decompression, trimix, and narcotic-depth calculations that have not b
 
 ## Overview
 
-Some DiveKit APIs are marked `@_spi(Experimental)`. They are public and ship in releases, but they don't appear in this documentation, and a client must opt in to use them:
+Some DiveKit APIs are marked `@_spi(Experimental)`. They are public, ship in releases, and are documented here, but a client must opt in to use them:
 
 ```swift
 @_spi(Experimental) import DiveKit
@@ -12,7 +12,7 @@ Some DiveKit APIs are marked `@_spi(Experimental)`. They are public and ship in 
 
 > Warning: These calculations have not been validated for planning real dives. Do not use them as a substitute for a dive computer, published tables, or training.
 
-They stay experimental until they have been validated. Each symbol's own documentation, available in Xcode's Quick Help after opting in, describes its inputs, errors, and limitations.
+They stay experimental until they have been validated. Each symbol's own documentation, listed below and available in Xcode's Quick Help after opting in, describes its inputs, errors, and limitations. Symbols declared in DiveKit carry an SPI badge.
 
 ## What Is Experimental
 
@@ -78,3 +78,33 @@ let end = try gasCalculator.equivalentNarcoticDepth(
 ## Limitations
 
 The limitations in <doc:DiveKit> apply here too. In particular, surface pressure is fixed at one atmosphere, so at altitude no-decompression limits are too long and ceilings too shallow.
+
+## Topics
+
+### Decompression
+
+- ``BuhlmannCalculator``
+- ``/DiveKitCore/DecompressionCalculating``
+- ``/DiveKitCore/DiveSegment``
+- ``/DiveKitCore/DecompressionSchedule``
+- ``/DiveKitCore/NoDecompressionLimit``
+- ``/DiveKitCore/GradientFactors``
+- ``/DiveKitCore/GradientFactor``
+- ``/DiveKitCore/AscentProfile``
+
+### Decompression Building Blocks
+
+- ``Tissue``
+- ``Buhlmann``
+
+### Helium and Trimix
+
+- ``/DiveKitCore/Helium``
+- ``DiveKitCore/GasRepresentable/helium``
+- ``DiveKitCore/Blend/trimix(oxygen:helium:)``
+
+### Equivalent Narcotic Depth
+
+- ``GasCalculator/equivalentNarcoticDepth(for:with:treating:)-(_,Blend<Blended>,_)``
+- ``GasCalculator/equivalentNarcoticDepth(for:with:treating:)-(_,Blend<Unblended>,_)``
+- ``NarcoticTreatment``
