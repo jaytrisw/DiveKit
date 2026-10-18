@@ -1,0 +1,41 @@
+@Tutorial(time: 20) {
+    @Intro(title: "Plan a Nitrox Dive") {
+        Check that a nitrox blend suits a planned depth, work out how much gas
+        the dive needs, and present the plan with localized units.
+
+        > Warning: DiveKit's calculations have not been validated for planning
+        > real dives. Do not use them as a substitute for a dive computer,
+        > published tables, or training.
+    }
+
+    @Section(title: "Set Up the Plan") {
+        @ContentAndMedia {
+            Every DiveKit calculation starts from a configuration that chooses
+            the unit system and water model. Create one, the calculators that
+            use it, and the depth and time of the planned dive.
+        }
+
+        @Steps {
+            @Step {
+                Import DiveKit and create a configuration for metric units in
+                salt water.
+
+                @Code(name: "DivePlan.swift", file: "plan-01-01.swift")
+            }
+
+            @Step {
+                Create a physics calculator for pressures and a gas calculator
+                for gas planning, both with the same configuration.
+
+                @Code(name: "DivePlan.swift", file: "plan-01-02.swift")
+            }
+
+            @Step {
+                Describe the planned dive: 30 meters for 25 minutes. `Depth` and
+                `Minutes` keep each value's meaning in its type.
+
+                @Code(name: "DivePlan.swift", file: "plan-01-03.swift")
+            }
+        }
+    }
+}

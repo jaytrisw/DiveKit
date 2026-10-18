@@ -1,0 +1,15 @@
+@Tutorials(name: "DiveKit") {
+    @Intro(title: "Plan Dives with DiveKit") {
+        Work through a dive plan step by step, from choosing a gas to presenting
+        the results.
+    }
+
+    @Chapter(name: "Planning") {
+        Use DiveKit's calculators to check a gas and plan the gas supply for a
+        recreational nitrox dive.
+
+        @Image(source: "divekit-logo.png", alt: "The DiveKit logo.")
+
+        @TutorialReference(tutorial: "doc:PlanANitroxDive")
+    }
+}

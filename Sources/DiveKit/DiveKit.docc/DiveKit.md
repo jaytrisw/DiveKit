@@ -31,6 +31,10 @@ DiveKit's calculations have not been validated for planning real dives. Do not u
 
 ## Topics
 
+### Tutorials
+
+- <doc:PlanANitroxDive>
+
 ### Articles
 
 - <doc:GettingStarted>
