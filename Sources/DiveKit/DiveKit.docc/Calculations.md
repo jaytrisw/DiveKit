@@ -42,7 +42,7 @@ let partialPressure = try gasCalculator.partialPressure(
     using: physicsCalculator)
 ```
 
-Use ``GasCalculator/bestBlend(for:partialPressure:using:)``, ``GasCalculator/maximumOperatingDepth(for:in:)``, and ``GasCalculator/equivalentAirDepth(for:with:)`` for planning calculations.
+Use ``GasCalculator/bestBlend(for:partialPressure:using:)``, ``GasCalculator/maximumOperatingDepth(for:in:)``, and ``GasCalculator/equivalentAirDepth(for:with:)`` for planning calculations. For an example, see <doc:GasBlends#Find-the-Best-Blend>.
 
 ## Gas Consumption Calculations
 
@@ -103,6 +103,35 @@ let buoyancy = try buoyancyCalculator.buoyancyOfObject(
 ```
 
 Weight and volume inputs must be nonnegative.
+
+The result depends on the configuration's water, because salt water weighs more
+than fresh water. An object that is neutral in fresh water floats in salt water.
+
+```swift
+let diver = Object(weight: 100, volume: 100)
+
+let freshWaterCalculator = BuoyancyCalculator(
+    configuration: Configuration(units: .metric, water: .fresh))
+let saltWaterCalculator = BuoyancyCalculator(
+    configuration: Configuration(units: .metric, water: .salt))
+
+let freshWaterBuoyancy = try freshWaterCalculator.buoyancy(of: diver) // neutral
+let saltWaterBuoyancy = try saltWaterCalculator.buoyancy(of: diver) // positive, 2.5 kg
+```
+
+Switch over the result to respond to each case. The associated value is always a
+magnitude, in the weight unit of the configuration.
+
+```swift
+switch saltWaterBuoyancy.result {
+    case .positive(let force):
+        print("Floats with \(Mass(force).formatted(.mass(.kilograms, style: .short))) of lift")
+    case .negative(let force):
+        print("Sinks with \(Mass(force).formatted(.mass(.kilograms, style: .short))) of weight")
+    case .neutral:
+        print("Neither floats nor sinks")
+}
+```
 
 ## Topics
 

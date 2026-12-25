@@ -78,6 +78,47 @@ let air = Blend.air
 let ean32 = try Blend.enrichedAir(0.32)
 ```
 
+## Find the Best Blend
+
+The best blend for a depth is the enriched-air mix with the most oxygen that
+stays within an oxygen partial pressure limit.
+``GasCalculator/bestBlend(for:partialPressure:using:)`` finds it from the target
+depth and the limit.
+
+```swift
+let configuration = Configuration(units: .metric, water: .salt)
+let physicsCalculator = PhysicsCalculator(configuration: configuration)
+let gasCalculator = GasCalculator(configuration: configuration)
+
+let bestBlend = try gasCalculator.bestBlend(
+    for: 33,
+    partialPressure: 1.4,
+    using: physicsCalculator)
+
+let oxygen = try bestBlend.result.fractionalPressure(of: Oxygen())
+print(oxygen.value) // 0.32
+```
+
+At 33 meters the absolute pressure is 4.3 atmospheres, so the exact fraction is
+1.4 / 4.3, or about 0.326. The calculator rounds down to a whole percent, because
+rounding up would exceed the limit.
+
+The result is a validated blend, so it can go straight into other calculations.
+Because of the rounding, its maximum operating depth is usually a little deeper
+than the target depth.
+
+```swift
+let maximumOperatingDepth = try gasCalculator.maximumOperatingDepth(
+    for: 1.4,
+    in: bestBlend.result)
+print(maximumOperatingDepth.result.value) // 33.75
+```
+
+At shallow depths the limit can be higher than the absolute pressure. No mix
+reaches the limit there, so the result is pure oxygen. If an app only offers
+certain mixes, compare the oxygen fraction with the richest one before
+presenting the result.
+
 ## Topics
 
 ### Blend Types
