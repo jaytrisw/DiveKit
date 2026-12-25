@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Draws the Plan a Nitrox Dive tutorial illustrations as light and dark SVGs.
+"""Draws the tutorial illustrations as light and dark SVGs.
 
 Usage: Scripts/generate-tutorial-images.py [OUTPUT_DIR]
 
@@ -632,6 +632,105 @@ def invalid_input(t):
     return svg(body, t)
 
 
+# MARK: Localize a Dive App
+
+def arrow(t, x1, y1, x2, y2, bend=-60, width=5):
+    """A loose pen arrow, bowed by `bend`."""
+    mx, my = (x1 + x2) / 2, (y1 + y2) / 2 + bend
+    a = math.atan2(y2 - my, x2 - mx)
+    tip = "".join(f"M {x2 - 34 * math.cos(a + turn):.0f} {y2 - 34 * math.sin(a + turn):.0f} L {x2} {y2} " for turn in (-0.5, 0.5))
+    return group(line(f"M {x1} {y1} Q {mx:.0f} {my:.0f} {x2} {y2} {tip}", t["ink"], width), "drawn")
+
+
+def page(t, x, y, w, h, title, rows, color, angle):
+    """A notebook page with a title, ruled `rows`, and punched holes."""
+    body = text(78, 82, title, color, 54)
+    body += "".join(text(78, 172 + i * 78, row, t["ink"], 50) for i, row in enumerate(rows))
+    holes = "".join(line(disc(34, cy, 11), t["ink"], 2.4) for cy in range(60, h - 30, 90))
+    return note(t, x, y, w, h, group(holes, "drawn") + body, angle, [104 + i * 78 for i in range((h - 90) // 78)])
+
+
+def handset(t, x, y, w, h, rows, seed=3):
+    """A phone showing (label, value) `rows`."""
+    out = place(shape(box(0, 0, w, h, 60), "#04121C", 'fill-opacity="0.3"'), x + 10, y + 12)
+    case = part(box(0, 0, w, h, 60), t["gear"], t, width=4) + shape(box(20, 20, w - 40, h - 40, 42), t["note"]) + line(box(20, 20, w - 40, h - 40, 42), t["ink"], 2.6)
+    case += shape(box(w // 2 - 60, 36, 120, 28, 14), t["gear"])
+    writing = ""
+    for i, (label, value) in enumerate(rows):
+        cy = 170 + i * (h - 170) // len(rows)
+        writing += text(50, cy, label, t["pencil"], 54) + text(50, cy + 92, value, t["ink"], 72)
+        case += line(f"M 50 {cy + 126} C {w * 0.35:.0f} {cy + 122} {w * 0.65:.0f} {cy + 130} {w - 50} {cy + 125}", t["blue"], 2.4, 'stroke-opacity="0.6"')
+    return out + place(group(case, "drawn") + writing, x, y)
+
+
+def seabed(t, seed=5):
+    """The shared backdrop for the paper and phone scenes."""
+    return sea(t, W, H, 0, 700) + ridge(t, W, H, 110, 120, t["far"], seed) + ridge(t, W, H, 20, 80, t["mid"], seed + 4, inked=True)
+
+
+def localize_intro(t):
+    # The same crop and title limits as `intro` apply.
+    width, height, surface = 2400, 1000, 140
+    body = sea(t, width, height, surface, 1840, margin=-30) + ripples(t, width, surface, margin=-10)
+    body += ridge(t, width, height, 170, 150, t["far"], 6, -30) + school(1180, 700, 30, 190, t, 4, 0.95)
+    body += ridge(t, width, height, 70, 120, t["mid"], 11, -30, True)
+    body += reef((
+        (130, 990, 1.1, whips, 2, CORAL[4]), (360, 985, 1.3, sea_fan, 5, CORAL[0]), (640, 990, 1.1, table_coral, 1, CORAL[3]),
+        (900, 990, 1.2, sea_fan, 3, CORAL[2]), (1140, 990, 1.1, whips, 4, CORAL[4]), (1400, 990, 1.2, table_coral, 2, CORAL[1]),
+        (1680, 985, 1.4, sea_fan, 11, CORAL[0]), (1920, 985, 1.1, whips, 6, CORAL[4]), (2150, 980, 1.5, sea_fan, 8, CORAL[2]),
+        (2340, 985, 1.2, table_coral, 1, CORAL[1])), t)
+    for x, y, words, angle in ((1700, 215, "18.5 meters", -3), (1440, 590, "18,5 metros", 2.5)):
+        body += note(t, x, y, 440, 130, text(220, 88, words, t["ink"], 74, "middle"), angle)
+    body += swim(t, 1560, 425, 0.52, 6) + bubbles(3, 1668, 425, 250, t, 16, 8)
+    body += swim(t, 2010, 520, 0.52, 10) + bubbles(7, 2118, 525, 300, t, 16, 8)
+    body += ridge(t, width, height, 12, 44, t["near"], 14, -30)
+    return svg(body, t, width, height, radius=0)
+
+
+def localize_chapter(t):
+    # Shown about 190 CSS pixels wide, so only large shapes and words.
+    body = seabed(t) + swim(t, 640, 235, 1.0, 5, 330 if t["night"] else 0, 24)
+    for x, y, words, angle in ((90, 430, "18.5 meters", -3), (340, 675, "18,5 metros", 2)):
+        body += note(t, x, y, 800, 210, text(400, 142, words, t["ink"], 128, "middle"), angle)
+    return svg(body, t)
+
+
+def copy_strings(t):
+    rows = ("depth", "volume", "pressure", "mass", "errors")
+    body = seabed(t) + page(t, 80, 110, 470, 620, "DiveKit", rows, t["blue"], -2.5)
+    body += page(t, 680, 230, 470, 620, "DiveLog", rows, mix(t["gold"], t["ink"], 0.1 if t["night"] else 0.45), 2)
+    return svg(body + arrow(t, 400, 150, 860, 205, -110), t)
+
+
+def use_the_catalog(t):
+    body = seabed(t) + page(t, 70, 180, 470, 540, "DiveLog", ("depth", "volume", "pressure", "mass"), mix(t["gold"], t["ink"], 0.1 if t["night"] else 0.45), -2)
+    body += handset(t, 670, 130, 480, 700, (("Depth", "18.5 meters"), ("Volume", "1,680 l")))
+    return svg(body + arrow(t, 470, 200, 660, 250, -80), t)
+
+
+def change_a_string(t):
+    body = seabed(t)
+    red = mix(t["red"], "#FFFFFF", 0.3) if t["night"] else t["red"]
+    words = text(90, 330, "1,680", t["ink"], 220) + text(710, 330, "l", t["ink"], 220) + text(840, 330, "L", red, 240)
+    marks = group(line("M 692 350 C 716 290 744 230 776 160 M 690 180 C 716 240 744 300 778 344", red, 13) + line("M 836 372 C 890 360 940 364 990 370", red, 9), "drawn")
+    body += note(t, 90, 210, 1050, 480, text(90, 100, "Gas used", t["pencil"], 64) + words + marks, -1.2, [410])
+    return svg(body, t)
+
+
+def add_a_language(t):
+    body = seabed(t) + school(615, 90, 14, 120, t, 4, 1.0)
+    body += handset(t, 70, 150, 510, 700, (("Depth", "18.5 meters"), ("Volume", "1,680 L")))
+    body += handset(t, 650, 150, 510, 700, (("Profundidad", "18,5 metros"), ("Volumen", "1680 L")))
+    return svg(body, t)
+
+
+def choose_a_locale(t):
+    body = seabed(t) + handset(t, 70, 130, 510, 700, (("Profundidad", "18,5 metros"), ("Volumen", "1680 L")))
+    writing = text(40, 84, "Export", t["blue"], 56) + text(40, 180, "18.5 m", t["ink"], 72) + text(40, 280, "1,680 L", t["ink"], 72)
+    body += note(t, 740, 370, 400, 330, writing, 2.5, [106, 202, 302])
+    return svg(body + arrow(t, 600, 330, 880, 350, -100), t)
+
+
 IMAGES = {
     "nitrox-dive-intro": intro,
     "nitrox-dive-chapter": chapter,
@@ -640,6 +739,13 @@ IMAGES = {
     "nitrox-dive-gas-supply": gas_supply,
     "nitrox-dive-present-the-plan": present,
     "nitrox-dive-invalid-input": invalid_input,
+    "localize-dive-intro": localize_intro,
+    "localize-dive-chapter": localize_chapter,
+    "localize-dive-copy-strings": copy_strings,
+    "localize-dive-use-the-catalog": use_the_catalog,
+    "localize-dive-change-a-string": change_a_string,
+    "localize-dive-add-a-language": add_a_language,
+    "localize-dive-choose-a-locale": choose_a_locale,
 }
 
 for name, draw in IMAGES.items():

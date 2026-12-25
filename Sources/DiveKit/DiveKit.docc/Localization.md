@@ -129,6 +129,8 @@ Add `--dry-run` to preview the changes without writing. In Xcode, run the plugin
 
 The sync only adds missing keys. When the target catalog doesn't exist, the plugin copies DiveKit's catalog to that path. After that, existing keys are never changed, so the app's overrides and translations survive, but a DiveKit release that changes a default string, adds plural variants, or adds a localization to an existing key is not picked up. Review those keys by hand when updating DiveKit. The README covers projects without a `Package.swift` and catalogs outside the package directory.
 
+For a step-by-step example, see <doc:LocalizeADiveApp>.
+
 ## Topics
 
 ### Localization Types

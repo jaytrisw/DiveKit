@@ -1,19 +1,22 @@
 #!/bin/bash
-# Compiles and runs every code snapshot in the DocC tutorials.
+# Checks every code snapshot in the DocC tutorials.
 #
 # Usage: Scripts/check-tutorials.sh
 #
-# DocC shows the Swift files in the catalog's Resources folder as text, so
-# neither `swift build` nor the documentation build notices when one stops
-# compiling. This builds each file as its own executable in a generated
-# package, with warnings as errors so deprecated APIs fail too, then runs it to
-# catch snapshots that compile but throw.
+# DocC shows the files in the catalog's Resources folder as text, so neither
+# `swift build` nor the documentation build notices when one stops working.
+# This builds each Swift file as its own executable in a generated package,
+# with warnings as errors so deprecated APIs fail too, then runs it to catch
+# snapshots that compile but throw. Apps, which have an `@main` type, are built
+# but not run. JSON files are excerpts of a string catalog, so their keys must
+# exist in DiveKit's.
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
 
 ROOT="$PWD"
 SNAPSHOT_DIR="Sources/DiveKit/DiveKit.docc/Resources"
+CATALOG="Sources/DiveKitLocalization/Resources/Localizable.xcstrings"
 WORK_DIR=".build/tutorials"
 
 shopt -s nullglob
@@ -23,16 +26,33 @@ if [[ ${#snapshots[@]} -eq 0 ]]; then
   exit 1
 fi
 
+failures=0
+excerpts=("$SNAPSHOT_DIR"/*.json)
+for excerpt in ${excerpts[@]+"${excerpts[@]}"}; do
+  unknown="$(jq -r --slurpfile catalog "$CATALOG" \
+    '(.strings | keys) - ($catalog[0].strings | keys) | join(", ")' "$excerpt")"
+  if [[ -n "$unknown" ]]; then
+    echo "error: $excerpt has keys that DiveKit's catalog doesn't: $unknown" >&2
+    failures=$((failures + 1))
+  fi
+done
+
 # Keep the build folder so repeated runs are incremental.
 rm -rf "$WORK_DIR/Sources"
 mkdir -p "$WORK_DIR/Sources"
 
 names=()
+apps=0
 for snapshot in "${snapshots[@]}"; do
   name="$(basename "$snapshot" .swift)"
   names+=("$name")
   mkdir "$WORK_DIR/Sources/$name"
-  cp -p "$snapshot" "$WORK_DIR/Sources/$name/main.swift"
+  if grep -q '^@main' "$snapshot"; then
+    cp -p "$snapshot" "$WORK_DIR/Sources/$name/App.swift"
+    apps=$((apps + 1))
+  else
+    cp -p "$snapshot" "$WORK_DIR/Sources/$name/main.swift"
+  fi
 done
 
 cat > "$WORK_DIR/Package.swift" <<MANIFEST
@@ -56,8 +76,8 @@ MANIFEST
 swift build --package-path "$WORK_DIR"
 BIN_DIR="$(swift build --package-path "$WORK_DIR" --show-bin-path)"
 
-failures=0
 for name in "${names[@]}"; do
+  [[ -f "$WORK_DIR/Sources/$name/main.swift" ]] || continue
   if ! output="$("$BIN_DIR/$name" 2>&1)"; then
     echo "error: $SNAPSHOT_DIR/$name.swift failed to run:" >&2
     echo "$output" >&2
@@ -66,7 +86,7 @@ for name in "${names[@]}"; do
 done
 
 if [[ $failures -gt 0 ]]; then
-  echo "$failures of ${#names[@]} tutorial snapshots failed." >&2
+  echo "$failures tutorial snapshots failed." >&2
   exit 1
 fi
-echo "All ${#names[@]} tutorial snapshots compile and run."
+echo "Built ${#names[@]} tutorial snapshots, ran $((${#names[@]} - apps)), and checked ${#excerpts[@]} catalog excerpts."

@@ -1,7 +1,7 @@
 @Tutorials(name: "DiveKit") {
     @Intro(title: "Plan Dives with DiveKit") {
         Work through a dive plan step by step, from choosing a gas to presenting
-        the results.
+        the results, then show it in more than one language.
     }
 
     @Chapter(name: "Planning") {
@@ -11,5 +11,13 @@
         @Image(source: "nitrox-dive-chapter.svg", alt: "A diver with a yellow and green nitrox cylinder swimming over a coral reef.")
 
         @TutorialReference(tutorial: "doc:PlanANitroxDive")
+    }
+
+    @Chapter(name: "Localization") {
+        Change and translate the unit names DiveKit shows in an app.
+
+        @Image(source: "localize-dive-chapter.svg", alt: "A diver above two handwritten notes that read 18.5 meters and 18,5 metros.")
+
+        @TutorialReference(tutorial: "doc:LocalizeADiveApp")
     }
 }

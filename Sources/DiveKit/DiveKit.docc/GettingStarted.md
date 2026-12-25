@@ -97,6 +97,7 @@ let formattedDepth = depth.formatted(.depth(.meters, style: .short))
 ### Next Steps
 
 - <doc:PlanANitroxDive>
+- <doc:LocalizeADiveApp>
 - <doc:Calculations>
 - <doc:GasBlends>
 - <doc:Localization>
