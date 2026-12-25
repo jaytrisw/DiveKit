@@ -20,6 +20,12 @@ struct XcodeArgumentsTests {
         (["--source"], ["--source"]),
         (["--dry-run", "App.xcstrings"], ["--dry-run", "--target", "App.xcstrings"]),
         (["XcodeTargetName", "App.xcstrings"], ["--target", "App.xcstrings"]),
+        (["--target", "XcodeTargetName", "App.xcstrings"], ["--target", "App.xcstrings"]),
+        (["App.xcstrings", "--target", "XcodeTargetName"], ["--target", "App.xcstrings"]),
+        (["--target=XcodeTargetName", "App.xcstrings"], ["--target", "App.xcstrings"]),
+        (["--target", "One", "--target", "Two", "--dry-run", "App.xcstrings"], ["--dry-run", "--target", "App.xcstrings"]),
+        (["--target", "XcodeTargetName"], []),
+        (["--target", "--dry-run", "App.xcstrings"], ["--target", "--dry-run", "--target", "App.xcstrings"]),
         (["--verbose", "App.xcstrings"], ["--verbose", "--target", "App.xcstrings"]),
         ([], [])])
     func normalizes(arguments: [String], expected: [String]) async {
