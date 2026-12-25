@@ -8,7 +8,7 @@
         Use DiveKit's calculators to check a gas and plan the gas supply for a
         recreational nitrox dive.
 
-        @Image(source: "divekit-logo.png", alt: "The DiveKit logo.")
+        @Image(source: "nitrox-dive-chapter.svg", alt: "A diver with a yellow and green nitrox cylinder swimming over a coral reef.")
 
         @TutorialReference(tutorial: "doc:PlanANitroxDive")
     }

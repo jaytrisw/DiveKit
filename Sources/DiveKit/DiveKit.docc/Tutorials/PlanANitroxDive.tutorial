@@ -6,6 +6,8 @@
         > Warning: DiveKit's calculations have not been validated for planning
         > real dives. Do not use them as a substitute for a dive computer,
         > published tables, or training.
+
+        @Image(source: "nitrox-dive-intro.svg", alt: "A diver with a nitrox cylinder shining a flashlight on a coral reef, with a dive boat on the surface above.")
     }
 
     @Section(title: "Set Up the Plan") {
@@ -13,6 +15,8 @@
             Every DiveKit calculation starts from a configuration that chooses
             the unit system and water model. Create one, the calculators that
             use it, and the depth and time of the planned dive.
+
+            @Image(source: "nitrox-dive-set-up.svg", alt: "A diver descending toward a reef beneath a dive boat, with a panel listing the plan: metric units, salt water, a depth of 30 meters, and a time of 25 minutes.")
         }
 
         @Steps {
@@ -44,6 +48,8 @@
             Nitrox carries more oxygen than air, which limits how deep it can be
             breathed. Check that nitrox 32 suits the planned depth, then see how
             it compares to air.
+
+            @Image(source: "nitrox-dive-check-the-gas.svg", alt: "A diver at the planned depth of 30 meters, below a faint diver at the equivalent air depth of 24.4 meters. Water deeper than the maximum operating depth of 33.75 meters is red.")
         }
 
         @Steps {
@@ -94,6 +100,8 @@
             Use a logged dive to measure how fast the diver breathes, then work
             out how much gas the planned dive needs and whether the tank holds
             enough.
+
+            @Image(source: "nitrox-dive-gas-supply.svg", alt: "A nitrox 32 cylinder with a gauge reading 200 bar, divided into 1,333 liters needed, 267 liters spare, and 800 liters in reserve.")
         }
 
         @Steps {
@@ -149,6 +157,8 @@
         @ContentAndMedia {
             Format the results with localized units so the plan reads naturally
             in the diver's language and unit system.
+
+            @Image(source: "nitrox-dive-present-the-plan.svg", alt: "A phone showing the plan for a 30-meter, 25-minute dive on nitrox 32: a maximum depth of 33.75 m, a breathing rate of 13.3 l/min, and 1,333 l of gas needed.")
         }
 
         @Steps {
@@ -183,6 +193,8 @@
             Values typed by a diver can be wrong. DiveKit validates its inputs
             and throws `DiveKit.Error`, so a planning app can explain the
             problem instead of producing a bad plan.
+
+            @Image(source: "nitrox-dive-invalid-input.svg", alt: "A dive computer with an oxygen fraction of 32 highlighted in red, and a message asking for a decimal such as 0.32 for 32%.")
         }
 
         @Steps {
