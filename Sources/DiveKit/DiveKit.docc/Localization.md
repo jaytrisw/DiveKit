@@ -13,7 +13,9 @@ let formattedDepth = depth.formatted(.depth(.meters, style: .short))
 
 Use a locale or precision when the caller needs a specific localization or
 numeric presentation. Format-style locale controls string-catalog lookup,
-plural selection, and numeric formatting for that formatting operation.
+plural selection, and numeric formatting for that formatting operation. When the
+catalog doesn't include the locale's language, the text stays in the app's
+language.
 
 ```swift
 let maximumDepth = Depth(33)
@@ -73,7 +75,9 @@ Localization.standard.set(
         in: Bundle.module))
 ```
 
-For custom lookup behavior, install a resolver closure directly.
+For custom lookup behavior, install a resolver closure directly. Foundation uses
+the locale here only to format arguments, so this resolver always looks up the
+app's language. `.catalog(named:in:)` also follows the locale's language.
 
 ```swift
 Localization.standard.set { key, arguments, locale in

@@ -12,7 +12,9 @@ public extension LocalizationResolver {
     /// Creates a resolver that reads a string catalog from a bundle.
     ///
     /// The resolver uses the locale passed to ``LocalizationResolver/resolve``
-    /// for string-catalog lookup and format-argument application.
+    /// to choose the catalog's language and to format arguments. When the
+    /// catalog doesn't include the locale's language, or the locale is
+    /// `Locale.autoupdatingCurrent`, the resolver uses the app's language.
     ///
     /// - Parameters:
     ///   - table: The string catalog table name. Defaults to `Localizable`.
@@ -23,9 +25,36 @@ public extension LocalizationResolver {
         named table: String = "Localizable",
         in bundle: Bundle) -> Self {
         return .init { key, arguments, locale in
-            String(localized: key, table: table, bundle: bundle, locale: locale)
+            String(localized: key, table: table, bundle: bundle.localized(for: locale), locale: locale)
                 .applying(arguments, locale: locale)
         }
+    }
+}
+
+private extension Bundle {
+    /// Returns the bundle of the localization that matches a locale's language.
+    ///
+    /// `String(localized:table:bundle:locale:)` uses its locale only to format
+    /// arguments. The language comes from the bundle, so choosing another one
+    /// takes the bundle of that localization.
+    ///
+    /// - Parameter locale: The locale whose language to look for.
+    /// - Returns: The localization's bundle, or this bundle when none matches or
+    ///   the locale is `Locale.autoupdatingCurrent`.
+    /// - Since: 1.0.0
+    func localized(for locale: Locale) -> Bundle {
+        // `preferredLocalizations` returns a fallback when nothing matches, so
+        // compare languages to tell the two apart.
+        guard locale != .autoupdatingCurrent,
+              let localization = Bundle.preferredLocalizations(
+                from: localizations,
+                forPreferences: [locale.identifier(.bcp47)]).first,
+              Locale.Language(identifier: localization).languageCode == locale.language.languageCode,
+              let path = path(forResource: localization, ofType: "lproj") else {
+            return self
+        }
+
+        return Bundle(path: path) ?? self
     }
 }
 

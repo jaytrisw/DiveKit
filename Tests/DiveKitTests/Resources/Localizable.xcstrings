@@ -9,6 +9,12 @@
             "state" : "translated",
             "value" : "TEST LOCALIZED STRING"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CADENA DE PRUEBA"
+          }
         }
       }
     },
@@ -28,6 +34,24 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%.3f TEST LOCALIZED STRING WITH QUANTITIES"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%.3f CADENA DE PRUEBA"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%.3f CADENAS DE PRUEBA"
                 }
               }
             }
