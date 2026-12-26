@@ -29,12 +29,13 @@ tank math, and an experimental decompression model. It targets Swift 6.2, macOS 
 | `DiveKitCore` | Value types, protocols, units, and `Error`. |
 | `DiveKitInternal` | Package-only helpers: `Validator`, `Mappable`, `DecimalRepresentable`. |
 | `DiveKitLocalization` | Localization keys, format styles, and `Localizable.xcstrings`. |
-| `DiveKit` | The public product: calculators, convenience initializers, and re-exports through `CoreAliases.swift`. |
+| `DiveKit` | The public product: calculators, convenience initializers, and re-exports through `CoreAliases.swift` and `LocalizationAliases.swift`. |
 | `DiveKitCatalogSyncCore`, `catalog-sync`, `DiveKitCatalogSyncPlugin` | The string catalog sync tool and command plugin. |
 | `DiveKitTestSupport` | Helpers and tags shared by the test targets, in `Tests/DiveKitTestSupport`. |
 
 When a `DiveKitCore` type becomes public, add a `@_documentation(visibility: private)` typealias
-for it in `Sources/DiveKit/CoreAliases.swift`.
+for it in `Sources/DiveKit/CoreAliases.swift`. Do the same for a `DiveKitLocalization` type in
+`Sources/DiveKit/LocalizationAliases.swift`.
 
 ## API Design
 
@@ -45,8 +46,10 @@ for it in `Sources/DiveKit/CoreAliases.swift`.
 - Closures are acceptable only as deliberate flexibility points that most consumers never
   construct: protocol witnesses such as `Tissue.Loading` (which ships `.schreiner` and `.haldane`),
   the package-only `Validator`, and result builders such as `BlendBuilder`.
-- New, unsettled API ships under `@_spi(Experimental)`. Everything a feature adds stays inside that
-  boundary, including new `Error` cases and typealiases.
+- New, unsettled API ships under `@_spi(Experimental)`: mark its declarations in `DiveKit` and its
+  typealiases in `CoreAliases.swift`. New `DiveKitCore` declarations behind them, including `Error`
+  payload cases, stay plain `public`, because clients cannot SPI-import `DiveKitCore` and so could
+  not name them.
 - Throwing APIs use typed throws, `throws(Error)`, and attach a `CallSite`.
 - Validate finiteness before sign or range. Reuse the validators in
   `Sources/DiveKitInternal/Validator` instead of writing ad hoc checks.
@@ -60,31 +63,36 @@ for it in `Sources/DiveKit/CoreAliases.swift`.
   matters for safety.
 - Cite the source of physical constants and coefficients, such as Bennett and Rostain (2003).
 - Write in American English, in an impersonal third-person voice: no "you" or "your". Use the
-  serial comma, straight apostrophes, and wrap prose near 80 columns.
-- Start summaries with a third-person verb ("Returns", "Creates", "Calculates"); conformance
+  serial comma and straight apostrophes. Wrap doc comments near 80 columns; do not hard-wrap
+  paragraphs in the DocC articles.
+- Start function and initializer summaries with a third-person verb ("Returns", "Creates",
+  "Calculates"). Types, properties, and cases use a noun phrase or a statement; conformance
   extensions use "Allows X to be …". Give `- Throws:` one clause per error, opening with the error.
 - Update the DocC articles in `Sources/DiveKit/DiveKit.docc` when a change affects them, for
-  example `Errors.md` when an error category changes.
+  example `Errors.md` when an error category or its description changes.
 - Update `ExperimentalAPIs.md` when `@_spi(Experimental)` API is added, removed, or promoted to
   regular public API.
 
 ## Adding an Error
 
-A new `Error` case touches all of these:
+A new payload case, such as `Error.Gas.unmodeled`, touches all of these:
 
 1. The payload enum in `Sources/DiveKitCore/Error/` (`Input+Gas.swift` and its siblings), including
    its `Equatable` conformance.
 2. `Sources/DiveKitLocalization/Internal/Localization/LocalizedKey.swift`, with a key in the form
    `dive.kit.error.<domain>.<case>`.
 3. `Sources/DiveKitLocalization/Internal/Localization/Error+LocalizationKey.swift`.
-4. `Sources/DiveKitLocalization/Resources/Localizable.xcstrings`. `LocalizationCatalogTests` fails
-   if a key from step 2 is missing here.
-5. `Sources/DiveKit/DiveKit.docc/Errors.md`, when the category list changes.
+4. `Sources/DiveKitLocalization/Resources/Localizable.xcstrings`. On macOS,
+   `LocalizationCatalogSourceTests` fails if a key from step 2 is missing here.
+5. `Sources/DiveKit/DiveKit.docc/Errors.md`, when the category's description no longer covers it.
+
+A new category also needs a case in `Sources/DiveKitCore/Error/Error.swift`, a branch in
+`Error.localizationValue` (in the step 3 file), and an entry in the `Errors.md` category list.
 
 ## Swift Style
 
-SwiftLint runs in strict mode on every target through the build-tool plugin. Fix warnings; do not
-disable rules inline.
+SwiftLint runs in strict mode through the build-tool plugin on every target except the command
+plugin, `DiveKitCatalogSyncPlugin`. Fix warnings; do not disable rules inline.
 
 This project uses a custom wrapping style that `swift-format` cannot express. Do not run
 `swift format` unless the user asks for its output.
@@ -110,9 +118,11 @@ let compartment = Tissue.Compartment(
 Multi-line closure types follow the same rule:
 
 ```swift
-public typealias Source = @Sendable (
-    _ name: Name,
-    _ context: Context) async throws -> Value?
+public var load: @Sendable (
+    _ tension: Double,
+    _ inspired: (from: Double, to: Double),
+    _ halfTime: Double,
+    _ duration: Double) -> Double
 ```
 
 For calls with a trailing closure, attach the closing parenthesis to the final argument line before
@@ -142,11 +152,14 @@ Tests use Swift Testing, not XCTest.
 - Structure tests with the `given { } when: { } then: { }` helpers in
   `Tests/DiveKitTestSupport/ExpectCalculation.swift`, not with comments.
 - Assert errors with `expectThrowsError`, checking both the `Error` value (including its call site)
-  and its `localizationValue`.
+  and its `localizationValue`. For NaN inputs, use `expectThrowsNaNUpperBound`, because NaN payloads
+  never compare equal.
 - Compare floating-point results with `isApproximately`.
 - Expected values for physics and decompression math must be traceable to a published source or an
   independent calculation, with the source and tolerance stated in the test.
-- Import experimental API with `@_spi(Experimental) @testable import DiveKit`.
+- Import experimental API with `@_spi(Experimental) @testable import DiveKit`. Omit `@testable` in
+  tests of the public interface, such as `BuhlmannCalculatorPublicInterfaceTests`, so they compile
+  only against what clients can name.
 - Import shared helpers with `import DiveKitTestSupport`, adding `@_spi(Experimental)` for helpers
   that use experimental API. Put helpers that both test targets need in that target.
 
