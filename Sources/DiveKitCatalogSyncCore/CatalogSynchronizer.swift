@@ -104,7 +104,9 @@ public struct CatalogSynchronizer {
                 addedKeys: keys)
         }
 
-        try fileManager.copyItem(at: sourceURL, to: targetURL)
+        // Write the contents instead of copying the file, which would keep the
+        // read-only permissions of a package checkout.
+        try Data(contentsOf: sourceURL).write(to: targetURL, options: .atomic)
 
         return CatalogSyncResult(
             action: .copied,

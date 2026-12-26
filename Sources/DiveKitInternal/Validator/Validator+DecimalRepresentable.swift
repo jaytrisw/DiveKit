@@ -43,7 +43,7 @@ package extension Validator where Value: DecimalRepresentable {
     /// ```swift
     /// let isFinite = Validator<Minutes>.finite
     /// isFinite.validate(10)        // true
-    /// isFinite.validate(.init(.infinity)) // false
+    /// isFinite.validate(Minutes(.infinity)) // false
     /// ```
     ///
     /// - Since: 1.0.0

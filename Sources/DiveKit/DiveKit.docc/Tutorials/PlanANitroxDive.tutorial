@@ -1,0 +1,224 @@
+@Tutorial(time: 20) {
+    @Intro(title: "Plan a Nitrox Dive") {
+        Check that a nitrox blend suits a planned depth, work out how much gas
+        the dive needs, and present the plan with localized units.
+
+        > Warning: DiveKit's calculations have not been validated for planning
+        > real dives. Do not use them as a substitute for a dive computer,
+        > published tables, or training.
+
+        @Image(source: "nitrox-dive-intro.svg", alt: "A diver with a nitrox cylinder shining a flashlight on a coral reef, with a dive boat on the surface above.")
+    }
+
+    @Section(title: "Set Up the Plan") {
+        @ContentAndMedia {
+            Every DiveKit calculation starts from a configuration that chooses
+            the unit system and water model. Create one, the calculators that
+            use it, and the depth and time of the planned dive.
+
+            @Image(source: "nitrox-dive-set-up.svg", alt: "A diver descending toward a reef beneath a dive boat, with a panel listing the plan: metric units, salt water, a depth of 30 meters, and a time of 25 minutes.")
+        }
+
+        @Steps {
+            @Step {
+                Import DiveKit and create a configuration for metric units in
+                salt water.
+
+                @Code(name: "DivePlan.swift", file: "plan-01-01.swift")
+            }
+
+            @Step {
+                Create a physics calculator for pressures and a gas calculator
+                for gas planning, both with the same configuration.
+
+                @Code(name: "DivePlan.swift", file: "plan-01-02.swift")
+            }
+
+            @Step {
+                Describe the planned dive: 30 meters for 25 minutes. `Depth` and
+                `Minutes` keep each value's meaning in its type.
+
+                @Code(name: "DivePlan.swift", file: "plan-01-03.swift")
+            }
+        }
+    }
+
+    @Section(title: "Check the Gas") {
+        @ContentAndMedia {
+            Nitrox carries more oxygen than air, which limits how deep it can be
+            breathed. Check that nitrox 32 suits the planned depth, then see how
+            it compares to air.
+
+            @Image(source: "nitrox-dive-check-the-gas.svg", alt: "A diver at the planned depth of 30 meters, below a faint diver at the equivalent air depth of 24.4 meters. Water deeper than the maximum operating depth of 33.75 meters is red.")
+        }
+
+        @Steps {
+            @Step {
+                Create nitrox 32, a blend of 32% oxygen with nitrogen as the
+                rest.
+
+                @Code(name: "DivePlan.swift", file: "plan-02-01.swift")
+            }
+
+            @Step {
+                Calculate the blend's maximum operating depth, the depth at
+                which its oxygen reaches a partial pressure of 1.4. For nitrox
+                32 in salt water, that's 33.75 meters.
+
+                Each calculation returns a `Calculation` that keeps the result
+                together with the configuration that produced it.
+
+                @Code(name: "DivePlan.swift", file: "plan-02-02.swift")
+            }
+
+            @Step {
+                Compare the planned depth with the maximum operating depth. At
+                30 meters, the plan is within the limit.
+
+                @Code(name: "DivePlan.swift", file: "plan-02-03.swift")
+            }
+
+            @Step {
+                Calculate the oxygen partial pressure at the planned depth. At
+                30 meters, nitrox 32 gives 1.28.
+
+                @Code(name: "DivePlan.swift", file: "plan-02-04.swift")
+            }
+
+            @Step {
+                Calculate the equivalent air depth, the depth at which air has
+                the same nitrogen partial pressure. At about 24.4 meters, the
+                planned dive carries the nitrogen load of a shallower air dive.
+
+                @Code(name: "DivePlan.swift", file: "plan-02-05.swift")
+            }
+        }
+    }
+
+    @Section(title: "Plan the Gas Supply") {
+        @ContentAndMedia {
+            Use a logged dive to measure how fast the diver breathes, then work
+            out how much gas the planned dive needs and whether the tank holds
+            enough.
+
+            @Image(source: "nitrox-dive-gas-supply.svg", alt: "A nitrox 32 cylinder with a gauge reading 200 bar, divided into 1,333 liters needed, 267 liters spare, and 800 liters in reserve.")
+        }
+
+        @Steps {
+            @Step {
+                Calculate the surface air consumption (SAC) rate from a logged
+                dive: 45 minutes at 18 meters, starting at 200 bar and ending at
+                60 bar. The diver used about 1.1 bar per minute at the surface.
+
+                @Code(name: "DivePlan.swift", file: "plan-03-01.swift")
+            }
+
+            @Step {
+                SAC is measured in tank pressure, so it only applies to a tank of
+                the same size. Describe the logged dive's 12-liter steel tank to
+                turn pressure into volume.
+
+                @Code(name: "DivePlan.swift", file: "plan-03-02.swift")
+            }
+
+            @Step {
+                Calculate the respiratory minute volume (RMV) from the 140 bar
+                the logged dive used. RMV is the volume of gas used per minute
+                at the surface, so its 13.3 liters per minute applies to any
+                tank.
+
+                @Code(name: "DivePlan.swift", file: "plan-03-03.swift")
+            }
+
+            @Step {
+                At 30 meters, the ambient pressure is 4 atmospheres, so each
+                breath takes four times as much gas as at the surface. Multiply
+                the RMV by the ambient pressure and the planned time: the dive
+                needs about 1,333 liters.
+
+                @Code(name: "DivePlan.swift", file: "plan-03-04.swift")
+            }
+
+            @Step {
+                Compare the gas needed with the tank's gas at a 200-bar fill,
+                keeping a third in reserve. The 1,600 liters available cover the
+                plan.
+
+                DiveKit treats gas as ideal, which overstates the gas in a
+                high-pressure tank by several percent. Leave room for that in a
+                real plan.
+
+                @Code(name: "DivePlan.swift", file: "plan-03-05.swift")
+            }
+        }
+    }
+
+    @Section(title: "Present the Plan") {
+        @ContentAndMedia {
+            Format the results with localized units so the plan reads naturally
+            in the diver's language and unit system.
+
+            @Image(source: "nitrox-dive-present-the-plan.svg", alt: "A phone showing the plan for a 30-meter, 25-minute dive on nitrox 32: a maximum depth of 33.75 m, a breathing rate of 13.3 l/min, and 1,333 l of gas needed.")
+        }
+
+        @Steps {
+            @Step {
+                Format the maximum operating depth. A calculation's result holds
+                the value and its unit, so wrap the value in `Depth` and format
+                it with the result's unit.
+
+                @Code(name: "DivePlan.swift", file: "plan-04-01.swift")
+            }
+
+            @Step {
+                Format the RMV as a rate, limited to one decimal place.
+
+                @Code(name: "DivePlan.swift", file: "plan-04-02.swift")
+            }
+
+            @Step {
+                Format the gas needed in the configuration's volume unit, then
+                print the plan.
+
+                In English, the plan prints a maximum depth of 33.75 m, a
+                breathing rate of 13.3 l/min, and 1,333 l of gas needed.
+
+                @Code(name: "DivePlan.swift", file: "plan-04-03.swift")
+            }
+        }
+    }
+
+    @Section(title: "Handle Invalid Input") {
+        @ContentAndMedia {
+            Values typed by a diver can be wrong. DiveKit validates its inputs
+            and throws `DiveKit.Error`, so a planning app can explain the
+            problem instead of producing a bad plan.
+
+            @Image(source: "nitrox-dive-invalid-input.svg", alt: "A dive computer with an oxygen fraction of 32 highlighted in red, and a message asking for a decimal such as 0.32 for 32%.")
+        }
+
+        @Steps {
+            @Step {
+                In a new file, write a function that creates enriched air from
+                an oxygen fraction the diver enters. Catch the error and show
+                its localized description.
+
+                @Code(name: "OxygenInput.swift", file: "plan-05-01.swift")
+            }
+
+            @Step {
+                A common mistake is entering a percentage, such as 32, instead of
+                a fraction. Switch over the error to recognize a value above the
+                upper bound and give a more helpful message.
+
+                @Code(name: "OxygenInput.swift", file: "plan-05-02.swift")
+            }
+
+            @Step {
+                Try it with 32. The function prints the hint and returns `nil`.
+
+                @Code(name: "OxygenInput.swift", file: "plan-05-03.swift")
+            }
+        }
+    }
+}

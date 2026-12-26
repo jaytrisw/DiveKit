@@ -36,7 +36,9 @@ public extension Tissue {
         ///   if it is not finite.
         ///
         /// ```swift
-        /// let nitrogen = try Tissue.Inspired(of: .nitrogen, pressure: .init(2.45))
+        /// let nitrogen = try Tissue.Inspired(
+        ///     of: .nitrogen,
+        ///     pressure: PartialPressure<Nitrogen>(2.45))
         /// ```
         ///
         /// - Since: 1.0.0
@@ -61,8 +63,8 @@ public extension Tissue {
         /// ```swift
         /// let descent = try Tissue.Inspired(
         ///     of: .nitrogen,
-        ///     from: .init(0.74),
-        ///     to: .init(2.45))
+        ///     from: PartialPressure<Nitrogen>(0.74),
+        ///     to: PartialPressure<Nitrogen>(2.45))
         /// ```
         ///
         /// - Since: 1.0.0

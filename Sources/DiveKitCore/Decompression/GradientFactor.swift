@@ -10,6 +10,9 @@ import Foundation
 /// - Warning: DiveKit's decompression calculations have not been validated for
 ///   planning real dives.
 ///
+/// - Important: This is an experimental API. Opt in with
+///   `@_spi(Experimental) import DiveKit`.
+///
 /// - Since: 1.0.0
 public struct GradientFactor: Sendable, Hashable {
     /// The gradient factor, at least `0.01` and at most `1`.

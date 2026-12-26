@@ -27,6 +27,24 @@ struct CatalogSynchronizerTests {
         }
     }
 
+    /// Package checkouts are read-only, and the host app has to edit its copy.
+    @Test func syncCopiesReadOnlySourceCatalogAsWritable() async throws {
+        try await withTemporaryDirectory { directory in
+            try await given {
+                let source = try writeCatalog(named: "Source.xcstrings", keys: [
+                    "dive.kit.first": "First"
+                ], in: directory)
+                try FileManager.default.setAttributes([.posixPermissions: 0o444], ofItemAtPath: source.path)
+                return (source: source, target: directory.appendingPathComponent("Target.xcstrings"))
+            } when: { input in
+                try CatalogSynchronizer().sync(source: input.source, target: input.target)
+            } then: { input, result in
+                #expect(result.action == .copied)
+                #expect(FileManager.default.isWritableFile(atPath: input.target.path))
+            }
+        }
+    }
+
     @Test func dryRunReportsCopyWithoutWriting() async throws {
         try await withTemporaryDirectory { directory in
             try await given {

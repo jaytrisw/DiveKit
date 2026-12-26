@@ -13,7 +13,10 @@ public extension AscentProfile {
     /// - Throws: `Error.range` if any value is not finite or is not greater than `0`.
     ///
     /// ```swift
-    /// let ascent = try AscentProfile(rate: .init(9), stopInterval: .init(3), lastStop: .init(3))
+    /// let ascent = try AscentProfile(
+    ///     rate: Rate<Depth>(9),
+    ///     stopInterval: Depth(3),
+    ///     lastStop: Depth(3))
     /// ```
     ///
     /// - Warning: See ``Buhlmann`` before relying on this model.

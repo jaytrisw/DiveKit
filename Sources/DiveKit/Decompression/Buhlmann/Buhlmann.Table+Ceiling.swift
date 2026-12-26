@@ -24,7 +24,7 @@ public extension Buhlmann.Table {
     /// - Parameters:
     ///   - compartments: The compartments to check, in any order.
     ///   - gradientFactor: The gradient factor. Defaults to
-    ///     ``GradientFactor/full``.
+    ///     ``/DiveKitCore/GradientFactor/full``.
     ///   - configuration: The units and water used for the resulting depth.
     /// - Returns: A calculation containing the ceiling depth, or `0` if every
     ///   compartment tolerates the surface.
@@ -38,8 +38,8 @@ public extension Buhlmann.Table {
     /// ```swift
     /// let ceiling = try Buhlmann.Table.zhl16c.ceiling(
     ///     of: compartments,
-    ///     gradientFactor: try .init(0.85),
-    ///     configuration: .init(units: .metric, water: .salt))
+    ///     gradientFactor: try GradientFactor(0.85),
+    ///     configuration: Configuration(units: .metric, water: .salt))
     /// ```
     ///
     /// - Warning: See ``Buhlmann`` before relying on this model.
