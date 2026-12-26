@@ -35,6 +35,17 @@ struct CatalogResolverLanguageTests {
         }
     }
 
+    /// The test catalog has Spanish, but not for this key.
+    @Test func catalogResolverUsesAppLanguageForMissingTranslation() async {
+        await given {
+            Locale(identifier: "es_ES")
+        } when: { locale in
+            LocalizationResolver.catalog(in: .module).resolve("test.localization.key.english", [], locale)
+        } then: { _, result in
+            #expect(result == "TEST ENGLISH ONLY STRING")
+        }
+    }
+
     @Test func catalogResolverUsesAppLanguageForCurrentLocale() async {
         await given {
             String(localized: "test.localization.key", bundle: .module)

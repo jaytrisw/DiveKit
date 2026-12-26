@@ -18,6 +18,17 @@
         }
       }
     },
+    "test.localization.key.english" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TEST ENGLISH ONLY STRING"
+          }
+        }
+      }
+    },
     "test.localization.key.quantity" : {
       "extractionState" : "manual",
       "localizations" : {
