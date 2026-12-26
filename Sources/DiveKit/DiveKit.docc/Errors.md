@@ -38,7 +38,7 @@ func message(for error: DiveKit.Error) -> String {
         case .negative(.depth(let depth), _):
             "Depth \(depth.value) must not be negative."
         case .range(.lowerBound(let provided, let expected), _):
-            "\(provided) must be above \(expected)."
+            "\(provided) is too low. The limit is \(expected)."
         case .blend(.totalPressure(let total, _), _):
             "The blend's fractions total \(total), not 1."
         case .negative(_, let callSite),

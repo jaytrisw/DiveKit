@@ -1,5 +1,6 @@
 #!/bin/bash
-# Checks every code snapshot in the DocC tutorials.
+# Checks the Swift and JSON snapshots in the DocC tutorials. It doesn't check
+# the shell snapshots, or what the Swift ones print.
 #
 # Usage: Scripts/check-tutorials.sh
 #

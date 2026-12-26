@@ -6,6 +6,9 @@
 #                                       [--hosting-base-path PATH]
 #                                       [--output-path DIR]
 #
+# The output directory is deleted and replaced, so don't point --output-path at
+# a directory that holds anything else.
+#
 # The version defaults to version.json and the output to .build/docc. Without
 # a hosting base path, preview the result with
 # `python3 -m http.server --directory .build/docc` and open
