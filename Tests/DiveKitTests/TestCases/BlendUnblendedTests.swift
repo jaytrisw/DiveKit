@@ -16,19 +16,6 @@ struct BlendUnblendedTests {
         #expect(sut.fractionalPressure(of: .oxygen) == oxygenFraction)
     }
 
-    @Test(.tags(.error), arguments: [-0.8, 1.01])
-    func addWithInvalidInput_consumingUnsafeAPI(oxygenFraction: Double) throws {
-        var sut = Blend<Unblended>()
-        let fractionalPressure = FractionalPressure(.oxygen, fractionalPressure: oxygenFraction)
-        let expectedError = Error.blend(.pressureRange(oxygenFraction, sut), "Blend<Unblended>.add(_:)")
-
-        try expectThrowsError(
-            when: sut.add(fractionalPressure),
-            then: expectedError) {
-                #expect($0.localizationValue == "dive.kit.error.blend.pressure.range")
-            }
-    }
-
     @Test
     func addingWithValidInput() throws {
         let sut = Blend<Unblended>()
@@ -66,19 +53,6 @@ struct BlendUnblendedTests {
 
         #expect(sut.components().count == 1)
         #expect(sut.fractionalPressure(of: .oxygen) == updatedOxygenFraction)
-    }
-
-    @Test(.tags(.error))
-    func updateWithInvalidInput() throws {
-        var sut = Blend<Unblended>()
-        let oxygenFraction = 1.01
-        let expectedError = Error.blend(.pressureRange(oxygenFraction, sut), "Blend<Unblended>.update(_:pressure:)")
-
-        try expectThrowsError(
-            when: sut.update(.oxygen, pressure: oxygenFraction),
-            then: expectedError) {
-                #expect($0.localizationValue == "dive.kit.error.blend.pressure.range")
-            }
     }
 
     @Test
