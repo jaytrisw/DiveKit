@@ -138,6 +138,27 @@ try expectThrowsError(
     }
 ```
 
+Write calculations as one chain of operators, not step-by-step locals. Validate the input, pair
+values with `with`, transform them with `map`, and end with the result:
+
+```swift
+let callSite: CallSite = .from(self)
+return try volume
+    .validatedFiniteNonNegative(callSite)
+    .with { () throws(DiveKit.Error) in
+        try configuration.atmospheresAbsolute(at: depth, callSite)
+    }
+    .map { $0.first.value / $0.second.result.value }
+    .map { .decimal($0, unit: \.volume, from: configuration) }
+```
+
+- Declare values that the whole chain captures, such as `callSite` and `increase`, before it.
+- Build collections with `map`, `sorted`, `reduce`, or `Dictionary(_:uniquingKeysWith:)`, not a
+  `var` and a `for` loop. Use `accumulate` instead of `reduce` when the closure throws, because it
+  keeps the typed error.
+- Use locals or loops where they read better: numeric formulas whose steps need names, state
+  machines such as `Buhlmann.Ascent`, and chains that would nest tuples, like `$0.first.second`.
+
 Other conventions:
 
 - Name files `Type.swift`, `Type+Feature.swift`, or `Outer.Inner.swift` for nested types.
