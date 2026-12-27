@@ -60,18 +60,6 @@ public struct CatalogSyncResult: Equatable {
     /// - Since: 1.0.0
     public let addedKeys: [String]
 
-    /// Whether the target catalog file on disk was modified.
-    ///
-    /// - Since: 1.0.0
-    public var changedTarget: Bool {
-        switch action {
-            case .copied, .merged:
-                true
-            case .unchanged, .wouldCopy, .wouldMerge:
-                false
-        }
-    }
-
     /// Creates a catalog synchronization result.
     ///
     /// - Parameters:
