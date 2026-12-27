@@ -86,6 +86,18 @@ xcodebuild test \
   -testPlan DiveKit
 ```
 
+The test plan does not include the `catalog-sync` tests. Run them separately:
+
+```sh
+swift test --filter DiveKitCatalogSyncTests
+```
+
+Check that the code in the DocC tutorials still compiles and runs:
+
+```sh
+Scripts/check-tutorials.sh
+```
+
 ## String Catalog Sync
 
 DiveKit includes a command plugin for copying missing library localization keys into a host app string catalog:
