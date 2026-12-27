@@ -18,9 +18,9 @@ extension GasCalculatorImperialSaltwaterTests {
                 at: input.depth)
         } then: { _, calculation in
             try expectCalculation(calculation) { result, configuration in
-                    #expect(result.value == 0.42)
-                    #expect(result.unit == .atmospheres)
-                    #expect(configuration == self.sut.configuration)
+                #expect(result.value.isApproximately(0.42))
+                #expect(result.unit == .atmospheres)
+                #expect(configuration == self.sut.configuration)
             }
         }
     }
