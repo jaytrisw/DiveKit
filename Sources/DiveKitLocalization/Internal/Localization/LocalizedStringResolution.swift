@@ -79,8 +79,8 @@ private extension Double {
     func localizedQuantityNumber(
         locale: Locale,
         precision: NumberFormatStyleConfiguration.Precision?) -> String {
-        formatted(.number.locale(locale).precision(precision ?? .quantityDefault))
-    }
+            formatted(.number.locale(locale).precision(precision ?? .quantityDefault))
+        }
 
     /// Returns the value of this number as it is displayed.
     ///
