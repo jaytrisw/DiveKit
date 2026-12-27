@@ -110,10 +110,7 @@ public extension Blend where State == Unblended {
     /// - Since: 1.0.0
     @discardableResult
     func adding<Gas: GasRepresentable>(_ gas: Gas, pressure: Double) throws(Error) -> Self {
-        var copy = self
-        try copy.set(gas, pressure: pressure, requiring: .absent, function: #function)
-
-        return copy
+        try setting(gas, pressure: pressure, requiring: .absent, function: #function)
     }
 
     /// Returns a new blend by adding a ``FractionalPressure``.
@@ -131,10 +128,7 @@ public extension Blend where State == Unblended {
     /// - Since: 1.0.0
     @discardableResult
     func adding<Gas: GasRepresentable>(_ fractionalPressure: FractionalPressure<Gas>) throws(Error) -> Self {
-        var copy = self
-        try copy.set(fractionalPressure.gas, pressure: fractionalPressure.value, requiring: .absent, function: #function)
-
-        return copy
+        try setting(fractionalPressure.gas, pressure: fractionalPressure.value, requiring: .absent, function: #function)
     }
 
     /// Returns a new blend by updating a gas.
@@ -153,10 +147,7 @@ public extension Blend where State == Unblended {
     /// - Since: 1.0.0
     @discardableResult
     func updating<Gas: GasRepresentable>(_ gas: Gas, pressure: Double) throws(Error) -> Self {
-        var copy = self
-        try copy.set(gas, pressure: pressure, requiring: .present, function: #function)
-
-        return copy
+        try setting(gas, pressure: pressure, requiring: .present, function: #function)
     }
 
     /// Returns a new blend by updating using a ``FractionalPressure``.
@@ -174,10 +165,7 @@ public extension Blend where State == Unblended {
     /// - Since: 1.0.0
     @discardableResult
     func updating<Gas: GasRepresentable>(_ fractionalPressure: FractionalPressure<Gas>) throws(Error) -> Self {
-        var copy = self
-        try copy.set(fractionalPressure.gas, pressure: fractionalPressure.value, requiring: .present, function: #function)
-
-        return copy
+        try setting(fractionalPressure.gas, pressure: fractionalPressure.value, requiring: .present, function: #function)
     }
 
     /// Returns a new blend by filling the remaining capacity with a gas.
@@ -197,10 +185,7 @@ public extension Blend where State == Unblended {
     /// - Since: 1.0.0
     @discardableResult
     func filling<Gas: GasRepresentable>(with gas: Gas) throws(Error) -> Self {
-        var copy = self
-        try copy.set(gas, pressure: remainingPressure(for: gas), requiring: .any, function: #function)
-
-        return copy
+        try setting(gas, pressure: remainingPressure(for: gas), requiring: .any, function: #function)
     }
 
     /// Converts the unblended mixture into a blended state.
@@ -234,6 +219,17 @@ private extension Blend where State == Unblended {
         case present
         case any
     }
+
+    /// Returns a copy after ``set(_:pressure:requiring:function:)``.
+    func setting<Gas: GasRepresentable>(
+        _ gas: Gas,
+        pressure: Double,
+        requiring presence: Presence,
+        function: StaticString) throws(Error) -> Self {
+            var copy = self
+            try copy.set(gas, pressure: pressure, requiring: presence, function: function)
+            return copy
+        }
 
     mutating func set<Gas: GasRepresentable>(
         _ gas: Gas,

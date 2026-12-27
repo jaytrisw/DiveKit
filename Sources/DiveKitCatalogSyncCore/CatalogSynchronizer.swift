@@ -51,7 +51,7 @@ public struct CatalogSynchronizer {
         let sourceCatalog = try loadCatalog(at: sourceURL)
         var targetCatalog = try loadCatalog(at: targetURL)
         let sourceStrings = try strings(in: sourceCatalog, catalogURL: sourceURL)
-        var targetStrings = try strings(in: targetCatalog, catalogURL: targetURL)
+        let targetStrings = try strings(in: targetCatalog, catalogURL: targetURL)
         let targetKeyCountBeforeSync = targetStrings.count
         let addedKeys = sourceStrings.keys
             .filter { targetStrings[$0] == nil }
@@ -66,10 +66,6 @@ public struct CatalogSynchronizer {
                 addedKeys: [])
         }
 
-        for key in addedKeys {
-            targetStrings[key] = sourceStrings[key]
-        }
-
         if dryRun {
             return CatalogSyncResult(
                 action: .wouldMerge,
@@ -79,7 +75,7 @@ public struct CatalogSynchronizer {
                 addedKeys: addedKeys)
         }
 
-        targetCatalog["strings"] = targetStrings
+        targetCatalog["strings"] = targetStrings.merging(sourceStrings) { current, _ in current }
         try writeCatalog(targetCatalog, to: targetURL)
 
         return CatalogSyncResult(

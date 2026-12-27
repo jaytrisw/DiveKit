@@ -95,10 +95,9 @@ private extension GasCalculator {
                 .validatedFiniteNonNegative(callSite)
                 .map { $0.value + increase }
                 .with { () throws(DiveKit.Error) in
-                    var potencies: [AnyGas: NarcoticPotency] = [:]
-                    for override in overrides {
-                        potencies[override.gas] = try validated(override.potency, callSite)
-                    }
+                    let potencies = Dictionary(try overrides.map { (override: NarcoticTreatment) throws(DiveKit.Error) in
+                        (override.gas, try validated(override.potency, callSite))
+                    }) { _, last in last }
                     let air = try narcoticLoad(of: .air, potencies, callSite)
                         .validate(using: .greater(than: 0)) { .range(.lowerBound($0, 0), callSite) }
                     return try narcoticLoad(of: blend, potencies, callSite) / air

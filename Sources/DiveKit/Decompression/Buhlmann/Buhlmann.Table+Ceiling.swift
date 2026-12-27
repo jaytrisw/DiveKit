@@ -65,13 +65,13 @@ extension Buhlmann.Table {
         configuration: Configuration,
         _ callSite: CallSite) throws(Error) -> Calculation<DecimalResult<Depth>> {
             let increase = try configuration.pressureIncrease(callSite)
-            let tolerated = try Self.maximumToleratedAmbientPressure(
+            return try Self.maximumToleratedAmbientPressure(
                 of: try compartments.map { (compartment: Tissue.Compartment) throws(Error) in try matchedGases(of: compartment, callSite) },
                 gradientFactor: gradientFactor,
                 callSite)
-            let depth = try Swift.max(Surface.depth(atAmbientPressure: tolerated, increase: increase), .zero)
+                .map { Swift.max(Surface.depth(atAmbientPressure: $0, increase: increase), .zero) }
                 .validatedFinite(callSite)
-            return .decimal(depth, unit: \.depth, from: configuration)
+                .map { .decimal($0, unit: \.depth, from: configuration) }
         }
 
     /// Returns the lowest ambient pressure a compartment tolerates, as described for

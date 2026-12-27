@@ -135,14 +135,11 @@ public extension Buhlmann.Table {
                 .validatedFiniteNonNegative(callSite)
             let helium = try helium
                 .validatedFiniteNonNegative(callSite)
-            var compartments: [Tissue.Compartment] = []
-            compartments.reserveCapacity(rows.count)
-            for row in rows {
-                compartments.append(.init(
+            return try rows.map { (row: Row) throws(Error) in
+                .init(
                     try .init(of: row.nitrogen.gas, halfTime: row.nitrogen.halfTime, tension: nitrogen),
-                    try .init(of: row.helium.gas, halfTime: row.helium.halfTime, tension: helium)))
+                    try .init(of: row.helium.gas, halfTime: row.helium.halfTime, tension: helium))
             }
-            return compartments
         }
 
     /// Bühlmann's ZH-L16C table, using compartment 1b (5 minutes for nitrogen).

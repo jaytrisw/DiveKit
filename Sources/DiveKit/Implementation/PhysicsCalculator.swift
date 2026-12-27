@@ -87,10 +87,10 @@ extension PhysicsCalculator: PhysicsCalculating {
             let callSite: CallSite = .from(self)
             return try volume
                 .validatedFiniteNonNegative(callSite)
-                .map { (_: Volume) throws(DiveKit.Error) in
+                .with { () throws(DiveKit.Error) in
                     try configuration.atmospheresAbsolute(at: depth, callSite)
                 }
-                .map { volume.value / $0.result.value }
+                .map { $0.first.value / $0.second.result.value }
                 .map { .decimal($0, unit: \.volume, from: configuration) }
         }
 
@@ -122,10 +122,10 @@ extension PhysicsCalculator: PhysicsCalculating {
             let callSite: CallSite = .from(self)
             return try volume
                 .validatedFiniteNonNegative(callSite)
-                .map { (_: Volume) throws(DiveKit.Error) in
+                .with { () throws(DiveKit.Error) in
                     try configuration.atmospheresAbsolute(at: depth, callSite)
                 }
-                .map { volume.value * $0.result.value }
+                .map { $0.first.value * $0.second.result.value }
                 .validatedFinite(callSite)
                 .map { .decimal($0, unit: \.volume, from: configuration) }
         }

@@ -134,10 +134,11 @@ extension BuhlmannCalculator: DecompressionCalculating {
     ///
     /// - Since: 1.0.0
     public func surfaceTissues() throws(DiveKit.Error) -> Tissues {
-        let breathed = try Tissue.breathedPressure(at: .init(.zero), waterVapor: settings.waterVapor, configuration: configuration, .from(self))
-        return .init(
-            table: settings.table,
-            compartments: try settings.table.compartments(nitrogen: .init(breathed * Blend.air.fractionalPressure(of: .nitrogen))))
+        try Tissue.breathedPressure(at: .init(.zero), waterVapor: settings.waterVapor, configuration: configuration, .from(self))
+            .map { $0 * Blend.air.fractionalPressure(of: .nitrogen) }
+            .map { (nitrogen: Double) throws(DiveKit.Error) in
+                .init(table: settings.table, compartments: try settings.table.compartments(nitrogen: .init(nitrogen)))
+            }
     }
 
     /// Returns tissues after a dive profile.
@@ -176,8 +177,7 @@ extension BuhlmannCalculator: DecompressionCalculating {
         let callSite: CallSite = .from(self)
         let waterVapor = try Tissue.validatedWaterVapor(settings.waterVapor, callSite)
         let increase = try configuration.pressureIncrease(callSite)
-        var compartments = tissues.compartments
-        for segment in profile {
+        let compartments = try profile.accumulate(from: tissues.compartments) { compartments, segment throws(DiveKit.Error) in
             let breathed = try Tissue.breathedPressures(
                 from: segment.start,
                 to: segment.end,
@@ -185,7 +185,7 @@ extension BuhlmannCalculator: DecompressionCalculating {
                 increase: increase,
                 callSite)
             let fractions = segment.blend.fractions
-            compartments = try compartments.map { (compartment: Tissue.Compartment) throws(DiveKit.Error) in
+            return try compartments.map { (compartment: Tissue.Compartment) throws(DiveKit.Error) in
                 try compartment.loaded(for: segment.duration.value, breathing: fractions, breathed: breathed, using: .schreiner, callSite)
             }
         }
@@ -332,14 +332,10 @@ extension BuhlmannCalculator: DecompressionCalculating {
                 .validatedFiniteNonNegative(callSite)
                 .validate(using: .greater(than: .zero)) { .range(.lowerBound($0.value, .zero), callSite) }
             let gasCalculator = GasCalculator(configuration: configuration)
-            var switches: [Depth: Blend<Blended>] = [:]
-            for gas in gases {
-                let maximumOperatingDepth = try gasCalculator.maximumOperatingDepth(for: settings.switchPartialPressure, in: gas, callSite).result.value
-                let switchDepth = switchDepth(at: maximumOperatingDepth, from: depth)
-                if switches[switchDepth] == nil {
-                    switches[switchDepth] = gas
-                }
-            }
+            let switches = Dictionary(try gases.map { (gas: Blend<Blended>) throws(DiveKit.Error) in
+                try gasCalculator.maximumOperatingDepth(for: settings.switchPartialPressure, in: gas, callSite)
+                    .map { (switchDepth(at: $0.result.value, from: depth), gas) }
+            }) { first, _ in first }
             return try tissues.table.schedule(
                 of: tissues.compartments,
                 from: depth,

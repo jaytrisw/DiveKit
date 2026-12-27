@@ -151,11 +151,11 @@ extension Tissue {
         waterVapor: Double,
         increase: Double,
         _ callSite: CallSite) throws(Error) -> Double {
-            let depth = try depth
+            try depth
                 .validatedFiniteNonNegative(callSite)
-            let ambient = try Surface.ambientPressure(atDepth: depth.value, increase: increase)
+                .map { Surface.ambientPressure(atDepth: $0.value, increase: increase) }
                 .validatedFinite(callSite)
-            return Swift.max(ambient - waterVapor, .zero)
+                .map { Swift.max($0 - waterVapor, .zero) }
         }
 
     /// Returns the breathed pressures at the start and end of a segment, in atmospheres.
@@ -168,11 +168,13 @@ extension Tissue {
         waterVapor: Double,
         increase: Double,
         _ callSite: CallSite) throws(Error) -> (from: Double, to: Double) {
-            let startPressure = try breathedPressure(at: start, waterVapor: waterVapor, increase: increase, callSite)
-            let endPressure = end == start
-                ? startPressure
-                : try breathedPressure(at: end, waterVapor: waterVapor, increase: increase, callSite)
-            return (startPressure, endPressure)
+            try breathedPressure(at: start, waterVapor: waterVapor, increase: increase, callSite)
+                .with { (startPressure: Double) throws(Error) in
+                    end == start
+                        ? startPressure
+                        : try breathedPressure(at: end, waterVapor: waterVapor, increase: increase, callSite)
+                }
+                .map { (from: $0.first, to: $0.second) }
         }
 
     /// Returns the ambient pressure at a depth less water vapor, in atmospheres,

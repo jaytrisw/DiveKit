@@ -89,12 +89,10 @@ private extension URL {
     }
 
     static var diveKitSourceCatalog: URL {
-        let packageURL = URL(fileURLWithPath: #filePath)
+        URL(fileURLWithPath: #filePath)
             .deletingLastPathComponent()
             .deletingLastPathComponent()
             .deletingLastPathComponent()
-
-        return packageURL
             .appendingPathComponent("Sources", isDirectory: true)
             .appendingPathComponent("DiveKitLocalization", isDirectory: true)
             .appendingPathComponent("Resources", isDirectory: true)
