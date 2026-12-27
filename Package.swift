@@ -98,6 +98,7 @@ let package = Package(
             name: "DiveKitTests",
             dependencies: [
                 "DiveKit",
+                "DiveKitLocalization",
                 "DiveKitTestSupport"
             ],
             resources: [

@@ -1,6 +1,7 @@
 import Foundation
 import Testing
 @testable import DiveKit
+import DiveKitLocalization
 import DiveKitTestSupport
 
 @Suite("Localized strings", .tags(.localization))
