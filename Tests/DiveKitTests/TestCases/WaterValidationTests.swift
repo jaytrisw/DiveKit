@@ -181,6 +181,15 @@ struct WaterValidationTests {
         }
     }
 
+    @Test(arguments: BuoyancyOperation.allCases)
+    func rejectsNaNWaterWeight(operation: BuoyancyOperation) async throws {
+        try await given {
+            water(weight: .nan)
+        } when: { water in
+            expectThrowsNaNUpperBound(when: try operation.run(in: water), callSite: operation.callSite)
+        }
+    }
+
     private func water(weight: Double) -> Water {
         .init(
             weight: { .init(weight, units: $0) },
