@@ -67,7 +67,7 @@ let nitrogen = try FractionalPressure(of: Nitrogen(), fractionalPressure: 0.79)
 let air = try Blend<Unblended>(oxygen, nitrogen).blend()
 ```
 
-Fractional pressure values must be within `0...1`.
+Fractional pressure values must be within `0...1`. Creating a blend from fractional pressures throws `DiveKit.Error` if two of them are for the same gas.
 
 ## Use Preset Blends
 

@@ -160,7 +160,7 @@ struct BlendUnblendedTests {
     func initializeWithFractionalPressures() throws {
         let oxygen = try FractionalPressure(of: .oxygen, fractionalPressure: 0.40)
         let nitrogen = try FractionalPressure(of: .nitrogen, fractionalPressure: 0.60)
-        let sut = Blend<Unblended>(oxygen, nitrogen)
+        let sut = try Blend<Unblended>(oxygen, nitrogen)
 
         let result = try sut.blend()
 
@@ -168,6 +168,25 @@ struct BlendUnblendedTests {
         #expect(try result.fractionalPressure(of: .nitrogen) == nitrogen)
         #expect(result.totalPressure == 1.0)
         #expect(result.components().count == 2)
+    }
+
+    @Test(.tags(.error))
+    func initializeWithFractionalPressuresRejectsDuplicateGas() async throws {
+        try await given {
+            let first = try FractionalPressure(of: .oxygen, fractionalPressure: 0.20)
+            let nitrogen = try FractionalPressure(of: .nitrogen, fractionalPressure: 0.68)
+            let second = try FractionalPressure(of: .oxygen, fractionalPressure: 0.32)
+            return (first: first, nitrogen: nitrogen, second: second)
+        } when: { input in
+            Result { try Blend<Unblended>(input.first, input.nitrogen, input.second) }
+        } then: { input, result in
+            let blend = try Blend<Unblended>(input.first, input.nitrogen)
+            try expectThrowsError(
+                when: result.get(),
+                then: .blend(.gasAlreadyPresent(Oxygen(), blend), "Blend<Unblended>.init(_:)")) {
+                    #expect($0.localizationValue == "dive.kit.error.blend.gas.already.present")
+                }
+        }
     }
 
     @Test
