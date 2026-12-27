@@ -27,12 +27,7 @@ public extension GasCalculating where Self: ConfigurationProviding {
         at depth: Depth) throws(DiveKit.Error) -> Calculation<PartialPressure<Gas>> {
             try blend.blend(.from(self))
                 .map { (blended: Blend<Blended>) throws(DiveKit.Error) in
-                    try partialPressure(
-                        of: gas,
-                        in: blended,
-                        at: depth,
-                        with: configuration,
-                        .from(self))
+                    try partialPressure(of: gas, in: blended, at: depth)
                 }
         }
 
