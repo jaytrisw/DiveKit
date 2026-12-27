@@ -238,6 +238,20 @@ jobs:
           fetch-depth: 0
           ref: ${{ needs.build_documentation.outputs.commit_sha }}
 
+      # The documentation job commits to the head of the branch, which may have
+      # moved since verification. Only the generated docs may differ.
+      - name: Require the verified source
+        env:
+          VERIFIED_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.merge_commit_sha || github.sha }}
+        run: |
+          set -euo pipefail
+
+          if ! git diff --quiet "$VERIFIED_SHA" HEAD -- . ':(exclude)docs'; then
+            echo "::error::$(git rev-parse HEAD) differs from the verified commit $VERIFIED_SHA outside docs/. The branch moved during the release."
+            git diff --stat "$VERIFIED_SHA" HEAD -- . ':(exclude)docs'
+            exit 1
+          fi
+
       - name: Install jq
         run: |
           set -euo pipefail
