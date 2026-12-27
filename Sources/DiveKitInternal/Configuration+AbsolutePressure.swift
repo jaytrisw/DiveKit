@@ -63,7 +63,6 @@ package extension Configuration {
         _ callSite: CallSite) throws(Error) -> Calculation<DecimalResult<Pressure>> {
             try gaugePressure(at: depth, callSite)
                 .map { Surface.pressure + $0.result.value }
-                .validatedFinite(callSite)
                 .map { .decimal($0, unit: .atmospheres, configuration: self) }
         }
 }

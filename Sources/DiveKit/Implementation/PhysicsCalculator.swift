@@ -91,7 +91,6 @@ extension PhysicsCalculator: PhysicsCalculating {
                     try configuration.atmospheresAbsolute(at: depth, callSite)
                 }
                 .map { volume.value / $0.result.value }
-                .validatedFinite(callSite)
                 .map { .decimal($0, unit: \.volume, from: configuration) }
         }
 
