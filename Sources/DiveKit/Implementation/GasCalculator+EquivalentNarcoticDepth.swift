@@ -109,20 +109,21 @@ private extension GasCalculator {
                 .map { .decimal($0, unit: \.depth, from: configuration) }
         }
 
+    /// Returns the sum of each gas's fraction times its narcotic potency.
+    ///
+    /// Gases are validated in type name order and their products are added
+    /// smallest first, because dictionary order changes with each process launch.
     func narcoticLoad(
         of blend: Blend<Blended>,
         _ potencies: [AnyGas: NarcoticPotency],
         _ callSite: CallSite) throws(DiveKit.Error) -> Double {
-            var load: Double = .zero
-            for gas in blend.components() {
-                let potency = if let override = potencies[.init(gas)] {
-                    override
-                } else {
-                    try validated(gas.narcoticPotency, callSite)
+            try blend.components()
+                .sorted { AnyGas($0).qualifiedTypeName < AnyGas($1).qualifiedTypeName }
+                .map { (gas: any GasRepresentable) throws(DiveKit.Error) in
+                    try validated(potencies[.init(gas)] ?? gas.narcoticPotency, callSite).value * blend.fractionalPressure(of: gas)
                 }
-                load += blend.fractionalPressure(of: gas) * potency.value
-            }
-            return load
+                .sorted()
+                .reduce(.zero, +)
         }
 
     func validated(_ potency: NarcoticPotency, _ callSite: CallSite) throws(DiveKit.Error) -> NarcoticPotency {
