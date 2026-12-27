@@ -6,6 +6,8 @@ import Testing
 struct TissueCompartmentTests {
     @Test
     func linearAscentMatchesIndependentHighPrecisionCalculation() async throws {
+        // Expected values are from Tests/Reference/BuhlmannReference.swift (38-digit Decimal),
+        // compared within the standard 1e-12 tolerance.
         try await given {
             Tissue.Compartment(
                 try .init(of: .nitrogen, halfTime: .init(10), tension: .init(1.6)),
@@ -145,6 +147,8 @@ struct TissueCompartmentTests {
 
     @Test
     func extremeFiniteTensionsKeepLoadingFinite() async throws {
+        // The expected fraction is from Tests/Reference/BuhlmannReference.swift (38-digit Decimal),
+        // compared within the standard 1e-12 tolerance.
         try await given {
             Tissue.Compartment(try .init(of: .nitrogen, halfTime: .init(10), tension: .init(.greatestFiniteMagnitude)))
         } when: { initial in

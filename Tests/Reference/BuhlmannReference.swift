@@ -128,6 +128,19 @@ print("Schreiner, 10 minutes, N₂ 1 → 2 atm (half-time 10, from 0.7), He 0.4 
 print("  nitrogen", schreiner(initial: decimal("0.7"), from: 1, to: 2, rate: ln2 / 10, minutes: 10))
 print("  helium  ", schreiner(initial: decimal("0.2"), from: decimal("0.4"), to: decimal("0.1"), rate: ln2 / 5, minutes: 10))
 
+// MARK: TissueCompartmentTests.linearAscentMatchesIndependentHighPrecisionCalculation
+
+print("\nSchreiner, 10 minutes, N₂ 2 → 1 atm (half-time 10, from 1.6), He 1 → 0.2 atm (half-time 5, from 0.8):")
+print("  nitrogen", schreiner(initial: decimal("1.6"), from: 2, to: 1, rate: ln2 / 10, minutes: 10))
+print("  helium  ", schreiner(initial: decimal("0.8"), from: 1, to: decimal("0.2"), rate: ln2 / 5, minutes: 10))
+
+// MARK: TissueCompartmentTests.extremeFiniteTensionsKeepLoadingFinite
+
+// The equation is linear in its pressures, so the test's tensions, which are
+// multiples of the largest `Double`, give the same fraction of it.
+print("\nSchreiner, 10 minutes, N₂ 0 → 1 (half-time 10, from 1), as a fraction of the largest tension:")
+print("  nitrogen", schreiner(initial: 1, from: 0, to: 1, rate: ln2 / 10, minutes: 10))
+
 // MARK: BuhlmannTests.squareProfileMatchesIndependentCalculation (ceiling)
 
 print("\nCeiling after Haldane loading from N₂ 0.74, He 0, metric salt water:")
