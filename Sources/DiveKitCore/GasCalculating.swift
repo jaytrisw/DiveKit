@@ -148,7 +148,9 @@ public protocol GasCalculating {
     ///   `minutes` is zero, if `depth`, `minutes`, `gasConsumed`, the tank
     ///   volume, its rated pressure, or the result is not finite, or if
     ///   the water model's pressure increase is not finite or not greater than zero.
-    /// - Note: Gas is treated as ideal, with no compressibility factor.
+    /// - Note: Gas is treated as ideal, with no compressibility factor. The
+    ///   volume from a liter tank is at 1 bar, which is about 1.3% more than at
+    ///   one atmosphere.
     /// - Since: 1.0.0
     func respiratoryMinuteVolume(
         at depth: Depth,

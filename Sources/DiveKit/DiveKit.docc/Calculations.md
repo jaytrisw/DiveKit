@@ -87,6 +87,8 @@ Each calculation converts the tank's units to the configuration's unit system,
 so a liter tank works with an imperial configuration and a cubic-foot tank with
 a metric one.
 
+The volume from a liter tank is at 1 bar, which is about 1.3% more than at one atmosphere. That alone makes RMV about 1.3% higher than for the same tank described in cubic feet.
+
 ## Buoyancy Calculations
 
 ``BuoyancyCalculator`` calculates object buoyancy and volume.

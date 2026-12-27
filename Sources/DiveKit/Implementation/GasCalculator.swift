@@ -296,6 +296,9 @@ extension GasCalculator: GasCalculating {
     ///   drop multiplied by the tank's water capacity, with no compressibility
     ///   factor. Near a 200–300 bar fill this overstates the gas in the tank,
     ///   and so the RMV, by several percent.
+    /// - Note: The volume from a liter tank is at 1 bar, which is about 1.3%
+    ///   more than at one atmosphere. That alone makes the RMV about 1.3%
+    ///   higher than for the same tank described in cubic feet.
     /// - Since: 1.0.0
     public func respiratoryMinuteVolume(
         at depth: Depth,
