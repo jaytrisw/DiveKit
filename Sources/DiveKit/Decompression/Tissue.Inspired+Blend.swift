@@ -65,7 +65,8 @@ public extension Tissue.Inspired {
                 .from(Self.self))
         }
 
-    /// Creates the inspired pressure of a gas breathed from a blend over a linear depth change.
+    /// Creates the inspired pressure of a gas breathed from a blend over a linear
+    /// depth change.
     ///
     /// The start and end pressures are calculated as for
     /// ``init(of:breathing:at:waterVapor:configuration:)``.
@@ -112,7 +113,8 @@ public extension Tissue.Inspired {
 }
 
 extension Tissue.Inspired {
-    /// Creates the inspired pressure of a gas breathed from a blend, reporting errors at `callSite`.
+    /// Creates the inspired pressure of a gas breathed from a blend, reporting
+    /// errors at `callSite`.
     init(
         of gas: Gas,
         breathing blend: Blend<Blended>,
@@ -173,7 +175,8 @@ extension Tissue {
             return (startPressure, endPressure)
         }
 
-    /// Returns the ambient pressure at a depth less water vapor, in atmospheres, clamped at `0`.
+    /// Returns the ambient pressure at a depth less water vapor, in atmospheres,
+    /// clamped at `0`.
     static func breathedPressure(
         at depth: Depth,
         waterVapor: Pressure,

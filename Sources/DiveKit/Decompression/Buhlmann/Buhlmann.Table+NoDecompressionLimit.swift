@@ -106,7 +106,8 @@ extension Buhlmann.Table {
                 }
             }
 
-            /// Returns whether any of `compartments` has a ceiling below the surface after `minutes`.
+            /// Returns whether any compartment has a ceiling below the surface
+            /// after `minutes`.
             func hasCeiling(
                 _ compartments: [[(matched: MatchedGas, fraction: Double)]],
                 after minutes: Double) throws(Error) -> Bool {

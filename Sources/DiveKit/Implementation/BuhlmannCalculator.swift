@@ -227,7 +227,8 @@ extension BuhlmannCalculator: DecompressionCalculating {
             .from(self))
     }
 
-    /// Calculates how long the tissues can stay at a depth and still ascend directly to the surface.
+    /// Calculates how long the tissues can stay at a depth and still ascend
+    /// directly to the surface.
     ///
     /// The high gradient factor, which applies at the surface, is used. The
     /// limit is calculated as for
@@ -269,7 +270,8 @@ extension BuhlmannCalculator: DecompressionCalculating {
                 configuration: configuration)
         }
 
-    /// Calculates an ascent from depth to the surface, with decompression stops and gas switches.
+    /// Calculates an ascent from depth to the surface, with decompression stops
+    /// and gas switches.
     ///
     /// Each gas in `gases` is switched to at its maximum operating depth for
     /// ``Settings/switchPartialPressure``, calculated as for

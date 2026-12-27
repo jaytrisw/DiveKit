@@ -57,7 +57,8 @@ public extension Buhlmann.Table {
 }
 
 extension Buhlmann.Table {
-    /// Returns the shallowest depth every compartment tolerates, reporting errors at `callSite`.
+    /// Returns the shallowest depth every compartment tolerates, reporting errors
+    /// at `callSite`.
     func ceiling(
         of compartments: [Tissue.Compartment],
         gradientFactor: GradientFactor,
@@ -92,9 +93,11 @@ extension Buhlmann.Table {
                 callSite)
         }
 
-    /// Returns each tracked gas with its entry and the coefficients of the one row covering them all.
+    /// Returns each tracked gas with its entry and the coefficients of the one row
+    /// covering them all.
     ///
-    /// The match depends only on gases and half-times, so it can be reused while tensions change.
+    /// The match depends only on gases and half-times, so it can be reused while
+    /// tensions change.
     func matchedGases(
         of compartment: Tissue.Compartment,
         _ callSite: CallSite) throws(Error) -> [MatchedGas] {

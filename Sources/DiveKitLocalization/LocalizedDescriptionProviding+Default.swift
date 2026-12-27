@@ -2,7 +2,8 @@ import Foundation
 import DiveKitCore
 
 public extension LocalizedDescriptionProviding where Self: LocalizationProviding, Component: DescriptionLocalizationComponent {
-    /// Returns the localized description resolved through the receiver's description component.
+    /// Returns the localized description resolved through the receiver's
+    /// description component.
     ///
     /// - Parameter style: The localization style to use.
     /// - Returns: The localized description for `style`.
