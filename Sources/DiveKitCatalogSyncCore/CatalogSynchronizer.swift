@@ -51,7 +51,7 @@ public struct CatalogSynchronizer {
         let sourceCatalog = try loadCatalog(at: sourceURL)
         var targetCatalog = try loadCatalog(at: targetURL)
         let sourceStrings = try strings(in: sourceCatalog, catalogURL: sourceURL)
-        var targetStrings = try strings(in: targetCatalog, catalogURL: targetURL)
+        let targetStrings = try strings(in: targetCatalog, catalogURL: targetURL)
         let targetKeyCountBeforeSync = targetStrings.count
         let addedKeys = sourceStrings.keys
             .filter { targetStrings[$0] == nil }
@@ -66,10 +66,6 @@ public struct CatalogSynchronizer {
                 addedKeys: [])
         }
 
-        for key in addedKeys {
-            targetStrings[key] = sourceStrings[key]
-        }
-
         if dryRun {
             return CatalogSyncResult(
                 action: .wouldMerge,
@@ -79,7 +75,7 @@ public struct CatalogSynchronizer {
                 addedKeys: addedKeys)
         }
 
-        targetCatalog["strings"] = targetStrings
+        targetCatalog["strings"] = targetStrings.merging(sourceStrings) { current, _ in current }
         try writeCatalog(targetCatalog, to: targetURL)
 
         return CatalogSyncResult(
@@ -104,7 +100,9 @@ public struct CatalogSynchronizer {
                 addedKeys: keys)
         }
 
-        try fileManager.copyItem(at: sourceURL, to: targetURL)
+        // Write the contents instead of copying the file, which would keep the
+        // read-only permissions of a package checkout.
+        try Data(contentsOf: sourceURL).write(to: targetURL, options: .atomic)
 
         return CatalogSyncResult(
             action: .copied,
@@ -144,7 +142,13 @@ public struct CatalogSynchronizer {
 
     private func loadCatalog(at url: URL) throws -> [String: Any] {
         let data = try Data(contentsOf: url)
-        let object = try JSONSerialization.jsonObject(with: data, options: [])
+        let object: Any
+        do {
+            object = try JSONSerialization.jsonObject(with: data, options: [])
+        } catch {
+            let reason = (error as NSError).userInfo[NSDebugDescriptionErrorKey] as? String
+            throw CatalogSyncError.invalidCatalog(url, reason ?? error.localizedDescription)
+        }
 
         guard let catalog = object as? [String: Any] else {
             throw CatalogSyncError.invalidCatalog(url, "root object must be a JSON dictionary")

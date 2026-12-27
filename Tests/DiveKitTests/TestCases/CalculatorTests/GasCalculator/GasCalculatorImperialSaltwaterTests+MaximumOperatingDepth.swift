@@ -79,10 +79,9 @@ extension GasCalculatorImperialSaltwaterTests {
         try await given {
             let partialPressure: PartialPressure<Oxygen> = 1.4
 
-            let blend = try Blend<Blended> { () throws(DiveKit.Error) in
-                try FractionalPressure(of: .oxygen, fractionalPressure: 0.0)
-                try FractionalPressure(of: .nitrogen, fractionalPressure: 1.0)
-            }
+            let blend = try Blend<Blended>(
+                FractionalPressure(of: .oxygen, fractionalPressure: 0.0),
+                FractionalPressure(of: .nitrogen, fractionalPressure: 1.0))
 
             let expectedError: Error = .range(
                 .lowerBound(0, 0),

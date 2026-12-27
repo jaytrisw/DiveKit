@@ -1,4 +1,5 @@
 import Foundation
+import DiveKitInternal
 
 @_spi(Experimental)
 public extension Tissue {
@@ -94,18 +95,5 @@ public extension Tissue.Loading {
             return (remaining * tension + (1 - remaining) * inspiredMean)
                 .clamped(toRangeOf: tension, inspiredMean)
         }
-    }
-}
-
-private extension Double {
-    /// Clamps a weighted average to the range of the values it averages.
-    ///
-    /// Rounding each weighted term separately can push the sum just past its
-    /// largest input, which overflows when that input is near the largest finite
-    /// `Double`.
-    func clamped(toRangeOf first: Double, _ rest: Double...) -> Double {
-        let lower = rest.reduce(first, Swift.min)
-        let upper = rest.reduce(first, Swift.max)
-        return Swift.min(Swift.max(self, lower), upper)
     }
 }

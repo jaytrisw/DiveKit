@@ -1,5 +1,5 @@
 import Foundation
-@_spi(Experimental) import DiveKitCore
+import DiveKitCore
 import DiveKitInternal
 
 /// A calculator for decompression with the Bühlmann ZH-L16 model and gradient factors.
@@ -19,16 +19,17 @@ import DiveKitInternal
 /// no-decompression limit.
 ///
 /// ```swift
-/// let calculator = BuhlmannCalculator(configuration: .init(units: .metric, water: .salt))
+/// let configuration = Configuration(units: .metric, water: .salt)
+/// let calculator = BuhlmannCalculator(configuration: configuration)
 /// let tissues = try calculator.loaded(
 ///     try calculator.surfaceTissues(),
 ///     through: [
-///         try DiveSegment(start: .init(0), end: .init(40), duration: .init(2), blend: .air),
-///         try DiveSegment(start: .init(40), end: .init(40), duration: .init(25), blend: .air)
+///         try DiveSegment(start: Depth(0), end: Depth(40), duration: Minutes(2), blend: .air),
+///         try DiveSegment(start: Depth(40), end: Depth(40), duration: Minutes(25), blend: .air)
 ///     ])
 /// let schedule = try calculator.schedule(
 ///     of: tissues,
-///     from: .init(40),
+///     from: Depth(40),
 ///     breathing: .air,
 ///     switchingTo: [try .enrichedAir(0.5)])
 /// ```
@@ -37,7 +38,7 @@ import DiveKitInternal
 ///
 /// - Since: 1.0.0
 @_spi(Experimental)
-final public class BuhlmannCalculator: ConfigurationProviding {
+public final class BuhlmannCalculator: ConfigurationProviding, Sendable {
 
     /// The configuration used for all calculations.
     ///
@@ -73,7 +74,9 @@ final public class BuhlmannCalculator: ConfigurationProviding {
     ///
     /// ```swift
     /// var settings = BuhlmannCalculator.Settings.defaults(for: .metric)
-    /// settings.gradientFactors = try .init(low: try .init(0.3), high: try .init(0.85))
+    /// settings.gradientFactors = try GradientFactors(
+    ///     low: try GradientFactor(0.3),
+    ///     high: try GradientFactor(0.85))
     /// let calculator = BuhlmannCalculator(configuration: configuration, settings: settings)
     /// ```
     ///
@@ -131,10 +134,11 @@ extension BuhlmannCalculator: DecompressionCalculating {
     ///
     /// - Since: 1.0.0
     public func surfaceTissues() throws(DiveKit.Error) -> Tissues {
-        let breathed = try Tissue.breathedPressure(at: .init(.zero), waterVapor: settings.waterVapor, configuration: configuration, .from(self))
-        return .init(
-            table: settings.table,
-            compartments: try settings.table.compartments(nitrogen: .init(breathed * Blend.air.fractionalPressure(of: .nitrogen))))
+        try Tissue.breathedPressure(at: .init(.zero), waterVapor: settings.waterVapor, configuration: configuration, .from(self))
+            .map { $0 * Blend.air.fractionalPressure(of: .nitrogen) }
+            .map { (nitrogen: Double) throws(DiveKit.Error) in
+                .init(table: settings.table, compartments: try settings.table.compartments(nitrogen: .init(nitrogen)))
+            }
     }
 
     /// Returns tissues after a dive profile.
@@ -144,6 +148,9 @@ extension BuhlmannCalculator: DecompressionCalculating {
     /// and ``Tissue/Compartment/loaded(for:inspired:using:)`` with
     /// ``Settings/waterVapor`` and ``Tissue/Loading/schreiner``. Inert gases
     /// the tissues do not track are ignored.
+    ///
+    /// A segment at depth `0` is a surface interval. For a repeat dive, load the
+    /// first dive's ascent and then the interval.
     ///
     /// - Parameters:
     ///   - tissues: The tissues at the start of the profile.
@@ -157,7 +164,13 @@ extension BuhlmannCalculator: DecompressionCalculating {
     /// ```swift
     /// let tissues = try calculator.loaded(
     ///     try calculator.surfaceTissues(),
-    ///     through: [try DiveSegment(start: .init(0), end: .init(30), duration: .init(1.5), blend: .air)])
+    ///     through: [
+    ///         try DiveSegment(
+    ///             start: Depth(0),
+    ///             end: Depth(30),
+    ///             duration: Minutes(1.5),
+    ///             blend: .air)
+    ///     ])
     /// ```
     ///
     /// - Warning: See ``Buhlmann`` before relying on this model.
@@ -167,8 +180,7 @@ extension BuhlmannCalculator: DecompressionCalculating {
         let callSite: CallSite = .from(self)
         let waterVapor = try Tissue.validatedWaterVapor(settings.waterVapor, callSite)
         let increase = try configuration.pressureIncrease(callSite)
-        var compartments = tissues.compartments
-        for segment in profile {
+        let compartments = try profile.accumulate(from: tissues.compartments) { compartments, segment throws(DiveKit.Error) in
             let breathed = try Tissue.breathedPressures(
                 from: segment.start,
                 to: segment.end,
@@ -176,7 +188,7 @@ extension BuhlmannCalculator: DecompressionCalculating {
                 increase: increase,
                 callSite)
             let fractions = segment.blend.fractions
-            compartments = try compartments.map { (compartment: Tissue.Compartment) throws(DiveKit.Error) in
+            return try compartments.map { (compartment: Tissue.Compartment) throws(DiveKit.Error) in
                 try compartment.loaded(for: segment.duration.value, breathing: fractions, breathed: breathed, using: .schreiner, callSite)
             }
         }
@@ -218,7 +230,8 @@ extension BuhlmannCalculator: DecompressionCalculating {
             .from(self))
     }
 
-    /// Calculates how long the tissues can stay at a depth and still ascend directly to the surface.
+    /// Calculates how long the tissues can stay at a depth and still ascend
+    /// directly to the surface.
     ///
     /// The high gradient factor, which applies at the surface, is used. The
     /// limit is calculated as for
@@ -235,7 +248,10 @@ extension BuhlmannCalculator: DecompressionCalculating {
     ///   ``Buhlmann/Table/noDecompressionLimit(of:at:breathing:gradientFactor:waterVapor:configuration:using:)``.
     ///
     /// ```swift
-    /// let limit = try calculator.noDecompressionLimit(of: tissues, at: .init(30), breathing: .air)
+    /// let limit = try calculator.noDecompressionLimit(
+    ///     of: tissues,
+    ///     at: Depth(30),
+    ///     breathing: .air)
     /// ```
     ///
     /// - Warning: See ``Buhlmann`` before relying on this model.
@@ -257,7 +273,8 @@ extension BuhlmannCalculator: DecompressionCalculating {
                 configuration: configuration)
         }
 
-    /// Calculates an ascent from depth to the surface, with decompression stops and gas switches.
+    /// Calculates an ascent from depth to the surface, with decompression stops
+    /// and gas switches.
     ///
     /// Each gas in `gases` is switched to at its maximum operating depth for
     /// ``Settings/switchPartialPressure``, calculated as for
@@ -268,18 +285,22 @@ extension BuhlmannCalculator: DecompressionCalculating {
     /// is switched to at the first stop at or above its switch depth. For
     /// example, oxygen at 1.6 in salt water has a maximum operating depth of
     /// about 19.8 ft, so on the default 10 ft grid it is switched to at 10 ft,
-    /// not 20 ft. A gas whose switch depth is shallower than
-    /// ``AscentProfile/lastStop`` is never used, so with a 20 ft last stop that oxygen
-    /// is not breathed.
+    /// not 20 ft. A gas whose switch depth is shallower than both `depth` and
+    /// ``/DiveKitCore/AscentProfile/lastStop`` is never used, so with a 20 ft
+    /// last stop that oxygen is not breathed on an ascent from 60 ft. A switch
+    /// depth that differs from a stop or from `depth` only by floating-point
+    /// rounding counts as equal to it.
     ///
     /// For other switch depths, use
     /// ``Buhlmann/Table/schedule(of:from:breathing:switches:gradientFactors:ascent:waterVapor:configuration:using:)``.
     ///
     /// The ascent is calculated as for that method with the tissues' table,
     /// ``Settings/gradientFactors``, ``Settings/ascent``,
-    /// ``Settings/waterVapor``, and ``Tissue/Loading/schreiner``. As there, a
-    /// gas whose switch depth is at or deeper than `depth` is breathed from the
-    /// start instead of `blend`.
+    /// ``Settings/waterVapor``, and ``Tissue/Loading/schreiner``. As there, if
+    /// any switch depths are at or deeper than `depth`, the gas with the
+    /// shallowest of them is breathed from the start instead of `blend`, even if
+    /// that switch depth is shallower than the last stop, and the others are
+    /// never used.
     ///
     /// - Parameters:
     ///   - tissues: The tissues at the start of the ascent.
@@ -299,7 +320,7 @@ extension BuhlmannCalculator: DecompressionCalculating {
     /// ```swift
     /// let schedule = try calculator.schedule(
     ///     of: tissues,
-    ///     from: .init(40),
+    ///     from: Depth(40),
     ///     breathing: .air,
     ///     switchingTo: [try .enrichedAir(0.5), try .enrichedAir(1)])
     /// ```
@@ -317,13 +338,10 @@ extension BuhlmannCalculator: DecompressionCalculating {
                 .validatedFiniteNonNegative(callSite)
                 .validate(using: .greater(than: .zero)) { .range(.lowerBound($0.value, .zero), callSite) }
             let gasCalculator = GasCalculator(configuration: configuration)
-            var switches: [Depth: Blend<Blended>] = [:]
-            for gas in gases {
-                let switchDepth = Depth(try gasCalculator.maximumOperatingDepth(for: settings.switchPartialPressure, in: gas, callSite).result.value)
-                if switches[switchDepth] == nil {
-                    switches[switchDepth] = gas
-                }
-            }
+            let switches = Dictionary(try gases.map { (gas: Blend<Blended>) throws(DiveKit.Error) in
+                try gasCalculator.maximumOperatingDepth(for: settings.switchPartialPressure, in: gas, callSite)
+                    .map { (switchDepth(at: $0.result.value, from: depth), gas) }
+            }) { first, _ in first }
             return try tissues.table.schedule(
                 of: tissues.compartments,
                 from: depth,

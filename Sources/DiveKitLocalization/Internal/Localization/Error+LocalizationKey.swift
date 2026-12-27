@@ -17,6 +17,9 @@ package extension Error {
 }
 
 package extension Error.Gas {
+    /// The localization key for this gas error payload.
+    ///
+    /// - Since: 1.0.0
     var localizationValue: String.LocalizationValue {
         switch self {
             case .metabolic: LocalizedKey.Error.Gas.metabolic

@@ -52,6 +52,8 @@ jobs:
 
       - name: Read and validate version
         id: version
+        env:
+          PULL_REQUEST_BRANCH: ${{ github.event.pull_request.head.ref }}
         run: |
           set -euo pipefail
 
@@ -74,7 +76,7 @@ jobs:
           fi
 
           if [[ "${{ github.event_name }}" == "pull_request" ]]; then
-            RELEASE_BRANCH="${{ github.event.pull_request.head.ref }}"
+            RELEASE_BRANCH="$PULL_REQUEST_BRANCH"
           elif [[ "${GITHUB_REF_NAME}" == release-* ]]; then
             RELEASE_BRANCH="${GITHUB_REF_NAME}"
           else
@@ -237,6 +239,20 @@ jobs:
         with:
           fetch-depth: 0
           ref: ${{ needs.build_documentation.outputs.commit_sha }}
+
+      # The documentation job commits to the head of the branch, which may have
+      # moved since verification. Only the generated docs may differ.
+      - name: Require the verified source
+        env:
+          VERIFIED_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.merge_commit_sha || github.sha }}
+        run: |
+          set -euo pipefail
+
+          if ! git diff --quiet "$VERIFIED_SHA" HEAD -- . ':(exclude)docs'; then
+            echo "::error::$(git rev-parse HEAD) differs from the verified commit $VERIFIED_SHA outside docs/. The branch moved during the release."
+            git diff --stat "$VERIFIED_SHA" HEAD -- . ':(exclude)docs'
+            exit 1
+          fi
 
       - name: Install jq
         run: |
@@ -449,7 +465,8 @@ jobs:
             }' > "$RELEASE_PAYLOAD"
 
           if gh release view "$TAG" --json id >/dev/null 2>&1; then
-            RELEASE_ID="$(gh release view "$TAG" --json id -q '.id')"
+            # The REST API takes the numeric ID; `id` is the GraphQL node ID.
+            RELEASE_ID="$(gh release view "$TAG" --json databaseId -q '.databaseId')"
             gh api \
               --method PATCH \
               -H "Accept: application/vnd.github+json" \

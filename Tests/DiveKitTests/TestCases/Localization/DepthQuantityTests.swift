@@ -2,13 +2,15 @@ import Testing
 @testable import DiveKit
 import DiveKitTestSupport
 
-@Suite(.tags(.localization))
+@Suite("Depth quantities", .tags(.localization))
 struct DepthQuantityTests {
     @Test(arguments: [
         (Quantity(value: -100, style: .full), "-100 feet"),
         (Quantity(value: 0, style: .full), "0 feet"),
         (Quantity(value: 0.1, style: .full), "0.1 feet"),
         (Quantity(value: 1, style: .full), "1 foot"),
+        (Quantity(value: 0.9996, style: .full), "1 foot"),
+        (Quantity(value: 1.0004, style: .full), "1 foot"),
         (Quantity(value: 1.001, style: .full), "1.001 feet"),
         (Quantity(value: 1.0006, style: .full), "1.001 feet"),
         (Quantity(value: 10, style: .full), "10 feet"),

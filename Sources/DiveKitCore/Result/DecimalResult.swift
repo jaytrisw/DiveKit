@@ -10,7 +10,7 @@ public struct DecimalResult<Decimal: DecimalResultRepresentable>: Sendable {
     /// The raw numeric result.
     ///
     /// - Since: 1.0.0
-    public var value: Double
+    public let value: Double
 
     /// The unit associated with `value`.
     ///

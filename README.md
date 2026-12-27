@@ -13,6 +13,82 @@
 [![CodeFactor](https://www.codefactor.io/repository/github/jaytrisw/divekit/badge)](https://www.codefactor.io/repository/github/jaytrisw/divekit)
 [![Codecov.io](https://codecov.io/github/jaytrisw/DiveKit/graph/badge.svg?token=NOoje9nTQv)](https://codecov.io/github/jaytrisw/DiveKit)
 
+DiveKit is a Swift package for common recreational diving calculations: pressure and gas volume, partial pressure, blend planning, gas consumption, and buoyancy. It works in metric and imperial units and in fresh and salt water. Inputs are typed values, results carry their units, and invalid input throws `DiveKit.Error`.
+
+> [!WARNING]
+> DiveKit's calculations have not been validated for planning real dives. Do not use them as a substitute for a dive computer, published tables, or training. See [Limitations](Sources/DiveKit/DiveKit.docc/DiveKit.md#limitations).
+
+## Installation
+
+DiveKit supports macOS 13 and iOS 16 or later. Add the package to the dependencies in `Package.swift`, then add the `DiveKit` product to each target that uses it:
+
+```swift
+dependencies: [
+    .package(url: "https://github.com/jaytrisw/DiveKit", from: "1.0.0")
+],
+targets: [
+    .target(
+        name: "App",
+        dependencies: [
+            .product(name: "DiveKit", package: "DiveKit")
+        ])
+]
+```
+
+In an Xcode project, choose File > Add Package Dependencies and enter the same URL.
+
+## Usage
+
+Create a configuration, choose a calculator, and call a calculation:
+
+```swift
+import DiveKit
+
+let configuration = Configuration(units: .metric, water: .salt)
+let calculator = GasCalculator(configuration: configuration)
+
+let maximumDepth = try calculator.maximumOperatingDepth(
+    for: 1.4,
+    in: .enrichedAir(0.32))
+
+print(maximumDepth.result.value) // 33.75
+print(maximumDepth.result.unit) // meters
+```
+
+To learn more, read the articles:
+
+- [Getting Started](Sources/DiveKit/DiveKit.docc/GettingStarted.md)
+- [Calculations](Sources/DiveKit/DiveKit.docc/Calculations.md)
+- [Gas Blends](Sources/DiveKit/DiveKit.docc/GasBlends.md)
+- [Localization](Sources/DiveKit/DiveKit.docc/Localization.md)
+- [Errors](Sources/DiveKit/DiveKit.docc/Errors.md)
+- [Experimental APIs](Sources/DiveKit/DiveKit.docc/ExperimentalAPIs.md), such as decompression schedules and oxygen exposure
+
+To read them with the tutorials and the API reference, run `Scripts/build-documentation.sh`, which explains how to preview the result.
+
+## Testing With Mocks
+
+The `DiveKitMocks` product has mocks of DiveKit's calculators and models. They return what a test chooses, and record the input, output, and number of calls. Add it to a test target:
+
+```swift
+import DiveKit
+import DiveKitMocks
+
+let mock = GasCalculatorMock(configuration: configuration)
+
+given(mock)
+    .maximumOperatingDepth(for: .value(1.4), in: .any)
+    .willReturn(.mock(12, unit: .meters, configuration: configuration))
+
+let planner = DivePlanner(calculator: mock) // Takes `any GasCalculating`.
+try planner.planDive()
+
+verify(mock)
+    .maximumOperatingDepth(for: .value(1.4), in: .any).called(.once)
+```
+
+See [DiveKitMocks](Sources/DiveKitMocks/DiveKitMocks.docc/DiveKitMocks.md) for the rest.
+
 ## Development
 
 Run SwiftLint with the Swift Package plugin:
@@ -21,7 +97,7 @@ Run SwiftLint with the Swift Package plugin:
 swift package plugin --allow-writing-to-package-directory swiftlint --strict
 ```
 
-SwiftLint also runs during Xcode builds through the package build-tool plugin. The first local Xcode build may ask you to trust and enable the `SwiftLintBuildToolPlugin`.
+SwiftLint also runs on the test targets during builds, through the package build-tool plugin. The first local Xcode build may ask you to trust and enable the `SwiftLintBuildToolPlugin`. The library and `catalog-sync` targets do not use that plugin, because it would also lint them in every app that builds DiveKit. Run the command above to check them.
 
 Run the macOS test plan:
 
@@ -31,6 +107,18 @@ xcodebuild test \
   -scheme DiveKit \
   -destination 'platform=macOS' \
   -testPlan DiveKit
+```
+
+The test plan does not include the `catalog-sync` tests. Run them separately:
+
+```sh
+swift test --filter DiveKitCatalogSyncTests
+```
+
+Check that the code in the DocC tutorials still compiles and runs:
+
+```sh
+Scripts/check-tutorials.sh
 ```
 
 ## String Catalog Sync
@@ -52,6 +140,8 @@ In Xcode, run the plugin from the host project or target, then add the host app 
 ```
 
 This is a missing-key sync, not a full catalog reconciliation. On first run, when the target catalog does not exist, the tool copies DiveKit's catalog to the target path. On later runs, it only adds keys that are missing from the host catalog. Existing host keys are left untouched so apps can override DiveKit's default strings or add their own translations.
+
+In strings that include a value, such as `%.3f ft`, keep `%.3f` exactly. DiveKit replaces that number with the value at the requested precision, and another number format can cause the precision to be ignored. To change the number of decimals, use `.precision(_:)` on the format style instead.
 
 Because existing keys are preserved, the tool does not update host catalog entries when DiveKit changes a default translation, adds plural variants to an existing key, or adds a new localization to an existing key. Review those existing entries manually when adopting new DiveKit releases.
 

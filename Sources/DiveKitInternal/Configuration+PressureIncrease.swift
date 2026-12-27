@@ -5,6 +5,8 @@ package extension Configuration {
     /// Returns the water model's depth increase per atmosphere, validated for use
     /// in depth and pressure conversions.
     ///
+    /// A water model that declares another depth unit is converted.
+    ///
     /// - Parameter callSite: The location where the calculation was requested.
     /// - Returns: The depth increase equivalent to one atmosphere, in the
     ///   configuration's depth unit.
@@ -17,13 +19,15 @@ package extension Configuration {
     ///
     /// - Since: 1.0.0
     func pressureIncrease(_ callSite: CallSite) throws(Error) -> Double {
-        try water.pressure(units).increase.value
+        try water.pressure(units).increase.value(in: units.depth)
             .validatedFinite(callSite)
             .validate(using: .greater(than: 0)) { .range(.lowerBound($0, 0), callSite) }
     }
 
     /// Returns the water model's weight per unit volume, validated for use in
     /// buoyancy and volume calculations.
+    ///
+    /// A water model that declares other mass or volume units is converted.
     ///
     /// - Parameter callSite: The location where the calculation was requested.
     /// - Returns: The weight of one unit of displaced water in the
@@ -37,8 +41,24 @@ package extension Configuration {
     ///
     /// - Since: 1.0.0
     func waterWeight(_ callSite: CallSite) throws(Error) -> Double {
-        try water.weight(units).value
+        try water.weight(units).value(in: units.mass, per: units.volume)
             .validatedFinite(callSite)
             .validate(using: .greater(than: 0)) { .range(.lowerBound($0, 0), callSite) }
+    }
+}
+
+private extension Water.Pressure.Increase {
+    /// Returns the depth interval in `unit`.
+    func value(in unit: Depth.Unit) -> Double {
+        guard self.unit != unit else { return value }
+        return value * self.unit.meters / unit.meters
+    }
+}
+
+private extension Water.Weight {
+    /// Returns the density in `unit` per `volume`.
+    func value(in unit: Mass.Unit, per volume: Volume.Unit) -> Double {
+        guard self.unit != unit || self.volume != volume else { return value }
+        return value * (self.unit.kilograms / unit.kilograms) * (volume.liters / self.volume.liters)
     }
 }

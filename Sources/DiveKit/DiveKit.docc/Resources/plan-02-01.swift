@@ -1,0 +1,10 @@
+import DiveKit
+
+let configuration = Configuration(units: .metric, water: .salt)
+let physicsCalculator = PhysicsCalculator(configuration: configuration)
+let gasCalculator = GasCalculator(configuration: configuration)
+
+let plannedDepth = Depth(30)
+let plannedTime = Minutes(25)
+
+let nitrox32 = try Blend.enrichedAir(0.32)

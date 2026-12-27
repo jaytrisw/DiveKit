@@ -19,7 +19,7 @@ import DiveKitInternal
 ///   tables, or training.
 ///
 /// - Since: 1.0.0
-final public class GasCalculator: ConfigurationProviding {
+public final class GasCalculator: ConfigurationProviding, Sendable {
 
     /// The configuration used for all calculations.
     ///
@@ -46,7 +46,6 @@ extension GasCalculator: GasCalculating {
     /// - Parameters:
     ///   - fractionalPressure: The fractional pressure of the gas.
     ///   - depth: The depth at which the calculation is performed.
-    ///   - physicsCalculator: A calculator used to determine absolute pressure.
     /// - Returns: A calculation containing the partial pressure.
     /// - Throws: `Error.negative` if `depth` is negative, or `Error.range` if
     ///   `depth` or the absolute pressure is not finite, or if the water
@@ -56,19 +55,16 @@ extension GasCalculator: GasCalculating {
     /// let oxygen = try FractionalPressure(of: Oxygen(), fractionalPressure: 0.32)
     /// let pp = try calculator.partialPressure(
     ///     of: oxygen,
-    ///     at: 30,
-    ///     using: physicsCalculator)
+    ///     at: 30)
     /// ```
     ///
     /// - Since: 1.0.0
     public func partialPressure<Gas: GasRepresentable>(
         of fractionalPressure: FractionalPressure<Gas>,
-        at depth: Depth,
-        using physicsCalculator: PhysicsCalculating) throws(DiveKit.Error) -> Calculation<PartialPressure<Gas>> {
+        at depth: Depth) throws(DiveKit.Error) -> Calculation<PartialPressure<Gas>> {
             try partialPressure(
                 of: fractionalPressure,
                 at: depth,
-                using: physicsCalculator,
                 with: configuration,
                 .from(self))
         }
@@ -78,7 +74,6 @@ extension GasCalculator: GasCalculating {
     /// - Parameters:
     ///   - depth: The target depth.
     ///   - partialPressure: The desired oxygen partial pressure.
-    ///   - physicsCalculator: A calculator used to determine absolute pressure.
     /// - Returns: A calculation containing the optimal blend.
     /// - Throws: `Error.negative` if `depth` or `partialPressure` is
     ///   negative, or `Error.range` if `depth` or `partialPressure` is not
@@ -90,8 +85,7 @@ extension GasCalculator: GasCalculating {
     /// ```swift
     /// let blend = try calculator.bestBlend(
     ///     for: 30,
-    ///     partialPressure: 1.4,
-    ///     using: physicsCalculator)
+    ///     partialPressure: 1.4)
     /// ```
     ///
     /// - Note: The oxygen fraction is rounded down to two decimal places before
@@ -102,8 +96,7 @@ extension GasCalculator: GasCalculating {
     /// - Since: 1.0.0
     public func bestBlend(
         for depth: Depth,
-        partialPressure: PartialPressure<Oxygen>,
-        using physicsCalculator: PhysicsCalculating) throws(DiveKit.Error) -> Calculation<Blend<Blended>> {
+        partialPressure: PartialPressure<Oxygen>) throws(DiveKit.Error) -> Calculation<Blend<Blended>> {
             let callSite: CallSite = .from(self)
             return try depth
                 .validatedFiniteNonNegative(callSite)
@@ -113,7 +106,7 @@ extension GasCalculator: GasCalculating {
                         .validate(using: .greater(than: 0)) { .range(.lowerBound($0.value, 0), callSite) }
                 }
                 .map { (_: PartialPressure<Oxygen>) throws(DiveKit.Error) in
-                    try physicsCalculator.atmospheresAbsolute(at: depth, with: configuration, callSite)
+                    try configuration.atmospheresAbsolute(at: depth, callSite)
                 }
                 .map { partialPressure.value / $0.result.value }
                 .map { min($0, .one) }
@@ -127,6 +120,11 @@ extension GasCalculator: GasCalculating {
         }
 
     /// Calculates the equivalent air depth (EAD).
+    ///
+    /// The depth is negative when the blend has a lower nitrogen partial pressure
+    /// at `depth` than air has at the surface. For example, EAN32 at the surface
+    /// gives about -4.6 ft in imperial salt water. Check the sign before
+    /// presenting the result as a depth.
     ///
     /// - Parameters:
     ///   - depth: The actual depth.
@@ -197,7 +195,6 @@ extension GasCalculator: GasCalculating {
     ///   - gas: The gas to evaluate.
     ///   - blend: The validated blend.
     ///   - depth: The depth at which to calculate partial pressure.
-    ///   - physicsCalculator: The physics calculator used for absolute pressure.
     /// - Returns: A calculation containing the partial pressure.
     /// - Throws: `Error.negative` if `depth` is negative, or `Error.range` if
     ///   `depth` or the absolute pressure is not finite, or if the water
@@ -207,21 +204,18 @@ extension GasCalculator: GasCalculating {
     /// let pp = try calculator.partialPressure(
     ///     of: Oxygen(),
     ///     in: blend,
-    ///     at: 30,
-    ///     using: physicsCalculator)
+    ///     at: 30)
     /// ```
     ///
     /// - Since: 1.0.0
     public func partialPressure<Gas: GasRepresentable>(
         of gas: Gas,
         in blend: Blend<Blended>,
-        at depth: Depth,
-        using physicsCalculator: PhysicsCalculating) throws(DiveKit.Error) -> Calculation<PartialPressure<Gas>> {
+        at depth: Depth) throws(DiveKit.Error) -> Calculation<PartialPressure<Gas>> {
             try partialPressure(
                 of: gas,
                 in: blend,
                 at: depth,
-                using: physicsCalculator,
                 with: configuration,
                 .from(self))
         }
@@ -233,7 +227,6 @@ extension GasCalculator: GasCalculating {
     ///   - minutes: The elapsed time.
     ///   - startGas: The starting tank pressure.
     ///   - endGas: The ending tank pressure.
-    ///   - physicsCalculator: The physics calculator used for absolute pressure.
     /// - Returns: A calculation containing the SAC rate.
     /// - Throws: `Error.negative` if `depth`, `minutes`, `startGas`, `endGas`,
     ///   or the consumed pressure is negative, or `Error.range` if `minutes` is
@@ -246,8 +239,7 @@ extension GasCalculator: GasCalculating {
     ///     at: 30,
     ///     for: 20,
     ///     start: 200,
-    ///     end: 100,
-    ///     using: physicsCalculator)
+    ///     end: 100)
     /// ```
     ///
     /// - Warning: This method does not explicitly reject an end pressure greater
@@ -258,22 +250,20 @@ extension GasCalculator: GasCalculating {
         at depth: Depth,
         for minutes: Minutes,
         start startGas: Pressure,
-        end endGas: Pressure,
-        using physicsCalculator: PhysicsCalculating) throws(DiveKit.Error) -> Calculation<DecimalResult<Rate<Pressure>>> {
+        end endGas: Pressure) throws(DiveKit.Error) -> Calculation<DecimalResult<Rate<Pressure>>> {
             let callSite: CallSite = .from(self)
             return try startGas
                 .validatedFiniteNonNegative(callSite)
-                .map { (_: Pressure) throws(DiveKit.Error) in
+                .with { () throws(DiveKit.Error) in
                     try endGas
                         .validatedFiniteNonNegative(callSite)
                 }
-                .map { startGas.value - endGas.value }
+                .map { $0.first.value - $0.second.value }
                 .map { (consumedPressure: Double) throws(DiveKit.Error) in
                     try surfaceAirConsumption(
                         at: depth,
                         for: minutes,
                         consuming: .init(consumedPressure),
-                        using: physicsCalculator,
                         with: configuration,
                         callSite)
                 }
@@ -286,7 +276,6 @@ extension GasCalculator: GasCalculating {
     ///   - minutes: The elapsed time.
     ///   - gasConsumed: The consumed tank pressure.
     ///   - tank: The tank used for the dive.
-    ///   - physicsCalculator: The physics calculator used for absolute pressure.
     /// - Returns: A calculation containing the RMV.
     /// - Throws: `Error.tank` if the tank volume is negative or its rated
     ///   pressure is not positive, `Error.negative` if `depth`, `minutes`, or
@@ -300,8 +289,7 @@ extension GasCalculator: GasCalculating {
     ///     at: 30,
     ///     for: 20,
     ///     consuming: 50,
-    ///     with: tank,
-    ///     using: physicsCalculator)
+    ///     with: tank)
     /// ```
     ///
     /// - Note: Gas is treated as ideal: the volume consumed is the pressure
@@ -313,8 +301,7 @@ extension GasCalculator: GasCalculating {
         at depth: Depth,
         for minutes: Minutes,
         consuming gasConsumed: Pressure,
-        with tank: Tank,
-        using physicsCalculator: PhysicsCalculating) throws(DiveKit.Error) -> Calculation<DecimalResult<Rate<Volume>>> {
+        with tank: Tank) throws(DiveKit.Error) -> Calculation<DecimalResult<Rate<Volume>>> {
             let callSite: CallSite = .from(self)
             return try tank.size.volume
                 .validatedFinite(callSite)
@@ -329,7 +316,6 @@ extension GasCalculator: GasCalculating {
                         at: depth,
                         for: minutes,
                         consuming: gasConsumed,
-                        using: physicsCalculator,
                         with: configuration,
                         callSite)
                 }
@@ -377,22 +363,13 @@ private extension Tank.Size {
     /// - Parameter units: The unit system of the pressure input and volume result.
     /// - Returns: The volume per unit of pressure, in `units`.
     func conversionFactor(for units: Units) -> Double {
-        let (tankVolumeUnit, tankPressureUnit): (UnitVolume, UnitPressure) = switch unit {
-            case .liters: (.liters, .bars)
-            case .cubicFeet: (.cubicFeet, .poundsForcePerSquareInch)
+        let (volumePerPressure, pressureUnit): (Double, Pressure.Unit) = switch unit {
+            case .liters: (volume.value, .bar)
+            case .cubicFeet: (volume.value / ratedPressure.value, .psi)
         }
-        let volumePerPressure = switch unit {
-            case .liters: volume.value
-            case .cubicFeet: volume.value / ratedPressure.value
-        }
-        let (resultVolumeUnit, sourcePressureUnit): (UnitVolume, UnitPressure) = switch units {
-            case .imperial: (.cubicFeet, .poundsForcePerSquareInch)
-            case .metric: (.liters, .bars)
-        }
-        let pressureFactor = Measurement(value: 1, unit: sourcePressureUnit)
-            .converted(to: tankPressureUnit).value
 
-        return Measurement(value: volumePerPressure * pressureFactor, unit: tankVolumeUnit)
-            .converted(to: resultVolumeUnit).value
+        return volumePerPressure
+            * (units.pressure.bars / pressureUnit.bars)
+            * (unit.liters / units.volume.liters)
     }
 }

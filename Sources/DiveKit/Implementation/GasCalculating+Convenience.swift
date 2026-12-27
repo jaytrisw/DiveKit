@@ -9,7 +9,6 @@ public extension GasCalculating where Self: ConfigurationProviding {
     ///   - gas: The gas whose partial pressure should be calculated.
     ///   - blend: The unblended gas mixture.
     ///   - depth: The depth at which to calculate partial pressure.
-    ///   - physicsCalculator: A calculator used to determine absolute pressure at depth.
     /// - Returns: A calculation containing the partial pressure of the gas.
     /// - Throws: `Error.blend` if the blend cannot be normalized, or the
     ///   `Error` thrown by the partial-pressure calculation.
@@ -18,38 +17,30 @@ public extension GasCalculating where Self: ConfigurationProviding {
     /// let result = try calculator.partialPressure(
     ///     of: Oxygen(),
     ///     blending: unblendedBlend,
-    ///     at: 30,
-    ///     using: physicsCalculator)
+    ///     at: 30)
     /// ```
     ///
     /// - Since: 1.0.0
     func partialPressure<Gas: GasRepresentable>(
         of gas: Gas,
         blending blend: Blend<Unblended>,
-        at depth: Depth,
-        using physicsCalculator: PhysicsCalculating) throws(DiveKit.Error) -> Calculation<PartialPressure<Gas>> {
+        at depth: Depth) throws(DiveKit.Error) -> Calculation<PartialPressure<Gas>> {
             try blend.blend(.from(self))
                 .map { (blended: Blend<Blended>) throws(DiveKit.Error) in
-                    try partialPressure(
-                        of: gas,
-                        in: blended,
-                        at: depth,
-                        using: physicsCalculator,
-                        with: configuration,
-                        .from(self))
+                    try partialPressure(of: gas, in: blended, at: depth)
                 }
         }
 
     /// Calculates the surface air consumption (SAC) rate.
     ///
-    /// This is a convenience wrapper that uses the receiver's configuration
-    /// to normalize gas consumption to surface conditions.
+    /// This is the default implementation for conforming types that provide a
+    /// `Configuration`. It uses the receiver's configuration to normalize gas
+    /// consumption to surface conditions.
     ///
     /// - Parameters:
     ///   - depth: The depth at which gas was consumed.
     ///   - minutes: The elapsed time.
     ///   - gasConsumed: The amount of gas consumed.
-    ///   - physicsCalculator: A calculator used to determine absolute pressure at depth.
     /// - Returns: A calculation containing the surface air consumption rate.
     /// - Throws: `Error.negative` for negative `depth`, `minutes`, or
     ///   `gasConsumed`, or `Error.range` when `depth`, `minutes`,
@@ -60,26 +51,28 @@ public extension GasCalculating where Self: ConfigurationProviding {
     /// let sac = try calculator.surfaceAirConsumption(
     ///     at: 30,
     ///     for: 20,
-    ///     consuming: 50,
-    ///     using: physicsCalculator)
+    ///     consuming: 50)
     /// ```
     ///
     /// - Since: 1.0.0
     func surfaceAirConsumption(
         at depth: Depth,
         for minutes: Minutes,
-        consuming gasConsumed: Pressure,
-        using physicsCalculator: PhysicsCalculating) throws(DiveKit.Error) -> Calculation<DecimalResult<Rate<Pressure>>> {
+        consuming gasConsumed: Pressure) throws(DiveKit.Error) -> Calculation<DecimalResult<Rate<Pressure>>> {
             try surfaceAirConsumption(
                 at: depth,
                 for: minutes,
                 consuming: gasConsumed,
-                using: physicsCalculator,
                 with: configuration,
                 .from(self))
         }
 
     /// Calculates the equivalent air depth (EAD) for a given depth and gas mixture.
+    ///
+    /// The depth is negative when the blend has a lower nitrogen partial pressure
+    /// at `depth` than air has at the surface. For example, EAN32 at the surface
+    /// gives about -4.6 ft in imperial salt water. Check the sign before
+    /// presenting the result as a depth.
     ///
     /// - Parameters:
     ///   - depth: The actual depth.

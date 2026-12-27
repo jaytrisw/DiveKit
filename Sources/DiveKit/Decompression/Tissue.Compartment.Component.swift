@@ -38,8 +38,8 @@ public extension Tissue.Compartment {
         /// ```swift
         /// let nitrogen = try Tissue.Compartment.Component(
         ///     of: .nitrogen,
-        ///     halfTime: .init(5),
-        ///     tension: .init(0.74))
+        ///     halfTime: Minutes(5),
+        ///     tension: PartialPressure<Nitrogen>(0.74))
         /// ```
         ///
         /// - Since: 1.0.0

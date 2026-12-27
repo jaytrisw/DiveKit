@@ -2,7 +2,7 @@ import Testing
 @testable import DiveKit
 import DiveKitTestSupport
 
-@Suite("Physics Calculator", .tags(.physicsCalculator, .saltWater, .imperial))
+@Suite("Physics calculator, imperial salt water", .tags(.physicsCalculator, .saltWater, .imperial))
 struct PhysicsCalculatorImperialSaltwaterTests {
 
     // MARK: gaugePressure(at:)

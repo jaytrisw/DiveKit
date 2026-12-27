@@ -2,7 +2,7 @@ import Testing
 @testable import DiveKit
 import DiveKitTestSupport
 
-@Suite(.tags(.localization, .rate))
+@Suite("Rate localization", .tags(.localization, .rate))
 struct RateLocalizationTests {
     @Test func localizedTitle() async {
         await withTestLocalization(.test) {

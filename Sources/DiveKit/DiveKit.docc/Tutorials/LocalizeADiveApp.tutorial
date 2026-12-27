@@ -1,0 +1,179 @@
+@Tutorial(time: 15) {
+    @Intro(title: "Localize a Dive App") {
+        Copy DiveKit's strings into an app, change one, translate others into
+        Spanish, and choose a locale for exported text.
+
+        @Image(source: "localize-dive-intro.svg", alt: "Two divers over a coral reef, with handwritten notes giving the same depth as 18.5 meters and 18,5 metros.")
+    }
+
+    @Section(title: "Copy DiveKit's Strings") {
+        @ContentAndMedia {
+            DiveKit ships its unit names and error messages in English. The
+            `catalog-sync` tool copies them into an app's string catalog, where
+            they can be changed and translated. This tutorial uses an Xcode
+            project. For a Swift package, see <doc:Localization>.
+
+            @Image(source: "localize-dive-copy-strings.svg", alt: "A page of DiveKit's strings, with an arrow to a matching page in an app's own string catalog.")
+        }
+
+        @Steps {
+            @Step {
+                Create an app named DiveLog in Xcode, add the DiveKit package,
+                and show a logged dive. In English, the app shows a depth of
+                18.5 meters and 1,680 l of gas.
+
+                @Code(name: "DiveLogApp.swift", file: "localize-01-01.swift")
+            }
+
+            @Step {
+                Build the app once so Xcode downloads DiveKit. Then, in the
+                folder that contains `DiveLog.xcodeproj`, run `catalog-sync` from
+                the downloaded package. It creates the catalog in the app's
+                source folder.
+
+                @Code(name: "Terminal", file: "localize-01-02.sh")
+            }
+
+            @Step {
+                Open `Localizable.xcstrings`. The new catalog holds every DiveKit
+                string, including this one for a volume in liters. The `%.3f`
+                marks where the number goes, so keep it in every version of a
+                string.
+
+                These steps show the catalog's source. Xcode's string catalog
+                editor shows the same strings in a table.
+
+                @Code(name: "Localizable.xcstrings", file: "localize-01-03.json")
+            }
+        }
+    }
+
+    @Section(title: "Use the App's Catalog") {
+        @ContentAndMedia {
+            DiveKit reads its own strings until an app gives it another place to
+            look. Point it at the app's catalog when the app starts.
+
+            @Image(source: "localize-dive-use-the-catalog.svg", alt: "A page from the app's string catalog, with an arrow to a phone showing a depth of 18.5 meters and a volume of 1,680 l.")
+        }
+
+        @Steps {
+            @Step {
+                In the app's initializer, set a resolver that reads the main
+                bundle's catalog. The app looks the same, because the copied
+                strings match DiveKit's.
+
+                If the app shows keys such as `dive.kit.unit.depth.title`, the
+                catalog is missing from the app target.
+
+                @Code(name: "DiveLogApp.swift", file: "localize-02-01.swift")
+            }
+        }
+    }
+
+    @Section(title: "Change a String") {
+        @ContentAndMedia {
+            DiveKit abbreviates liters as a lowercase l, which is easy to mistake
+            for the number 1. Replace it with a capital L.
+
+            @Image(source: "localize-dive-change-a-string.svg", alt: "A handwritten note reading 1,680 l, with the lowercase l crossed out in red and a capital L written beside it.")
+        }
+
+        @Steps {
+            @Step {
+                In the catalog, change the English string to use a capital L. The
+                app now shows 1,680 L. Rates use the same string, so a breathing
+                rate becomes 13.3 L/min.
+
+                @Code(name: "Localizable.xcstrings", file: "localize-03-01.json", previousFile: "localize-01-03.json")
+            }
+
+            @Step {
+                After updating DiveKit, run `catalog-sync` again to add any new
+                strings. Use `--dry-run` to see what it would add without
+                changing the catalog.
+
+                The tool never changes a string that's already in the catalog, so
+                the capital L stays. Changes that a new DiveKit version makes to
+                existing strings need to be copied by hand.
+
+                @Code(name: "Terminal", file: "localize-03-02.sh", previousFile: "localize-01-02.sh")
+            }
+        }
+    }
+
+    @Section(title: "Add a Language") {
+        @ContentAndMedia {
+            Translate the strings the app shows into Spanish, including the
+            singular and plural forms of a unit.
+
+            @Image(source: "localize-dive-add-a-language.svg", alt: "Two phones showing the same dive. One reads Depth, 18.5 meters, and the other reads Profundidad, 18,5 metros.")
+        }
+
+        @Steps {
+            @Step {
+                Add Spanish to the project's localizations, then translate the
+                titles and short units the app uses. A few of them, such as m,
+                are the same in both languages.
+
+                Translate every DiveKit string the app shows, even when it's the
+                same as the English. Without a translation, the app can show the
+                string's key instead.
+
+                @Code(name: "Localizable.xcstrings", file: "localize-04-01.json", reset: true)
+            }
+
+            @Step {
+                Translate the full name for a depth in meters. The catalog picks
+                the singular or plural form from the value, so 1 is "1 metro" and
+                18.5 is "18,5 metros."
+
+                @Code(name: "Localizable.xcstrings", file: "localize-04-02.json", reset: true)
+            }
+
+            @Step {
+                In the scheme's run options, set the app language to Spanish and
+                the app region to Spain, then run the app. It shows Profundidad,
+                18,5 metros and Volumen, 1680 L.
+
+                @Code(name: "DiveLogApp.swift", file: "localize-02-01.swift", reset: true)
+            }
+        }
+    }
+
+    @Section(title: "Choose a Locale") {
+        @ContentAndMedia {
+            A locale decides which language DiveKit's strings use and how numbers
+            are written, such as 18.5 or 18,5. DiveKit follows the app's language
+            and the device's region unless it's given another locale.
+
+            @Image(source: "localize-dive-choose-a-locale.svg", alt: "A phone showing 18,5 metros, with an arrow to an exported note reading 18.5 m and 1,680 L.")
+        }
+
+        @Steps {
+            @Step {
+                Exported text often needs to look the same on every device.
+                Give a format style a locale to export 18.5 m, even where the app
+                shows 18,5 metros.
+
+                @Code(name: "DiveLogApp.swift", file: "localize-05-01.swift")
+            }
+
+            @Step {
+                To export several values, use `withLocale(_:operation:)` instead.
+                Every value formatted inside the closure uses its locale, and the
+                rest of the app is unaffected.
+
+                @Code(name: "DiveLogApp.swift", file: "localize-05-02.swift")
+            }
+
+            @Step {
+                If the app has its own language setting, apply it when the app
+                starts. With `es_ES` saved, DiveKit's strings appear in Spanish
+                even when the rest of the app is in English. The export still
+                uses the locale it was given.
+
+                @Code(name: "DiveLogApp.swift", file: "localize-05-03.swift")
+            }
+        }
+    }
+}

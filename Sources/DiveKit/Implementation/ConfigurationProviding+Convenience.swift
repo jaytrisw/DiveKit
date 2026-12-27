@@ -2,7 +2,8 @@ import Foundation
 import DiveKitCore
 
 public extension ConfigurationProviding {
-    /// Creates a conforming type using a `Configuration` with the specified `Units` and `Water`.
+    /// Creates a conforming type using a `Configuration` with the specified
+    /// `Units` and `Water`.
     ///
     /// - Parameters:
     ///   - units: The unit system used for calculations.

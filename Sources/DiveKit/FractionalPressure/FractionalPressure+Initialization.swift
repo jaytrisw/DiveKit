@@ -21,15 +21,9 @@ public extension FractionalPressure {
     /// - Since: 1.0.0
     init(of gas: Gas, fractionalPressure: Double) throws(Error) {
         let callSite: CallSite = .from(Self.self)
-        try fractionalPressure
+        self.init(gas, fractionalPressure: try fractionalPressure
             .validatedFinite(callSite)
-            .validate(using: .greaterThanOrEqual(to: .zero)) {
-                .negative(.fractionalPressure($0), callSite)
-            }
-            .validate(using: .lessThanOrEqual(to: .one)) {
-                .range(.upperBound($0, .one), callSite)
-            }
-
-        self.init(gas, fractionalPressure: fractionalPressure)
+            .validate(using: .greaterThanOrEqual(to: .zero)) { .negative(.fractionalPressure($0), callSite) }
+            .validate(using: .lessThanOrEqual(to: .one)) { .range(.upperBound($0, .one), callSite) })
     }
 }

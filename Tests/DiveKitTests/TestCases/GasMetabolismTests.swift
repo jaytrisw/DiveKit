@@ -9,9 +9,9 @@ struct GasMetabolismTests {
         await given {
             (oxygen: Oxygen.oxygen, nitrogen: Nitrogen.nitrogen, helium: Helium.helium)
         } when: { gases in
-            (oxygen: metabolism(of: gases.oxygen),
-             nitrogen: metabolism(of: gases.nitrogen),
-             helium: metabolism(of: gases.helium))
+            (oxygen: gases.oxygen.metabolism,
+             nitrogen: gases.nitrogen.metabolism,
+             helium: gases.helium.metabolism)
         } then: { _, metabolism in
             #expect(metabolism.oxygen == .metabolic)
             #expect(metabolism.nitrogen == .inert)
@@ -24,9 +24,9 @@ struct GasMetabolismTests {
         await given {
             (oxygen: Oxygen.oxygen, nitrogen: Nitrogen.nitrogen, helium: Helium.helium)
         } when: { gases in
-            (oxygen: narcoticPotency(of: gases.oxygen),
-             nitrogen: narcoticPotency(of: gases.nitrogen),
-             helium: narcoticPotency(of: gases.helium))
+            (oxygen: gases.oxygen.narcoticPotency,
+             nitrogen: gases.nitrogen.narcoticPotency,
+             helium: gases.helium.narcoticPotency)
         } then: { _, potency in
             #expect(potency.oxygen == .none)
             #expect(potency.nitrogen == .nitrogen)
@@ -35,11 +35,17 @@ struct GasMetabolismTests {
     }
 
     @Test
-    func narcoticPotencyComparesByValue() {
-        #expect(NarcoticPotency.nitrogen == .relative(1))
-        #expect(NarcoticPotency.relative(0) == .none)
-        #expect(Set([NarcoticPotency.relative(0), .none]).count == 1)
-        #expect(NarcoticPotency.relative(2.3) != .relative(1))
+    func narcoticPotencyComparesByValue() async {
+        await given {
+            NarcoticPotency.relative(0)
+        } when: { potency in
+            Set([potency, .none])
+        } then: { potency, distinct in
+            #expect(potency == .none)
+            #expect(distinct.count == 1)
+            #expect(NarcoticPotency.nitrogen == .relative(1))
+            #expect(NarcoticPotency.relative(2.3) != .relative(1))
+        }
     }
 
     @Test(.tags(.error, .localization))
@@ -53,14 +59,5 @@ struct GasMetabolismTests {
                 #expect(result == "Gas must be inert to be tracked by a tissue compartment")
             }
         }
-    }
-
-    // Reads through the protocol requirement, since `Helium` members are SPI in DiveKitCore.
-    private func metabolism(of gas: some GasRepresentable) -> Metabolism {
-        gas.metabolism
-    }
-
-    private func narcoticPotency(of gas: some GasRepresentable) -> NarcoticPotency {
-        gas.narcoticPotency
     }
 }

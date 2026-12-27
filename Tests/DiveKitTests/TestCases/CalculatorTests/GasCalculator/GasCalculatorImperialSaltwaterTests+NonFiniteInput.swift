@@ -9,47 +9,47 @@ extension GasCalculatorImperialSaltwaterTests {
     struct NonFiniteInput: Sendable, CustomTestStringConvertible {
         let testDescription: String
         let callSite: CallSite
-        let run: @Sendable (_ value: Double, _ sut: GasCalculator, _ physicsCalculator: PhysicsCalculator) throws -> Void
+        let run: @Sendable (_ value: Double, _ sut: GasCalculator) throws -> Void
 
         static let all: [Self] = [
-            .init(testDescription: "bestBlend depth", callSite: "GasCalculator.bestBlend(for:partialPressure:using:)") { value, sut, physicsCalculator in
-                _ = try sut.bestBlend(for: .init(value), partialPressure: 1.4, using: physicsCalculator)
+            .init(testDescription: "bestBlend depth", callSite: "GasCalculator.bestBlend(for:partialPressure:)") { value, sut in
+                _ = try sut.bestBlend(for: .init(value), partialPressure: 1.4)
             },
-            .init(testDescription: "bestBlend partialPressure", callSite: "GasCalculator.bestBlend(for:partialPressure:using:)") { value, sut, physicsCalculator in
-                _ = try sut.bestBlend(for: 111, partialPressure: .init(value), using: physicsCalculator)
+            .init(testDescription: "bestBlend partialPressure", callSite: "GasCalculator.bestBlend(for:partialPressure:)") { value, sut in
+                _ = try sut.bestBlend(for: 111, partialPressure: .init(value))
             },
-            .init(testDescription: "equivalentAirDepth depth", callSite: "GasCalculator.equivalentAirDepth(for:with:)") { value, sut, _ in
+            .init(testDescription: "equivalentAirDepth depth", callSite: "GasCalculator.equivalentAirDepth(for:with:)") { value, sut in
                 _ = try sut.equivalentAirDepth(for: .init(value), with: .air)
             },
-            .init(testDescription: "equivalentNarcoticDepth depth", callSite: "GasCalculator.equivalentNarcoticDepth(for:with:treating:)") { value, sut, _ in
+            .init(testDescription: "equivalentNarcoticDepth depth", callSite: "GasCalculator.equivalentNarcoticDepth(for:with:treating:)") { value, sut in
                 _ = try sut.equivalentNarcoticDepth(for: .init(value), with: .air)
             },
-            .init(testDescription: "maximumOperatingDepth partialPressure", callSite: "GasCalculator.maximumOperatingDepth(for:in:)") { value, sut, _ in
+            .init(testDescription: "maximumOperatingDepth partialPressure", callSite: "GasCalculator.maximumOperatingDepth(for:in:)") { value, sut in
                 _ = try sut.maximumOperatingDepth(for: .init(value), in: .air)
             },
-            .init(testDescription: "partialPressure depth", callSite: "GasCalculator.partialPressure(of:in:at:using:)") { value, sut, physicsCalculator in
-                _ = try sut.partialPressure(of: Oxygen(), in: .air, at: .init(value), using: physicsCalculator)
+            .init(testDescription: "partialPressure depth", callSite: "GasCalculator.partialPressure(of:in:at:)") { value, sut in
+                _ = try sut.partialPressure(of: Oxygen(), in: .air, at: .init(value))
             },
-            .init(testDescription: "surfaceAirConsumption start", callSite: "GasCalculator.surfaceAirConsumption(at:for:start:end:using:)") { value, sut, physicsCalculator in
-                _ = try sut.surfaceAirConsumption(at: 90, for: 10, start: .init(value), end: 2400, using: physicsCalculator)
+            .init(testDescription: "surfaceAirConsumption start", callSite: "GasCalculator.surfaceAirConsumption(at:for:start:end:)") { value, sut in
+                _ = try sut.surfaceAirConsumption(at: 90, for: 10, start: .init(value), end: 2400)
             },
-            .init(testDescription: "surfaceAirConsumption end", callSite: "GasCalculator.surfaceAirConsumption(at:for:start:end:using:)") { value, sut, physicsCalculator in
-                _ = try sut.surfaceAirConsumption(at: 90, for: 10, start: 3000, end: .init(value), using: physicsCalculator)
+            .init(testDescription: "surfaceAirConsumption end", callSite: "GasCalculator.surfaceAirConsumption(at:for:start:end:)") { value, sut in
+                _ = try sut.surfaceAirConsumption(at: 90, for: 10, start: 3000, end: .init(value))
             },
-            .init(testDescription: "surfaceAirConsumption depth", callSite: "GasCalculator.surfaceAirConsumption(at:for:consuming:using:)") { value, sut, physicsCalculator in
-                _ = try sut.surfaceAirConsumption(at: .init(value), for: 10, consuming: 600, using: physicsCalculator)
+            .init(testDescription: "surfaceAirConsumption depth", callSite: "GasCalculator.surfaceAirConsumption(at:for:consuming:)") { value, sut in
+                _ = try sut.surfaceAirConsumption(at: .init(value), for: 10, consuming: 600)
             },
-            .init(testDescription: "surfaceAirConsumption minutes", callSite: "GasCalculator.surfaceAirConsumption(at:for:consuming:using:)") { value, sut, physicsCalculator in
-                _ = try sut.surfaceAirConsumption(at: 90, for: .init(value), consuming: 600, using: physicsCalculator)
+            .init(testDescription: "surfaceAirConsumption minutes", callSite: "GasCalculator.surfaceAirConsumption(at:for:consuming:)") { value, sut in
+                _ = try sut.surfaceAirConsumption(at: 90, for: .init(value), consuming: 600)
             },
-            .init(testDescription: "surfaceAirConsumption consuming", callSite: "GasCalculator.surfaceAirConsumption(at:for:consuming:using:)") { value, sut, physicsCalculator in
-                _ = try sut.surfaceAirConsumption(at: 90, for: 10, consuming: .init(value), using: physicsCalculator)
+            .init(testDescription: "surfaceAirConsumption consuming", callSite: "GasCalculator.surfaceAirConsumption(at:for:consuming:)") { value, sut in
+                _ = try sut.surfaceAirConsumption(at: 90, for: 10, consuming: .init(value))
             },
-            .init(testDescription: "respiratoryMinuteVolume tank volume", callSite: "GasCalculator.respiratoryMinuteVolume(at:for:consuming:with:using:)") { value, sut, physicsCalculator in
-                _ = try sut.respiratoryMinuteVolume(at: 90, for: 10, consuming: 600, with: .cubicFeet(.init(value), ratedPressure: 2475, with: .air), using: physicsCalculator)
+            .init(testDescription: "respiratoryMinuteVolume tank volume", callSite: "GasCalculator.respiratoryMinuteVolume(at:for:consuming:with:)") { value, sut in
+                _ = try sut.respiratoryMinuteVolume(at: 90, for: 10, consuming: 600, with: .cubicFeet(.init(value), ratedPressure: 2475, with: .air))
             },
-            .init(testDescription: "respiratoryMinuteVolume rated pressure", callSite: "GasCalculator.respiratoryMinuteVolume(at:for:consuming:with:using:)") { value, sut, physicsCalculator in
-                _ = try sut.respiratoryMinuteVolume(at: 90, for: 10, consuming: 600, with: .cubicFeet(142, ratedPressure: .init(value), with: .air), using: physicsCalculator)
+            .init(testDescription: "respiratoryMinuteVolume rated pressure", callSite: "GasCalculator.respiratoryMinuteVolume(at:for:consuming:with:)") { value, sut in
+                _ = try sut.respiratoryMinuteVolume(at: 90, for: 10, consuming: 600, with: .cubicFeet(142, ratedPressure: .init(value), with: .air))
             }
         ]
     }
@@ -60,7 +60,7 @@ extension GasCalculatorImperialSaltwaterTests {
             let expectedError: Error = .range(.upperBound(value, .greatestFiniteMagnitude), input.callSite)
             return (input: input, value: value, expectedError: expectedError)
         } when: { input in
-            Result { try input.input.run(input.value, self.sut, self.physicsCalculator) }
+            Result { try input.input.run(input.value, self.sut) }
         } then: { input, result in
             try expectThrowsError(when: result.get(), then: input.expectedError) {
                 #expect($0.localizationValue == "dive.kit.error.range.upper.bound")
@@ -73,7 +73,7 @@ extension GasCalculatorImperialSaltwaterTests {
         try await given {
             input
         } when: { input in
-            expectThrowsNaNUpperBound(when: try input.run(.nan, self.sut, self.physicsCalculator), callSite: input.callSite)
+            expectThrowsNaNUpperBound(when: try input.run(.nan, self.sut), callSite: input.callSite)
         }
     }
 
@@ -120,10 +120,10 @@ extension GasCalculatorImperialSaltwaterTests {
             let consuming = Pressure(.greatestFiniteMagnitude)
             let expectedError: Error = .range(
                 .upperBound(.infinity, .greatestFiniteMagnitude),
-                "GasCalculator.surfaceAirConsumption(at:for:consuming:using:)")
+                "GasCalculator.surfaceAirConsumption(at:for:consuming:)")
             return (consuming: consuming, expectedError: expectedError)
         } when: { input in
-            Result { try self.sut.surfaceAirConsumption(at: 90, for: 0.5, consuming: input.consuming, using: self.physicsCalculator) }
+            Result { try self.sut.surfaceAirConsumption(at: 90, for: 0.5, consuming: input.consuming) }
         } then: { input, result in
             try expectThrowsError(when: result.get(), then: input.expectedError) {
                 #expect($0.localizationValue == "dive.kit.error.range.upper.bound")

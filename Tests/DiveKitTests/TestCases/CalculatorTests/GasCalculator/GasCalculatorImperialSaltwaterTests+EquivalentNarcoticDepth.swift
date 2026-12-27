@@ -244,6 +244,43 @@ extension GasCalculatorImperialSaltwaterTests {
         }
     }
 
+    /// Compares exactly, because adding the same products in another order can
+    /// change the last bits.
+    @Test(.tags(.technicalDiving))
+    func equivalentNarcoticDepthIgnoresStorageOrder() async throws {
+        try await given {
+            let fractions = [0.1, 0.2, 0.3, 0.0123456789, 0.07, 0.31]
+            let blend = Blend<Blended>(
+                (NumberedGas(id: 0), fractions[0]), (NumberedGas(id: 1), fractions[1]),
+                (NumberedGas(id: 2), fractions[2]), (NumberedGas(id: 3), fractions[3]),
+                (NumberedGas(id: 4), fractions[4]), (NumberedGas(id: 5), fractions[5]))
+            let load: Double = fractions.sorted().reduce(0, +)
+            let equivalentPressure: Double = (165 + 33) * (load / 0.79)
+            return (blend: blend, expected: equivalentPressure - 33)
+        } when: { input in
+            try self.sut.equivalentNarcoticDepth(for: 165, with: input.blend)
+        } then: { input, calculation in
+            #expect(calculation.result.value == input.expected)
+        }
+    }
+
+    @Test(.tags(.error, .technicalDiving))
+    func equivalentNarcoticDepthReportsInvalidPotenciesInNameOrder() async throws {
+        try await given {
+            let blend = Blend<Blended>((InvalidPotencyGas(), 0.5), (InfinitePotencyGas(), 0.5))
+            let expectedError: Error = .range(
+                .upperBound(.infinity, .greatestFiniteMagnitude),
+                "GasCalculator.equivalentNarcoticDepth(for:with:treating:)")
+            return (blend: blend, expectedError: expectedError)
+        } when: { input in
+            Result { try self.sut.equivalentNarcoticDepth(for: 165, with: input.blend) }
+        } then: { input, result in
+            try expectThrowsError(when: result.get(), then: input.expectedError) {
+                #expect($0.localizationValue == "dive.kit.error.range.upper.bound")
+            }
+        }
+    }
+
     @Test(.tags(.technicalDiving))
     func equivalentNarcoticDepthOverrideReplacesInvalidDeclaredPotency() async throws {
         try await given {
@@ -322,6 +359,20 @@ extension GasCalculatorImperialSaltwaterTests {
             }
         }
     }
+}
+
+/// A gas as narcotic as nitrogen, so that a blend can hold several of one type.
+private struct NumberedGas: GasRepresentable {
+    let id: Int
+
+    var metabolism: Metabolism { .inert }
+    var narcoticPotency: NarcoticPotency { .nitrogen }
+}
+
+/// A gas that declares an infinite narcotic potency.
+private struct InfinitePotencyGas: GasRepresentable {
+    var metabolism: Metabolism { .inert }
+    var narcoticPotency: NarcoticPotency { .relative(.infinity) }
 }
 
 /// A gas that declares a negative narcotic potency.

@@ -93,8 +93,12 @@ extension DecimalUnitFormatStyle: FormatStyle {
         let locale = locale ?? Localization.standard.locale
 
         return Localization.standard.withLocale(locale) {
-            localizedQuantityString(
-                value.localization(for: unit, style: style),
+            let localizedQuantity = Localization.$formatStylePrecision.withValue(precision) {
+                value.localization(for: unit, style: style)
+            }
+
+            return localizedQuantityString(
+                localizedQuantity,
                 quantity: value.value,
                 locale: locale,
                 precision: precision)

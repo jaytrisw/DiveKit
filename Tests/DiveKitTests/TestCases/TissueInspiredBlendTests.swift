@@ -110,6 +110,22 @@ struct TissueInspiredBlendTests {
         }
     }
 
+    @Test(arguments: [(depth: Double.nan, waterVapor: 0.06), (depth: 30, waterVapor: .nan)])
+    func rejectsNaNDepthAndWaterVapor(depth: Double, waterVapor: Double) async throws {
+        try await given {
+            Configuration(units: .metric, water: .salt)
+        } when: { configuration in
+            expectThrowsNaNUpperBound(
+                when: try Tissue.Inspired(
+                    of: .nitrogen,
+                    breathing: .air,
+                    at: .init(depth),
+                    waterVapor: .init(waterVapor),
+                    configuration: configuration),
+                callSite: Self.callSite)
+        }
+    }
+
     @Test(arguments: [
         (increase: 0.0, expected: Error.Range.lowerBound(0, 0), key: "dive.kit.error.range.lower.bound"),
         (increase: -10, expected: Error.Range.lowerBound(-10, 0), key: "dive.kit.error.range.lower.bound"),

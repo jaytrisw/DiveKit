@@ -2,7 +2,7 @@ import Testing
 @testable import DiveKit
 import DiveKitTestSupport
 
-@Suite(.tags(.blend))
+@Suite("Fractional pressure", .tags(.blend))
 struct FractionalPressureTests {
 
     @Test

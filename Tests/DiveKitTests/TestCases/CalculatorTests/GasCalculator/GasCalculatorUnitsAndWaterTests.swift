@@ -43,8 +43,7 @@ struct GasCalculatorUnitsAndWaterTests {
             try sut.partialPressure(
                 of: Oxygen(),
                 in: .enrichedAir(0.32),
-                at: 30,
-                using: PhysicsCalculator(configuration.units, water: configuration.water))
+                at: 30)
         } then: { _, calculation in
             #expect(calculation.result.value.isApproximately(expected))
         }
@@ -60,8 +59,7 @@ struct GasCalculatorUnitsAndWaterTests {
                 at: 30,
                 for: 10,
                 start: 150,
-                end: 100,
-                using: PhysicsCalculator(configuration.units, water: configuration.water))
+                end: 100)
         } then: { _, calculation in
             #expect(calculation.result.value.isApproximately(expected))
             #expect(calculation.result.unit == .perMinute(configuration.units == .imperial ? .psi : .bar))

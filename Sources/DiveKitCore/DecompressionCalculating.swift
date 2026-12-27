@@ -11,6 +11,9 @@ import Foundation
 /// - Warning: DiveKit's decompression calculations have not been validated for
 ///   planning real dives.
 ///
+/// - Important: This is an experimental API. Opt in with
+///   `@_spi(Experimental) import DiveKit`.
+///
 /// - Since: 1.0.0
 public protocol DecompressionCalculating: ConfigurationProviding {
     /// The inert-gas loading of a diver's tissues, in the calculator's model.
@@ -44,7 +47,8 @@ public protocol DecompressionCalculating: ConfigurationProviding {
     /// - Since: 1.0.0
     func ceiling(of tissues: Tissues) throws(Error) -> Calculation<DecimalResult<Depth>>
 
-    /// Calculates how long the tissues can stay at a depth and still ascend directly to the surface.
+    /// Calculates how long the tissues can stay at a depth and still ascend
+    /// directly to the surface.
     ///
     /// - Parameters:
     ///   - tissues: The tissues on arrival at `depth`.
@@ -58,7 +62,8 @@ public protocol DecompressionCalculating: ConfigurationProviding {
         at depth: Depth,
         breathing blend: Blend<Blended>) throws(Error) -> Calculation<NoDecompressionLimit>
 
-    /// Calculates an ascent from depth to the surface, with decompression stops and gas switches.
+    /// Calculates an ascent from depth to the surface, with decompression stops
+    /// and gas switches.
     ///
     /// - Parameters:
     ///   - tissues: The tissues at the start of the ascent.

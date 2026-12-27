@@ -8,7 +8,9 @@ public extension Tissue {
     ///
     /// Water vapor in the lungs displaces part of each breath, so the inspired
     /// pressure of a gas is `(P_amb − P_wv) · f`. Other models use other values,
-    /// such as Schreiner's 0.0567 bar; pass a custom value where a parameter takes one.
+    /// such as Schreiner's 0.0493 bar or the U.S. Navy's 0.0567 bar; pass a
+    /// custom value, in atmospheres, where a parameter takes one. All three
+    /// values are from Erik Baker's *Introductory Deco Lessons*, page 11.
     ///
     /// - Since: 1.0.0
     static var alveolarWaterVapor: Pressure {
@@ -42,8 +44,8 @@ public extension Tissue.Inspired {
     /// let nitrogen = try Tissue.Inspired(
     ///     of: .nitrogen,
     ///     breathing: .air,
-    ///     at: .init(30),
-    ///     configuration: .init(units: .metric, water: .salt))
+    ///     at: Depth(30),
+    ///     configuration: Configuration(units: .metric, water: .salt))
     /// ```
     ///
     /// - Since: 1.0.0
@@ -63,7 +65,8 @@ public extension Tissue.Inspired {
                 .from(Self.self))
         }
 
-    /// Creates the inspired pressure of a gas breathed from a blend over a linear depth change.
+    /// Creates the inspired pressure of a gas breathed from a blend over a linear
+    /// depth change.
     ///
     /// The start and end pressures are calculated as for
     /// ``init(of:breathing:at:waterVapor:configuration:)``.
@@ -85,9 +88,9 @@ public extension Tissue.Inspired {
     /// let descent = try Tissue.Inspired(
     ///     of: .nitrogen,
     ///     breathing: .air,
-    ///     from: .init(0),
-    ///     to: .init(30),
-    ///     configuration: .init(units: .metric, water: .salt))
+    ///     from: Depth(0),
+    ///     to: Depth(30),
+    ///     configuration: Configuration(units: .metric, water: .salt))
     /// ```
     ///
     /// - Since: 1.0.0
@@ -110,7 +113,8 @@ public extension Tissue.Inspired {
 }
 
 extension Tissue.Inspired {
-    /// Creates the inspired pressure of a gas breathed from a blend, reporting errors at `callSite`.
+    /// Creates the inspired pressure of a gas breathed from a blend, reporting
+    /// errors at `callSite`.
     init(
         of gas: Gas,
         breathing blend: Blend<Blended>,
@@ -147,11 +151,11 @@ extension Tissue {
         waterVapor: Double,
         increase: Double,
         _ callSite: CallSite) throws(Error) -> Double {
-            let depth = try depth
+            try depth
                 .validatedFiniteNonNegative(callSite)
-            let ambient = try Surface.ambientPressure(atDepth: depth.value, increase: increase)
+                .map { Surface.ambientPressure(atDepth: $0.value, increase: increase) }
                 .validatedFinite(callSite)
-            return Swift.max(ambient - waterVapor, .zero)
+                .map { Swift.max($0 - waterVapor, .zero) }
         }
 
     /// Returns the breathed pressures at the start and end of a segment, in atmospheres.
@@ -164,14 +168,17 @@ extension Tissue {
         waterVapor: Double,
         increase: Double,
         _ callSite: CallSite) throws(Error) -> (from: Double, to: Double) {
-            let startPressure = try breathedPressure(at: start, waterVapor: waterVapor, increase: increase, callSite)
-            let endPressure = end == start
-                ? startPressure
-                : try breathedPressure(at: end, waterVapor: waterVapor, increase: increase, callSite)
-            return (startPressure, endPressure)
+            try breathedPressure(at: start, waterVapor: waterVapor, increase: increase, callSite)
+                .with { (startPressure: Double) throws(Error) in
+                    end == start
+                        ? startPressure
+                        : try breathedPressure(at: end, waterVapor: waterVapor, increase: increase, callSite)
+                }
+                .map { (from: $0.first, to: $0.second) }
         }
 
-    /// Returns the ambient pressure at a depth less water vapor, in atmospheres, clamped at `0`.
+    /// Returns the ambient pressure at a depth less water vapor, in atmospheres,
+    /// clamped at `0`.
     static func breathedPressure(
         at depth: Depth,
         waterVapor: Pressure,

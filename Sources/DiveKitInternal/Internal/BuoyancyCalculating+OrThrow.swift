@@ -12,10 +12,12 @@ package extension BuoyancyCalculating {
     ///
     /// - Parameters:
     ///   - object: The object whose buoyancy is being calculated.
-    ///   - configuration: The calculation configuration, including unit and water settings.
+    ///   - configuration: The calculation configuration, including unit and water
+    ///     settings.
     ///   - callSite: The location where the calculation is requested.
     ///
-    /// - Returns: A ``DiveKitCore/Calculation`` containing the resulting ``DiveKitCore/Buoyancy``.
+    /// - Returns: A ``DiveKitCore/Calculation`` containing the resulting
+    ///   ``DiveKitCore/Buoyancy``.
     ///
     /// - Throws: ``DiveKitCore/Error/negative(_:_:)`` if the object's weight or volume
     ///   is negative, or ``DiveKitCore/Error/range(_:_:)`` if the object's weight or

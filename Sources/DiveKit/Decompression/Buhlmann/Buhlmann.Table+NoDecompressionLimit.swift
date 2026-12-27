@@ -1,5 +1,5 @@
 import Foundation
-@_spi(Experimental) import DiveKitCore
+import DiveKitCore
 import DiveKitInternal
 
 @_spi(Experimental)
@@ -29,7 +29,7 @@ public extension Buhlmann.Table {
     ///   - depth: The depth, in the configured units.
     ///   - blend: The breathing gas.
     ///   - gradientFactor: The gradient factor. Defaults to
-    ///     ``GradientFactor/full``.
+    ///     ``/DiveKitCore/GradientFactor/full``.
     ///   - waterVapor: The alveolar water vapor pressure in atmospheres.
     ///     Defaults to ``Tissue/alveolarWaterVapor``.
     ///   - configuration: The units and water used to convert depth to pressure.
@@ -47,13 +47,14 @@ public extension Buhlmann.Table {
     ///   an invalid tension.
     ///
     /// ```swift
-    /// let compartments = try Buhlmann.Table.zhl16c.compartments(nitrogen: .init(0.74))
+    /// let compartments = try Buhlmann.Table.zhl16c.compartments(
+    ///     nitrogen: PartialPressure<Nitrogen>(0.74))
     /// let limit = try Buhlmann.Table.zhl16c.noDecompressionLimit(
     ///     of: compartments,
-    ///     at: .init(30),
+    ///     at: Depth(30),
     ///     breathing: .air,
-    ///     gradientFactor: try .init(0.85),
-    ///     configuration: .init(units: .metric, water: .salt))
+    ///     gradientFactor: try GradientFactor(0.85),
+    ///     configuration: Configuration(units: .metric, water: .salt))
     /// ```
     ///
     /// - Warning: See ``Buhlmann`` before relying on this model.
@@ -105,24 +106,26 @@ extension Buhlmann.Table {
                 }
             }
 
-            /// Returns whether any of `compartments` has a ceiling below the surface after `minutes`.
+            /// Returns whether any compartment has a ceiling below the surface
+            /// after `minutes`.
             func hasCeiling(
                 _ compartments: [[(matched: MatchedGas, fraction: Double)]],
                 after minutes: Double) throws(Error) -> Bool {
-                    // Check every compartment so an invalid model tension throws regardless of order.
-                    var hasCeiling = false
-                    for compartment in compartments {
-                        let tensions = try compartment.map { (gas) throws(Error) in
-                            (limit: gas.matched.limit,
-                             tension: minutes > 0
-                                ? try gas.matched.entry.loaded(for: minutes, fraction: gas.fraction, breathed: (breathed, breathed), using: model, callSite).tension
-                                : gas.matched.entry.tension)
+                    // `map` checks every compartment before `contains`, so an invalid
+                    // model tension throws regardless of order.
+                    try compartments
+                        .map { (compartment: [(matched: MatchedGas, fraction: Double)]) throws(Error) in
+                            try Self.toleratedAmbientPressure(
+                                of: try compartment.map { (gas) throws(Error) in
+                                    (limit: gas.matched.limit,
+                                     tension: minutes > 0
+                                        ? try gas.matched.entry.loaded(for: minutes, fraction: gas.fraction, breathed: (breathed, breathed), using: model, callSite).tension
+                                        : gas.matched.entry.tension)
+                                },
+                                gradientFactor: gradientFactor,
+                                callSite).value
                         }
-                        if try Self.toleratedAmbientPressure(of: tensions, gradientFactor: gradientFactor, callSite).value > Surface.pressure {
-                            hasCeiling = true
-                        }
-                    }
-                    return hasCeiling
+                        .contains { $0 > Surface.pressure }
                 }
 
             let counterDiffusing = matched.filter { compartment in

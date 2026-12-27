@@ -18,10 +18,9 @@ public extension Blend where State == Blended {
     ///
     /// - Since: 1.0.0
     static var air: Blend<Blended> {
-        .init {
-            FractionalPressure(.oxygen, fractionalPressure: 0.21)
-            FractionalPressure(.nitrogen, fractionalPressure: 0.79)
-        }
+        .init(
+            FractionalPressure(.oxygen, fractionalPressure: 0.21),
+            FractionalPressure(.nitrogen, fractionalPressure: 0.79))
     }
 
     /// Creates an enriched air gas mixture.
@@ -41,9 +40,8 @@ public extension Blend where State == Blended {
     /// - Important: The provided `fraction` must be within `0...1`.
     /// - Since: 1.0.0
     static func enrichedAir(_ fraction: Double) throws(Error) -> Blend<Blended> {
-        try .init { () throws(Error) in
-            try FractionalPressure(of: .oxygen, fractionalPressure: fraction)
-            try FractionalPressure(of: .nitrogen, fractionalPressure: 1.0 - fraction)
-        }
+        try .init(
+            FractionalPressure(of: .oxygen, fractionalPressure: fraction),
+            FractionalPressure(of: .nitrogen, fractionalPressure: 1.0 - fraction))
     }
 }

@@ -35,11 +35,16 @@ struct BuhlmannCalculatorPublicInterfaceTests {
     }
 
     @Test
-    func calculatorConformsToDecompressionCalculating() throws {
+    func calculatorConformsToDecompressionCalculating() async throws {
         func ceiling(using calculator: some DecompressionCalculating) throws -> Double {
             try calculator.ceiling(of: try calculator.surfaceTissues()).result.value
         }
-        let value = try ceiling(using: BuhlmannCalculator(.metric, water: .salt))
-        #expect(value == 0)
+        try await given {
+            BuhlmannCalculator(.metric, water: .salt)
+        } when: { calculator in
+            try ceiling(using: calculator)
+        } then: { _, value in
+            #expect(value == 0)
+        }
     }
 }

@@ -3,8 +3,8 @@ import DiveKitCore
 
 /// A marker protocol that provides package-internal mapping helpers.
 ///
-/// Types conforming to ``Mappable`` gain access to `map` functions that
-/// enable transforming values inline.
+/// Types conforming to ``Mappable`` gain access to `map` and `with`,
+/// which transform values and pair them inline.
 ///
 /// Unlike standard `map` operations on collections or optionals, these methods
 /// operate on the instance itself. They are used heavily in calculation
@@ -18,7 +18,7 @@ import DiveKitCore
 ///
 /// let value = Value(number: 2)
 ///
-/// let result = try value.map { $0.number * 2 } // 4
+/// let result = value.map { $0.number * 2 } // 4
 /// ```
 ///
 /// - Since: 1.0.0
@@ -26,35 +26,20 @@ import DiveKitCore
 package protocol Mappable {}
 
 package extension Mappable {
-    /// Runs a throwing transform that does not depend on the instance.
-    ///
-    /// This overload is useful for chaining operations where the transformation
-    /// does not require access to `self`, but should participate in the same
-    /// error propagation semantics.
-    ///
-    /// - Parameter transform: A closure that produces a transformed value.
-    /// - Returns: The result of `transform`.
-    /// - Throws: The ``DiveKitCore/Error`` thrown by `transform`.
-    /// - Since: 1.0.0
-    func map<Transform>(
-        _ transform: () throws(Error) -> Transform) throws(Error) -> Transform {
-            try transform()
-        }
-
     /// Transforms the instance using the provided closure.
     ///
     /// - Parameter transform: A closure that transforms `self`.
     /// - Returns: The result of applying `transform` to `self`.
-    /// - Throws: The ``DiveKitCore/Error`` thrown by `transform`.
+    /// - Throws: The error thrown by `transform`.
     ///
     /// ```swift
-    /// let value = 2
-    /// let result = try value.map { $0 * 3 } // 6
+    /// let value = 2.0
+    /// let result = value.map { $0 * 3 } // 6
     /// ```
     ///
     /// - Since: 1.0.0
-    func map<Transform>(
-        _ transform: (Self) throws(Error) -> Transform) throws(Error) -> Transform {
+    func map<Transform, Failure: Swift.Error>(
+        _ transform: (Self) throws(Failure) -> Transform) throws(Failure) -> Transform {
             try transform(self)
         }
 }
@@ -83,6 +68,10 @@ extension Object: Mappable {}
 ///
 /// - Since: 1.0.0
 extension FractionalPressure: Mappable {}
+/// Allows oxygen exposures to be transformed with the internal mapping helpers.
+///
+/// - Since: 1.0.0
+extension OxygenExposure: Mappable {}
 /// Allows partial pressures to be transformed with the internal mapping helpers.
 ///
 /// - Since: 1.0.0

@@ -13,22 +13,17 @@ let formattedDepth = depth.formatted(.depth(.meters, style: .short))
 
 Use a locale or precision when the caller needs a specific localization or
 numeric presentation. Format-style locale controls string-catalog lookup,
-plural selection, and numeric formatting for that formatting operation.
+plural selection, and numeric formatting for that formatting operation. When the
+catalog has no translation of a string in the locale's language, that string
+stays in the app's language. The unit name is singular or plural to match the
+number as displayed, so 1.04 feet with no decimals is "1 foot".
 
 ```swift
-let pressureIncrease = Depth(33)
-let formattedPressureIncrease = pressureIncrease.formatted(
+let maximumDepth = Depth(33)
+let formattedMaximumDepth = maximumDepth.formatted(
     .depth(.feet, style: .short)
         .precision(.fractionLength(1))
         .locale(Locale(identifier: "en_US")))
-```
-
-## Format Raw Values
-
-Format a raw `Double` when the format style supplies the domain type.
-
-```swift
-let formattedDepth = 30.0.formatted(.depth(.meters, style: .full))
 ```
 
 ## Format Rates
@@ -81,7 +76,9 @@ Localization.standard.set(
         in: Bundle.module))
 ```
 
-For custom lookup behavior, install a resolver closure directly.
+For custom lookup behavior, install a resolver closure directly. Foundation uses
+the locale here only to format arguments, so this resolver always looks up the
+app's language. `.catalog(named:in:)` also follows the locale's language.
 
 ```swift
 Localization.standard.set { key, arguments, locale in
@@ -117,6 +114,16 @@ Localization.standard.withLocale(Locale(identifier: "en_US")) {
 }
 ```
 
+### Keep the Number Format
+
+Quantity strings, such as `%.3f ft`, must keep `%.3f` exactly. DiveKit finds the number it produces and replaces it with the value at the requested precision, so with another format, such as `%.1f`, that precision may be ignored. To change how many decimals an app shows, leave the string alone and use `.precision(_:)` on the format style.
+
+```swift
+let roundedDepth = Depth(33.25).formatted(
+    .depth(.feet, style: .short)
+        .precision(.fractionLength(1)))
+```
+
 ## Copy DiveKit's Strings into an App Catalog
 
 DiveKit includes the `catalog-sync` command plugin, which copies DiveKit's string catalog keys into a host app's catalog so the app can override or translate them. After syncing into the app's default catalog, install `.catalog(in: .main)` as shown above.
@@ -133,21 +140,22 @@ Add `--dry-run` to preview the changes without writing. In Xcode, run the plugin
 
 The sync only adds missing keys. When the target catalog doesn't exist, the plugin copies DiveKit's catalog to that path. After that, existing keys are never changed, so the app's overrides and translations survive, but a DiveKit release that changes a default string, adds plural variants, or adds a localization to an existing key is not picked up. Review those keys by hand when updating DiveKit. The README covers projects without a `Package.swift` and catalogs outside the package directory.
 
-## Additional API Names
+For a step-by-step example, see <doc:LocalizeADiveApp>.
+
+## Topics
 
 ### Localization Types
 
-- `Localization`
-- `LocalizationResolver`
-- `LocalizationStyle`
-- `LocalizationComponent`
-- `LocalizationProviding`
-- `LocalizedTitleProviding`
-- `LocalizedDescriptionProviding`
+- ``/DiveKitLocalization/Localization``
+- ``/DiveKitLocalization/LocalizationResolver``
+- ``/DiveKitLocalization/LocalizationStyle``
+- ``/DiveKitLocalization/LocalizationComponent``
+- ``/DiveKitLocalization/LocalizationProviding``
+- ``/DiveKitLocalization/LocalizedTitleProviding``
+- ``/DiveKitLocalization/LocalizedDescriptionProviding``
 
 ### Formatting
 
-- `DecimalUnitLocalizable`
-- `DecimalUnitFormatStyle`
-- `DecimalUnitLocalizable.formatted(_:)`
-- `Double.formatted(_:)`
+- ``/DiveKitLocalization/DecimalUnitLocalizable``
+- ``/DiveKitLocalization/DecimalUnitFormatStyle``
+- ``/DiveKitLocalization/DecimalUnitLocalizable/formatted(_:)``
