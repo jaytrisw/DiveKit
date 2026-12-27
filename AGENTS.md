@@ -214,6 +214,7 @@ Replace `<iPhone>` with a device from `xcrun simctl list devices available`.
   exactly `release-X.Y.Z`.
 - Plans live in `.plan/` (ignored by Git). When a plan exists for the work, its "Constraints
   Already Decided" and "Decisions" sections are requirements.
-- Review and audit output goes to `review/` and `.audits/`.
+- Review output goes to `.reviews/` and audit output to `.audits/` (both ignored by Git). Older
+  reviews are in `review/`.
 - `docs/` is DocC output that the documentation workflow regenerates. Do not edit it by hand.
 - CI reads the runner label from `.runner` and the Xcode version from `.xcode-version`.
