@@ -29,7 +29,8 @@ tank math, and an experimental decompression model. It targets Swift 6.2, macOS 
 | `DiveKitCore` | Value types, protocols, units, and `Error`. |
 | `DiveKitInternal` | Package-only helpers: `Validator`, `Mappable`, `DecimalRepresentable`. |
 | `DiveKitLocalization` | Localization keys, format styles, and `Localizable.xcstrings`. |
-| `DiveKit` | The public product: calculators, convenience initializers, and re-exports through `CoreAliases.swift` and `LocalizationAliases.swift`. |
+| `DiveKit` | The main public product: calculators, convenience initializers, and re-exports through `CoreAliases.swift` and `LocalizationAliases.swift`. |
+| `DiveKitMocks` | A separate public product for test targets: calculator mocks such as `GasCalculatorMock`, and protocol witness mocks nested in their type, such as `Tissue.Loading.Mock`. |
 | `DiveKitCatalogSyncCore`, `catalog-sync`, `DiveKitCatalogSyncPlugin` | The string catalog sync tool and command plugin. |
 | `DiveKitTestSupport` | Helpers and tags shared by the test targets, in `Tests/DiveKitTestSupport`. |
 
@@ -169,9 +170,9 @@ Other conventions:
 
 Tests use Swift Testing, not XCTest.
 
-- One suite per file in `Tests/DiveKitTests/TestCases`, named `<Subject>Tests`, with a readable
-  `@Suite` name and tags from `Tests/DiveKitTestSupport/Tags.swift`. Add a tag there when a new
-  area needs one.
+- One suite per file in `Tests/DiveKitTests/TestCases`, or in `Tests/DiveKitMocksTests` for the
+  mocks, named `<Subject>Tests`, with a readable `@Suite` name and tags from
+  `Tests/DiveKitTestSupport/Tags.swift`. Add a tag there when a new area needs one.
 - Structure tests with the `given { } when: { } then: { }` helpers in
   `Tests/DiveKitTestSupport/ExpectCalculation.swift`, not with comments.
 - Assert errors with `expectThrowsError`, checking both the `Error` value (including its call site)
@@ -184,7 +185,7 @@ Tests use Swift Testing, not XCTest.
   tests of the public interface, such as `BuhlmannCalculatorPublicInterfaceTests`, so they compile
   only against what clients can name.
 - Import shared helpers with `import DiveKitTestSupport`, adding `@_spi(Experimental)` for helpers
-  that use experimental API. Put helpers that both test targets need in that target.
+  that use experimental API. Put helpers that several test targets need in that target.
 
 ## Validation
 
