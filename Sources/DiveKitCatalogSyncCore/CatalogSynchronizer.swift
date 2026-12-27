@@ -146,7 +146,13 @@ public struct CatalogSynchronizer {
 
     private func loadCatalog(at url: URL) throws -> [String: Any] {
         let data = try Data(contentsOf: url)
-        let object = try JSONSerialization.jsonObject(with: data, options: [])
+        let object: Any
+        do {
+            object = try JSONSerialization.jsonObject(with: data, options: [])
+        } catch {
+            let reason = (error as NSError).userInfo[NSDebugDescriptionErrorKey] as? String
+            throw CatalogSyncError.invalidCatalog(url, reason ?? error.localizedDescription)
+        }
 
         guard let catalog = object as? [String: Any] else {
             throw CatalogSyncError.invalidCatalog(url, "root object must be a JSON dictionary")

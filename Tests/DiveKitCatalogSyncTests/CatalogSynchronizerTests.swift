@@ -208,22 +208,26 @@ struct CatalogSynchronizerTests {
         }
     }
 
-    /// Malformed JSON surfaces Foundation's parsing error, not ``CatalogSyncError``.
-    @Test(.tags(.error))
-    func malformedJSONThrowsParsingError() async throws {
+    @Test(.tags(.error), arguments: [true, false])
+    func malformedJSONNamesTheCatalog(isSourceMalformed: Bool) async throws {
         try await withTemporaryDirectory { directory in
+            let malformed = "{ not json"
+            let valid = #"{"strings": {}}"#
             try await given {
-                (source: try write("{ not json", named: "Source.xcstrings", in: directory),
-                 target: directory.appendingPathComponent("Target.xcstrings"))
+                (source: try write(isSourceMalformed ? malformed : valid, named: "Source.xcstrings", in: directory),
+                 target: try write(isSourceMalformed ? valid : malformed, named: "Target.xcstrings", in: directory))
             } when: { input in
                 Result { try CatalogSynchronizer().sync(source: input.source, target: input.target) }
             } then: { input, result in
-                guard case let .failure(error) = result else {
-                    Issue.record("Expected malformed JSON to throw.")
+                guard case let .failure(error) = result,
+                      case let .invalidCatalog(url, reason) = error as? CatalogSyncError else {
+                    Issue.record("Expected an invalid catalog error, got \(result).")
                     return
                 }
-                #expect(!(error is CatalogSyncError))
-                #expect(!FileManager.default.fileExists(atPath: input.target.path))
+                #expect(url == (isSourceMalformed ? input.source : input.target))
+                #expect(!reason.isEmpty)
+                let target = try? String(contentsOf: input.target, encoding: .utf8)
+                #expect(target == (isSourceMalformed ? valid : malformed))
             }
         }
     }
