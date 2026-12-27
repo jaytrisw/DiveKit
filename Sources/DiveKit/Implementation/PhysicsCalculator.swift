@@ -68,8 +68,8 @@ extension PhysicsCalculator: PhysicsCalculating {
     ///   - volume: The volume at the surface.
     /// - Returns: A calculation containing the compressed volume at depth.
     /// - Throws: `Error.negative` if `volume` or `depth` is negative,
-    ///   or `Error.range` if `volume`, `depth`, or the result is not finite,
-    ///   or if the water model's pressure increase is not finite or not
+    ///   or `Error.range` if `volume`, `depth`, or the absolute pressure is not
+    ///   finite, or if the water model's pressure increase is not finite or not
     ///   greater than zero.
     ///
     /// ```swift

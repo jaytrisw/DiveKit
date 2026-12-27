@@ -25,9 +25,9 @@ public protocol PhysicsCalculating {
     ///   - volume: The volume at the surface.
     /// - Returns: A calculation containing volume at depth.
     /// - Throws: ``Error/negative(_:_:)`` if `depth` or `volume` is negative,
-    ///   or ``Error/range(_:_:)`` if `depth`, `volume`, or the result is not
-    ///   finite, or if the water model's pressure increase is not finite or not
-    ///   greater than zero.
+    ///   or ``Error/range(_:_:)`` if `depth`, `volume`, or the absolute pressure
+    ///   is not finite, or if the water model's pressure increase is not finite
+    ///   or not greater than zero.
     /// - Since: 1.0.0
     func airVolumeFromSurface(
         to depth: Depth,
