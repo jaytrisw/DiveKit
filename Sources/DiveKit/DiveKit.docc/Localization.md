@@ -11,6 +11,8 @@ let depth = Depth(30)
 let formattedDepth = depth.formatted(.depth(.meters, style: .short))
 ```
 
+The unit labels the value and does not convert it. To show a value in another unit, convert it first, as described in <doc:Calculations#Convert-Units>.
+
 Use a locale or precision when the caller needs a specific localization or
 numeric presentation. Format-style locale controls string-catalog lookup,
 plural selection, and numeric formatting for that formatting operation. When the

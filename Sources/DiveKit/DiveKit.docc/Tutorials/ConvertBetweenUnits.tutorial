@@ -1,0 +1,187 @@
+@Tutorial(time: 15) {
+    @Intro(title: "Convert Between Units") {
+        Convert values into the units a calculator expects, and its results into
+        the units a diver uses. The examples calculate in metric units for a
+        diver who uses feet and psi.
+
+        > Warning: DiveKit's calculations have not been validated for planning
+        > real dives. Do not use them as a substitute for a dive computer,
+        > published tables, or training.
+
+        @Image(source: "convert-dive-intro.svg", alt: "A diver with a nitrox cylinder swimming over a coral reef, beside handwritten notes that read 100 ft and 30.48 m.")
+    }
+
+    @Section(title: "Convert What the Diver Enters") {
+        @ContentAndMedia {
+            A calculator reads depths, pressures, volumes, and weights in the
+            units of its configuration. Convert values in other units before
+            passing them in. Partial pressures are always in atmospheres, and a
+            tank's size has its own unit.
+
+            @Image(source: "convert-dive-entered-depth.svg", alt: "A handwritten note reading Entered, 100 ft, with an arrow to a second note reading Planned, 30.48 m.")
+        }
+
+        @Steps {
+            @Step {
+                Import DiveKit, then create a configuration for metric units in
+                salt water and a gas calculator that uses it.
+
+                @Code(name: "UnitConversion.swift", file: "convert-01-01.swift")
+            }
+
+            @Step {
+                Store the depth the diver enters: 100 feet. A `Depth` holds only
+                a number, so the calculator would read this one as 100 meters.
+
+                @Code(name: "UnitConversion.swift", file: "convert-01-02.swift")
+            }
+
+            @Step {
+                Convert the depth from feet to the configuration's depth unit.
+                The planned depth is 30.48 meters.
+
+                @Code(name: "UnitConversion.swift", file: "convert-01-03.swift")
+            }
+        }
+    }
+
+    @Section(title: "Convert a Depth Limit") {
+        @ContentAndMedia {
+            Compare depths in the configuration's units, then convert the limit
+            to show it to the diver.
+
+            @Image(source: "convert-dive-depth-limit.svg", alt: "A handwritten note reading 33.75 m is 110.7 ft. Below it, 111 ft is crossed out in red and 110 ft is written beside it.")
+        }
+
+        @Steps {
+            @Step {
+                Create nitrox 32 and calculate its maximum operating depth, where
+                its oxygen reaches a partial pressure of 1.4 atmospheres. In salt
+                water, that's 33.75 meters.
+
+                @Code(name: "UnitConversion.swift", file: "convert-02-01.swift")
+            }
+
+            @Step {
+                Compare the planned depth with the limit. Both are in meters, so
+                their values can be compared directly. The planned depth is
+                within the limit.
+
+                @Code(name: "UnitConversion.swift", file: "convert-02-02.swift")
+            }
+
+            @Step {
+                Convert the limit to feet. The result knows its own unit, so it
+                needs only the new one. The limit is about 110.7 feet.
+
+                Every depth, pressure, volume, or rate that comes with a unit
+                converts this way. A partial pressure or a buoyant force needs to
+                be wrapped in a `Pressure` or a `Mass` first. See
+                <doc:Calculations#Convert-Units>.
+
+                @Code(name: "UnitConversion.swift", file: "convert-02-03.swift")
+            }
+
+            @Step {
+                Round the limit down to a whole number of feet, then format it
+                with its new unit. In English, this prints 110 ft. Rounding to
+                the nearest foot would give 111, which is deeper than the limit.
+
+                Formatting never converts a value. It labels the number with the
+                unit it's given, and a precision rounds to the nearest value, so
+                round a limit down first.
+
+                @Code(name: "UnitConversion.swift", file: "convert-02-04.swift")
+            }
+        }
+    }
+
+    @Section(title: "Convert a Breathing Rate") {
+        @ContentAndMedia {
+            Use a dive logged in feet and psi to measure how fast the diver
+            breathes, then convert the rate back to the diver's units.
+
+            @Image(source: "convert-dive-breathing-rate.svg", alt: "A page from a dive log reading 60 ft, 45 min, and 2,000 psi, with an arrow to a note giving the breathing rate as 11.5 l/min and 0.41 cu ft/min.")
+        }
+
+        @Steps {
+            @Step {
+                Describe the tank from the logged dive, an aluminum 80 that holds
+                77.4 cubic feet of gas at 3,000 psi.
+
+                Leave a tank's size in its own units. Liters describe the water a
+                tank holds and cubic feet the gas, so a converted size would
+                describe a different tank. Calculators accept both kinds.
+
+                @Code(name: "UnitConversion.swift", file: "convert-03-01.swift")
+            }
+
+            @Step {
+                Calculate the respiratory minute volume (RMV) from a 45-minute
+                dive to 60 feet that used 2,000 psi. Convert the depth and the
+                pressure as they're passed in. The result is about 11.5 liters
+                per minute.
+
+                @Code(name: "UnitConversion.swift", file: "convert-03-02.swift")
+            }
+
+            @Step {
+                Convert the rate to cubic feet per minute and format it. In
+                English, this prints 0.41 cu ft/min.
+
+                @Code(name: "UnitConversion.swift", file: "convert-03-03.swift")
+            }
+        }
+    }
+
+    @Section(title: "Keep a Limit in One Unit System") {
+        @ContentAndMedia {
+            In salt water, DiveKit counts one atmosphere for every 10 meters or
+            every 33 feet, which is about 10.06 meters. Fresh water has a similar
+            difference. The same depth therefore has a slightly different
+            pressure in each unit system, so a limit from one does not hold
+            exactly in the other.
+
+            @Image(source: "convert-dive-one-system.svg", alt: "A diver at 33.95 meters, a limit converted from feet, where the oxygen pressure is 1.406 atmospheres. Water deeper than the metric limit of 33.75 meters is red.")
+        }
+
+        @Steps {
+            @Step {
+                In a new file, calculate the limit for nitrox 32 with an imperial
+                configuration. It is about 111.4 feet, slightly deeper than the
+                110.7 feet from the metric one.
+
+                @Code(name: "DepthLimit.swift", file: "convert-04-01.swift")
+            }
+
+            @Step {
+                Convert that limit to meters, then calculate the oxygen partial
+                pressure there with a metric configuration. At about 33.95
+                meters, it is 1.406 atmospheres, which is over the limit of 1.4.
+
+                @Code(name: "DepthLimit.swift", file: "convert-04-02.swift")
+            }
+
+            @Step {
+                Use one configuration for every calculation instead. Write a
+                function that calculates the limit with it and converts the
+                diver's depth to the limit's unit before comparing them.
+
+                This example uses metric units, which give the shallower limit in
+                both salt and fresh water. With an imperial configuration, the
+                function would accept depths slightly past the metric limit.
+                Each unit system follows its own convention, so choose one and
+                use it throughout.
+
+                @Code(name: "DepthLimit.swift", file: "convert-04-03.swift")
+            }
+
+            @Step {
+                Try it with 110 and 111 feet. The first is within the limit and
+                the second is not, which matches the 110 ft shown to the diver.
+
+                @Code(name: "DepthLimit.swift", file: "convert-04-04.swift")
+            }
+        }
+    }
+}

@@ -49,7 +49,8 @@ public extension Water {
     ///     Revision 7 (2016).
     ///   - Metric units use a density of `1.0 kg/L` and `10.3 m` per
     ///     atmosphere: 101325 Pa / (1000 kg/m³ × 9.80665 m/s²) = 10.33 m.
-    ///   - Unlike salt water, the two agree to within 0.3% (34 ft is 10.36 m).
+    ///   - As with salt water, metric depths gain pressure about 0.6% faster
+    ///     than imperial ones: 34 ft is 10.36 m.
     /// - Since: 1.0.0
     static var fresh: Self {
         .init(

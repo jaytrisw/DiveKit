@@ -29,14 +29,16 @@ public enum ClientPlanner {
 struct ClientPublicInterfaceTests {
     @Test
     func clientPublicAPICanUseDiveKitTypes() async throws {
-        try await given {
-            GasCalculator(configuration: .init(units: .metric, water: .salt))
-        } when: { calculator in
-            try ClientPlanner.maximumOperatingDepth(of: .enrichedAir(0.32), using: calculator).result
-        } then: { _, result in
-            #expect(result.value.isApproximately(33.75))
-            #expect(ClientPlanner.contains(Depth(result.value), in: 30...40))
-            #expect(Depth(30).formatted(ClientPlanner.style(for: result.unit)) == "30 m")
+        try await withTestLocalization {
+            try await given {
+                GasCalculator(configuration: .init(units: .metric, water: .salt))
+            } when: { calculator in
+                try ClientPlanner.maximumOperatingDepth(of: .enrichedAir(0.32), using: calculator).result
+            } then: { _, result in
+                #expect(result.value.isApproximately(33.75))
+                #expect(ClientPlanner.contains(Depth(result.value), in: 30...40))
+                #expect(Depth(30).formatted(ClientPlanner.style(for: result.unit)) == "30 m")
+            }
         }
     }
 }

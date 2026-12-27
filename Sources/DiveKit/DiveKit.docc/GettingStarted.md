@@ -113,6 +113,7 @@ given(mock)
 ### Next Steps
 
 - <doc:PlanANitroxDive>
+- <doc:ConvertBetweenUnits>
 - <doc:TrackOxygenExposure>
 - <doc:LocalizeADiveApp>
 - <doc:TestWithMocks>

@@ -1,0 +1,14 @@
+import DiveKit
+
+let configuration = Configuration(units: .metric, water: .salt)
+let gasCalculator = GasCalculator(configuration: configuration)
+
+let enteredDepth = Depth(100)
+let plannedDepth = enteredDepth.converted(
+    from: .feet,
+    to: configuration.units.depth)
+
+let nitrox32 = try Blend.enrichedAir(0.32)
+let maximumOperatingDepth = try gasCalculator.maximumOperatingDepth(
+    for: PartialPressure<Oxygen>(1.4),
+    in: nitrox32)

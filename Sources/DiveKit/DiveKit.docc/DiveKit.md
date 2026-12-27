@@ -27,13 +27,14 @@ DiveKit's calculations have not been validated for planning real dives. Do not u
 
 - **Sea level only.** Surface pressure is fixed at one atmosphere. DiveKit does not model altitude, so do not rely on any result that depends on ambient pressure at altitude.
 - **Ideal gas.** Respiratory minute volume treats gas as ideal, with no compressibility factor, which overstates the gas in a high-pressure cylinder by several percent.
-- **Unit conventions.** Metric salt water uses 10 m and imperial salt water 33 ft per atmosphere. These differ by about 0.6%, so the same dive gives slightly different results in each unit system.
+- **Unit conventions.** Metric salt water uses 10 m and imperial salt water 33 ft per atmosphere. Metric fresh water uses 10.3 m and imperial fresh water 34 ft. In both, the two unit systems differ by about 0.6%, so the same dive gives slightly different results in each unit system.
 
 ## Topics
 
 ### Tutorials
 
 - <doc:PlanANitroxDive>
+- <doc:ConvertBetweenUnits>
 - <doc:TrackOxygenExposure>
 - <doc:LocalizeADiveApp>
 - <doc:TestWithMocks>

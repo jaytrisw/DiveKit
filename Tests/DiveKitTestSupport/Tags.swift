@@ -25,4 +25,5 @@ package extension Tag {
     @Tag static var schreiner: Self
     @Tag static var tank: Self
     @Tag static var technicalDiving: Self
+    @Tag static var unitConversion: Self
 }
