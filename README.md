@@ -62,6 +62,7 @@ To learn more, read the articles:
 - [Gas Blends](Sources/DiveKit/DiveKit.docc/GasBlends.md)
 - [Localization](Sources/DiveKit/DiveKit.docc/Localization.md)
 - [Errors](Sources/DiveKit/DiveKit.docc/Errors.md)
+- [Logging](Sources/DiveKit/DiveKit.docc/Logging.md)
 - [Experimental APIs](Sources/DiveKit/DiveKit.docc/ExperimentalAPIs.md), such as decompression schedules and oxygen exposure
 
 To read them with the tutorials and the API reference, run `Scripts/build-documentation.sh`, which explains how to preview the result.

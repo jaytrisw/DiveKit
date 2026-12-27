@@ -121,4 +121,5 @@ given(mock)
 - <doc:GasBlends>
 - <doc:Localization>
 - <doc:Errors>
+- <doc:Logging>
 - <doc:ExperimentalAPIs>
