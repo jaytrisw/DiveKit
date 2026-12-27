@@ -4,6 +4,9 @@ import DiveKitCore
 public extension FormatStyle where Self == DecimalUnitFormatStyle<Mass> {
     /// Creates a format style for mass values.
     ///
+    /// The unit labels the value and does not convert it. Convert the value
+    /// first with `converted(from:to:)`.
+    ///
     /// - Parameters:
     ///   - unit: The mass unit to use.
     ///   - style: The localization style to use.

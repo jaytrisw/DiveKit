@@ -7,6 +7,10 @@ import DiveKitCore
 /// ``DiveKitCore/Mass``, ``DiveKitCore/Pressure``, ``DiveKitCore/Volume``,
 /// and ``DiveKitCore/Rate`` to format a value and unit together.
 ///
+/// The unit labels the value and does not convert it. `Depth(30)` in feet is
+/// "30 ft", even if the 30 is in meters. Convert the value first with
+/// `converted(from:to:)`.
+///
 /// - Since: 1.0.0
 public struct DecimalUnitFormatStyle<Decimal: DecimalUnitLocalizable>: Sendable {
     /// The unit used by the format style.
