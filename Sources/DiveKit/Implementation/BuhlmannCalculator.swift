@@ -149,6 +149,9 @@ extension BuhlmannCalculator: DecompressionCalculating {
     /// ``Settings/waterVapor`` and ``Tissue/Loading/schreiner``. Inert gases
     /// the tissues do not track are ignored.
     ///
+    /// A segment at depth `0` is a surface interval. For a repeat dive, load the
+    /// first dive's ascent and then the interval.
+    ///
     /// - Parameters:
     ///   - tissues: The tissues at the start of the profile.
     ///   - profile: The segments, in order, with depths in the configured units.
