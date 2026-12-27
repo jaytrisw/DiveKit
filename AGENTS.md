@@ -45,8 +45,9 @@ for it in `Sources/DiveKit/CoreAliases.swift`. Do the same for a `DiveKitLocaliz
   structure (a parameter pack, as in `Blend.init` and `Tissue.Compartment.init`, or a list) and
   report outcomes in the return value, for example an enum with `.tracked` and `.untracked` cases.
 - Closures are acceptable only as deliberate flexibility points that most consumers never
-  construct: protocol witnesses such as `Tissue.Loading` (which ships `.schreiner` and `.haldane`)
-  and the package-only `Validator`.
+  construct: protocol witnesses such as `Tissue.Loading` (which ships `.schreiner` and `.haldane`),
+  `Water` (which ships `.salt` and `.fresh`, whose values differ by unit system), and the
+  package-only `Validator`.
 - New, unsettled API ships under `@_spi(Experimental)`: mark its declarations in `DiveKit` and its
   typealiases in `CoreAliases.swift`. New `DiveKitCore` declarations behind them, including `Error`
   payload cases, stay plain `public`, because clients cannot SPI-import `DiveKitCore` and so could
