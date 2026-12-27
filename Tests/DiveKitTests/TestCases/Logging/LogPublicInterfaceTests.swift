@@ -9,6 +9,19 @@ import Testing
 /// which would make the name ambiguous next to `os`.
 @Suite("Log public interface", .tags(.logging))
 struct LogPublicInterfaceTests {
+    @Test func clientsCanWriteALogger() async throws {
+        try await given {
+            ClientLogger()
+        } when: { logger in
+            try Log.standard.withMode(.enabled(logger)) {
+                try PhysicsCalculator(.metric, water: .salt).atmospheresAbsolute(at: 30)
+            }
+        } then: { logger, _ in
+            #expect(logger.lines.count == 1)
+            #expect(logger.lines.first?.hasPrefix("debug PhysicsCalculator.atmospheresAbsolute(at:) metric") == true)
+        }
+    }
+
     @Test func clientsCanUseTheirOwnOSLogLogger() async {
         await given {
             let logger: Logger = .init(subsystem: "com.example.app", category: "DiveKit")
@@ -23,5 +36,17 @@ struct LogPublicInterfaceTests {
         } then: { _, counts in
             #expect(counts == [0, 1, 1, 2, 1])
         }
+    }
+}
+
+private final class ClientLogger: Log.Logger {
+    private let stored = OSAllocatedUnfairLock<[String]>(initialState: [])
+
+    var lines: [String] {
+        stored.withLock { $0 }
+    }
+
+    func log(_ entry: Log.Entry) {
+        stored.withLock { $0.append("\(entry.level) \(entry.callSite) \(entry.message)") }
     }
 }

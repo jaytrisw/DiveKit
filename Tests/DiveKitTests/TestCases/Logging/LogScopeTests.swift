@@ -65,6 +65,44 @@ struct LogScopeTests {
         }
     }
 
+    @Test func innerScopeReplacesTheOuterOne() async throws {
+        try await given {
+            (outer: LogRecorder(), inner: LogRecorder())
+        } when: { input in
+            try Log.standard.withMode(.enabled(input.outer)) {
+                try Self.calculate(at: 10)
+                try Log.standard.withMode(.enabled(input.inner)) { try Self.calculate(at: 20) }
+                try Log.standard.withMode(.disabled) { try Self.calculate(at: 30) }
+                try Self.calculate(at: 40)
+            }
+        } then: { input, _ in
+            #expect(input.outer.entries.count == 2)
+            #expect(input.inner.entries.count == 1)
+        }
+    }
+
+    @Test func concurrentScopesDoNotShareEntries() async {
+        await given {
+            (first: LogRecorder(), second: LogRecorder())
+        } when: { input in
+            await withTaskGroup(of: Void.self) { group in
+                for (recorder, count) in [(input.first, 50), (input.second, 70)] {
+                    group.addTask {
+                        await Log.standard.withMode(.enabled(recorder)) {
+                            for _ in 0..<count {
+                                try? Self.calculate(at: 10)
+                                await Task.yield()
+                            }
+                        }
+                    }
+                }
+            }
+        } then: { input, _ in
+            #expect(input.first.entries.count == 50)
+            #expect(input.second.entries.count == 70)
+        }
+    }
+
     @Test func scopeKeepsTheErrorType() async {
         await given {
             Depth(-1)

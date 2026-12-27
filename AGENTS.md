@@ -53,6 +53,11 @@ for it in `Sources/DiveKit/CoreAliases.swift`. Do the same for a `DiveKitLocaliz
   payload cases, stay plain `public`, because clients cannot SPI-import `DiveKitCore` and so could
   not name them.
 - Throwing APIs use typed throws, `throws(Error)`, and attach a `CallSite`.
+- Every public calculator method logs one entry for each call. Put its body in
+  `Log.standard.calculation` and pass the inputs in the order of the parameters. A method that only
+  validates its input and forwards to another calculator method uses `Log.standard.failure` for the
+  validation. Give a new input or result type a `LogDescribable` conformance, and add both a success
+  and a failure to `LoggedCall` in the tests.
 - Validate finiteness before sign or range. Reuse the validators in
   `Sources/DiveKitInternal/Validator` instead of writing ad hoc checks.
 

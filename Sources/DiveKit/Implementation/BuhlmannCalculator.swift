@@ -142,11 +142,14 @@ extension BuhlmannCalculator: DecompressionCalculating {
     ///
     /// - Since: 1.0.0
     public func surfaceTissues() throws(DiveKit.Error) -> Tissues {
-        try Tissue.breathedPressure(at: .init(.zero), waterVapor: settings.waterVapor, configuration: configuration, .from(self))
-            .map { $0 * Blend.air.fractionalPressure(of: .nitrogen) }
-            .map { (nitrogen: Double) throws(DiveKit.Error) in
-                .init(table: settings.table, compartments: try settings.table.compartments(nitrogen: .init(nitrogen)))
-            }
+        let callSite: CallSite = .from(self)
+        return try Log.standard.calculation(callSite, configuration, settings: [settings], []) { () throws(DiveKit.Error) in
+            try Tissue.breathedPressure(at: .init(.zero), waterVapor: settings.waterVapor, configuration: configuration, callSite)
+                .map { $0 * Blend.air.fractionalPressure(of: .nitrogen) }
+                .map { (nitrogen: Double) throws(DiveKit.Error) in
+                    .init(table: settings.table, compartments: try settings.table.compartments(nitrogen: .init(nitrogen)))
+                }
+        }
     }
 
     /// Returns tissues after a dive profile.
@@ -186,21 +189,23 @@ extension BuhlmannCalculator: DecompressionCalculating {
     /// - Since: 1.0.0
     public func loaded(_ tissues: Tissues, through profile: [DiveSegment]) throws(DiveKit.Error) -> Tissues {
         let callSite: CallSite = .from(self)
-        let waterVapor = try Tissue.validatedWaterVapor(settings.waterVapor, callSite)
-        let increase = try configuration.pressureIncrease(callSite)
-        let compartments = try profile.accumulate(from: tissues.compartments) { compartments, segment throws(DiveKit.Error) in
-            let breathed = try Tissue.breathedPressures(
-                from: segment.start,
-                to: segment.end,
-                waterVapor: waterVapor,
-                increase: increase,
-                callSite)
-            let fractions = segment.blend.fractions
-            return try compartments.map { (compartment: Tissue.Compartment) throws(DiveKit.Error) in
-                try compartment.loaded(for: segment.duration.value, breathing: fractions, breathed: breathed, using: .schreiner, callSite)
+        return try Log.standard.calculation(callSite, configuration, settings: [settings], [tissues, profile]) { () throws(DiveKit.Error) in
+            let waterVapor = try Tissue.validatedWaterVapor(settings.waterVapor, callSite)
+            let increase = try configuration.pressureIncrease(callSite)
+            let compartments = try profile.accumulate(from: tissues.compartments) { compartments, segment throws(DiveKit.Error) in
+                let breathed = try Tissue.breathedPressures(
+                    from: segment.start,
+                    to: segment.end,
+                    waterVapor: waterVapor,
+                    increase: increase,
+                    callSite)
+                let fractions = segment.blend.fractions
+                return try compartments.map { (compartment: Tissue.Compartment) throws(DiveKit.Error) in
+                    try compartment.loaded(for: segment.duration.value, breathing: fractions, breathed: breathed, using: .schreiner, callSite)
+                }
             }
+            return .init(table: tissues.table, compartments: compartments)
         }
-        return .init(table: tissues.table, compartments: compartments)
     }
 
     /// Calculates the shallowest depth the tissues tolerate at the low gradient factor.
@@ -231,11 +236,14 @@ extension BuhlmannCalculator: DecompressionCalculating {
     ///
     /// - Since: 1.0.0
     public func ceiling(of tissues: Tissues) throws(DiveKit.Error) -> Calculation<DecimalResult<Depth>> {
-        try tissues.table.ceiling(
-            of: tissues.compartments,
-            gradientFactor: settings.gradientFactors.low,
-            configuration: configuration,
-            .from(self))
+        let callSite: CallSite = .from(self)
+        return try Log.standard.calculation(callSite, configuration, settings: [settings], [tissues]) { () throws(DiveKit.Error) in
+            try tissues.table.ceiling(
+                of: tissues.compartments,
+                gradientFactor: settings.gradientFactors.low,
+                configuration: configuration,
+                callSite)
+        }
     }
 
     /// Calculates how long the tissues can stay at a depth and still ascend
@@ -269,16 +277,19 @@ extension BuhlmannCalculator: DecompressionCalculating {
         of tissues: Tissues,
         at depth: Depth,
         breathing blend: Blend<Blended>) throws(DiveKit.Error) -> Calculation<NoDecompressionLimit> {
-            .init(
-                result: try tissues.table.noDecompressionLimit(
-                    of: tissues.compartments,
-                    at: depth,
-                    breathing: blend,
-                    gradientFactor: settings.gradientFactors.high,
-                    waterVapor: settings.waterVapor,
-                    configuration: configuration,
-                    .from(self)),
-                configuration: configuration)
+            let callSite: CallSite = .from(self)
+            return try Log.standard.calculation(callSite, configuration, settings: [settings], [tissues, depth, blend]) { () throws(DiveKit.Error) in
+                .init(
+                    result: try tissues.table.noDecompressionLimit(
+                        of: tissues.compartments,
+                        at: depth,
+                        breathing: blend,
+                        gradientFactor: settings.gradientFactors.high,
+                        waterVapor: settings.waterVapor,
+                        configuration: configuration,
+                        callSite),
+                    configuration: configuration)
+            }
         }
 
     /// Calculates an ascent from depth to the surface, with decompression stops
@@ -342,23 +353,25 @@ extension BuhlmannCalculator: DecompressionCalculating {
         breathing blend: Blend<Blended>,
         switchingTo gases: [Blend<Blended>]) throws(DiveKit.Error) -> Calculation<DecompressionSchedule> {
             let callSite: CallSite = .from(self)
-            try settings.switchPartialPressure
-                .validatedFiniteNonNegative(callSite)
-                .validate(using: .greater(than: .zero)) { .range(.lowerBound($0.value, .zero), callSite) }
-            let gasCalculator = GasCalculator(configuration: configuration)
-            let switches = Dictionary(try gases.map { (gas: Blend<Blended>) throws(DiveKit.Error) in
-                try gasCalculator.maximumOperatingDepth(for: settings.switchPartialPressure, in: gas, callSite)
-                    .map { (switchDepth(at: $0.result.value, from: depth), gas) }
-            }) { first, _ in first }
-            return try tissues.table.schedule(
-                of: tissues.compartments,
-                from: depth,
-                breathing: blend,
-                switches: switches,
-                gradientFactors: settings.gradientFactors,
-                ascent: settings.ascent,
-                waterVapor: settings.waterVapor,
-                configuration: configuration,
-                callSite)
+            return try Log.standard.calculation(callSite, configuration, settings: [settings], [tissues, depth, blend, gases]) { () throws(DiveKit.Error) in
+                try settings.switchPartialPressure
+                    .validatedFiniteNonNegative(callSite)
+                    .validate(using: .greater(than: .zero)) { .range(.lowerBound($0.value, .zero), callSite) }
+                let gasCalculator = GasCalculator(configuration: configuration)
+                let switches = Dictionary(try gases.map { (gas: Blend<Blended>) throws(DiveKit.Error) in
+                    try gasCalculator.maximumOperatingDepth(for: settings.switchPartialPressure, in: gas, callSite)
+                        .map { (switchDepth(at: $0.result.value, from: depth), gas) }
+                }) { first, _ in first }
+                return try tissues.table.schedule(
+                    of: tissues.compartments,
+                    from: depth,
+                    breathing: blend,
+                    switches: switches,
+                    gradientFactors: settings.gradientFactors,
+                    ascent: settings.ascent,
+                    waterVapor: settings.waterVapor,
+                    configuration: configuration,
+                    callSite)
+            }
         }
 }

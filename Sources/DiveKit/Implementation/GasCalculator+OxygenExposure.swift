@@ -46,16 +46,18 @@ public extension GasCalculator {
         through profile: [DiveSegment],
         using model: OxygenExposure.Model = .baker) throws(DiveKit.Error) -> Calculation<OxygenExposure> {
             let callSite: CallSite = .from(self)
-            let increase = try configuration.pressureIncrease(callSite)
-            return try profile
-                .filter { $0.duration.value > 0 }
-                .accumulate(from: OxygenExposure(toxicityUnits: 0, centralNervousSystem: .fraction(0))) { exposure, segment throws(DiveKit.Error) in
-                    try oxygenPressures(in: segment, increase: increase, callSite)
-                        .map { (oxygen: Tuple<Double, Double>) throws(DiveKit.Error) in
-                            try exposure.adding(segment, at: (oxygen.first, oxygen.second), using: model, callSite)
-                        }
-                }
-                .map { .init(result: $0, configuration: configuration) }
+            return try Log.standard.calculation(callSite, configuration, [profile, model]) { () throws(DiveKit.Error) in
+                let increase = try configuration.pressureIncrease(callSite)
+                return try profile
+                    .filter { $0.duration.value > 0 }
+                    .accumulate(from: OxygenExposure(toxicityUnits: 0, centralNervousSystem: .fraction(0))) { exposure, segment throws(DiveKit.Error) in
+                        try oxygenPressures(in: segment, increase: increase, callSite)
+                            .map { (oxygen: Tuple<Double, Double>) throws(DiveKit.Error) in
+                                try exposure.adding(segment, at: (oxygen.first, oxygen.second), using: model, callSite)
+                            }
+                    }
+                    .map { .init(result: $0, configuration: configuration) }
+            }
         }
 }
 
