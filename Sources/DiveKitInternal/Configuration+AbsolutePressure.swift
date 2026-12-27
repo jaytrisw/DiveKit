@@ -47,8 +47,7 @@ package extension Configuration {
     /// - Throws: ``DiveKitCore/Error/negative(_:_:)`` if `depth` is negative, or
     ///   ``DiveKitCore/Error/range(_:_:)`` if `depth` or the result is not finite,
     ///   or if the water model's pressure increase is not finite or not greater
-    ///   than zero. This method only throws typed
-    ///   domain errors forwarded from ``gaugePressure(at:_:)``.
+    ///   than zero.
     ///
     /// ```swift
     /// let result = try configuration.atmospheresAbsolute(
