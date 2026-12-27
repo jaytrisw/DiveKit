@@ -449,7 +449,8 @@ jobs:
             }' > "$RELEASE_PAYLOAD"
 
           if gh release view "$TAG" --json id >/dev/null 2>&1; then
-            RELEASE_ID="$(gh release view "$TAG" --json id -q '.id')"
+            # The REST API takes the numeric ID; `id` is the GraphQL node ID.
+            RELEASE_ID="$(gh release view "$TAG" --json databaseId -q '.databaseId')"
             gh api \
               --method PATCH \
               -H "Accept: application/vnd.github+json" \
