@@ -9,7 +9,9 @@ import DiveKitTestSupport
 /// run on the host and not on a device.
 @Suite("Localization catalog sources", .tags(.localization))
 struct LocalizationCatalogSourceTests {
-    static let shippingKeys: [String] = Self.catalogKeys()
+    /// Each shipping key with its comment, which is empty when it has none.
+    static let shippingComments: [String: String] = Self.catalogComments()
+    static let shippingKeys: [String] = shippingComments.keys.sorted()
 
     @Test
     func everyLocalizedKeyIsInTheShippingCatalog() async throws {
@@ -20,6 +22,20 @@ struct LocalizationCatalogSourceTests {
         } then: { literals, missing in
             #expect(!literals.isEmpty)
             #expect(missing.isEmpty, "Missing from Localizable.xcstrings: \(missing)")
+        }
+    }
+
+    /// `catalog-sync` copies the catalog into apps, whose translators see only the
+    /// string and its comment.
+    @Test
+    func everyShippingKeyHasACommentForTranslators() async {
+        await given {
+            Self.shippingComments
+        } when: { comments in
+            comments.filter(\.value.isEmpty).keys.sorted()
+        } then: { comments, uncommented in
+            #expect(!comments.isEmpty)
+            #expect(uncommented.isEmpty, "No comment in Localizable.xcstrings: \(uncommented)")
         }
     }
 
@@ -47,14 +63,14 @@ private extension LocalizationCatalogSourceTests {
             .appendingPathComponent("Sources/DiveKitLocalization", isDirectory: true)
     }
 
-    static func catalogKeys() -> [String] {
+    static func catalogComments() -> [String: String] {
         let url = sourcesURL.appendingPathComponent("Resources/Localizable.xcstrings")
         guard let data = try? Data(contentsOf: url),
               let catalog = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
-              let strings = catalog["strings"] as? [String: Any] else {
-            return []
+              let strings = catalog["strings"] as? [String: [String: Any]] else {
+            return [:]
         }
-        return strings.keys.sorted()
+        return strings.mapValues { $0["comment"] as? String ?? "" }
     }
 
     static func localizedKeyLiterals() throws -> [String] {

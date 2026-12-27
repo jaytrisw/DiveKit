@@ -2,6 +2,7 @@
   "sourceLanguage" : "en",
   "strings" : {
     "dive.kit.error.blend.gas.already.present" : {
+      "comment" : "Error when a gas, such as oxygen, is added to a breathing gas mix that already contains it. A blend is a mix of gases that a diver breathes.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -12,6 +13,7 @@
       }
     },
     "dive.kit.error.blend.gas.not.present" : {
+      "comment" : "Error when the amount of a gas, such as oxygen, is changed in a breathing gas mix that does not contain it. A blend is a mix of gases that a diver breathes.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -22,6 +24,7 @@
       }
     },
     "dive.kit.error.blend.pressure.range" : {
+      "comment" : "Error when the share of one gas in a breathing gas mix is not between 0 and 1. \"Blend pressure\" means that share, such as 0.21 for 21% oxygen.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -32,6 +35,7 @@
       }
     },
     "dive.kit.error.blend.total.pressure" : {
+      "comment" : "Error when the shares of all the gases in a breathing gas mix do not add up to 1. \"Blend pressure\" means that total.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -42,6 +46,7 @@
       }
     },
     "dive.kit.error.gas.metabolic" : {
+      "comment" : "Error when a decompression calculation is asked to track a gas that the body uses up, such as oxygen. An inert gas, such as nitrogen or helium, is one that the body does not use. A tissue compartment is a simulated body tissue.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -52,6 +57,7 @@
       }
     },
     "dive.kit.error.gas.unmodeled" : {
+      "comment" : "Error when no row of the decompression model's table has data for a gas at its half-time, or for all the gases being tracked together. Each row describes one simulated body tissue, and the coefficients are the numbers in that row. The half-time is how long the tissue takes to cover half the difference between its gas pressure and the pressure being breathed.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -62,6 +68,7 @@
       }
     },
     "dive.kit.error.negative.depth" : {
+      "comment" : "Error when a depth is a negative number. Depth is how far a diver is below the surface.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -72,6 +79,7 @@
       }
     },
     "dive.kit.error.negative.fractional.pressure" : {
+      "comment" : "Error when the share of one gas in a mix is a negative number. Fractional pressure is that share, from 0 to 1, such as 0.21 for 21% oxygen.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -82,6 +90,7 @@
       }
     },
     "dive.kit.error.negative.minutes" : {
+      "comment" : "Error when a length of time, in minutes, is a negative number.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -92,6 +101,7 @@
       }
     },
     "dive.kit.error.negative.partial.pressure" : {
+      "comment" : "Error when a partial pressure is a negative number. Partial pressure is a physics term: the part of the total pressure that comes from one gas in a mix.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -102,6 +112,7 @@
       }
     },
     "dive.kit.error.negative.pressure" : {
+      "comment" : "Error when a pressure, such as the drop in tank pressure during a dive, is a negative number.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -112,6 +123,7 @@
       }
     },
     "dive.kit.error.negative.volume" : {
+      "comment" : "Error when a volume, such as the space an object takes up in water, is a negative number.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -122,6 +134,7 @@
       }
     },
     "dive.kit.error.negative.weight" : {
+      "comment" : "Error when an object's weight is a negative number.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -132,6 +145,7 @@
       }
     },
     "dive.kit.error.range.lower.bound" : {
+      "comment" : "Error when a number is below the smallest one allowed. It is used for many kinds of input, so it does not name one.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -142,6 +156,7 @@
       }
     },
     "dive.kit.error.range.upper.bound" : {
+      "comment" : "Error when a number is above the largest one allowed, or is not a valid number. It is used for many kinds of input, so it does not name one.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -152,6 +167,7 @@
       }
     },
     "dive.kit.error.tank.size.rated.pressure" : {
+      "comment" : "Error when a scuba tank's rated pressure is zero or a negative number. Rated pressure is the fill pressure that the tank is designed for.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -162,6 +178,7 @@
       }
     },
     "dive.kit.error.tank.size.volume" : {
+      "comment" : "Error when a scuba tank's size is a negative number. Tank volume is that size, in liters or cubic feet.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -172,6 +189,7 @@
       }
     },
     "dive.kit.unit.rate.description.full" : {
+      "comment" : "Full name of a per-minute unit, shown without a number. %@ is the full name of a unit, such as \"liters\", giving \"liters per minute\". Keep %@ exactly as it is. It can move within the text.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -182,6 +200,7 @@
       }
     },
     "dive.kit.unit.rate.description.full.quantity" : {
+      "comment" : "An amount per minute. %@ is a number with the full name of its unit, such as \"18 liters\", giving \"18 liters per minute\". Keep %@ exactly as it is. It can move within the text.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -192,6 +211,7 @@
       }
     },
     "dive.kit.unit.rate.description.short" : {
+      "comment" : "Abbreviation of a per-minute unit, shown without a number. %@ is the abbreviation of a unit, such as \"bar\", giving \"bar/min\". \"min\" is short for \"minute\". Keep %@ exactly as it is. It can move within the text.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -202,6 +222,7 @@
       }
     },
     "dive.kit.unit.rate.description.short.quantity" : {
+      "comment" : "An abbreviated amount per minute. %@ is a number with the abbreviation of its unit, such as \"18 bar\", giving \"18 bar/min\". \"min\" is short for \"minute\". Keep %@ exactly as it is. It can move within the text.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -212,6 +233,7 @@
       }
     },
     "dive.kit.unit.rate.title" : {
+      "comment" : "Name of a rate, used as a label. %@ is the name of what is measured, such as \"Volume\", giving \"Volume Rate\". Keep %@ exactly as it is. It can move within the text.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -222,6 +244,7 @@
       }
     },
     "dive.kit.unit.depth.imperial.description.full" : {
+      "comment" : "Full name of a unit of depth, shown without a number. The unit of length, not the part of the body.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -232,6 +255,7 @@
       }
     },
     "dive.kit.unit.depth.imperial.description.full.quantity" : {
+      "comment" : "A depth in feet, with the unit's full name. %.3f is the number. Keep it exactly as %.3f, even though an app can show fewer decimals. It can move within the text.",
       "localizations" : {
         "en" : {
           "variations" : {
@@ -254,6 +278,7 @@
       }
     },
     "dive.kit.unit.depth.imperial.description.short" : {
+      "comment" : "Abbreviation of \"feet\", a unit of depth, shown without a number.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -264,6 +289,7 @@
       }
     },
     "dive.kit.unit.depth.imperial.description.short.quantity" : {
+      "comment" : "A depth in feet, with the abbreviation of the unit. %.3f is the number. Keep it exactly as %.3f, even though an app can show fewer decimals. It can move within the text.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -274,6 +300,7 @@
       }
     },
     "dive.kit.unit.depth.metric.description.full" : {
+      "comment" : "Full name of a unit of depth, shown without a number.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -284,6 +311,7 @@
       }
     },
     "dive.kit.unit.depth.metric.description.full.quantity" : {
+      "comment" : "A depth in meters, with the unit's full name. %.3f is the number. Keep it exactly as %.3f, even though an app can show fewer decimals. It can move within the text.",
       "localizations" : {
         "en" : {
           "variations" : {
@@ -306,6 +334,7 @@
       }
     },
     "dive.kit.unit.depth.metric.description.short" : {
+      "comment" : "Abbreviation of \"meters\", a unit of depth, shown without a number. Not an abbreviation of \"minutes\".",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -316,6 +345,7 @@
       }
     },
     "dive.kit.unit.depth.metric.description.short.quantity" : {
+      "comment" : "A depth in meters, with the abbreviation of the unit. %.3f is the number. Keep it exactly as %.3f, even though an app can show fewer decimals. It can move within the text.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -326,6 +356,7 @@
       }
     },
     "dive.kit.unit.depth.title" : {
+      "comment" : "Name of a measurement, used as a label: how far a diver is below the surface.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -336,6 +367,7 @@
       }
     },
     "dive.kit.unit.mass.imperial.description.full" : {
+      "comment" : "Full name of a unit of mass, shown without a number. The unit of weight, not the currency.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -346,6 +378,7 @@
       }
     },
     "dive.kit.unit.mass.imperial.description.full.quantity" : {
+      "comment" : "A mass in pounds, with the unit's full name. %.3f is the number. Keep it exactly as %.3f, even though an app can show fewer decimals. It can move within the text.",
       "localizations" : {
         "en" : {
           "variations" : {
@@ -368,6 +401,7 @@
       }
     },
     "dive.kit.unit.mass.imperial.description.short" : {
+      "comment" : "Abbreviation of \"pounds\", a unit of mass, shown without a number. The unit of weight, not the currency.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -378,6 +412,7 @@
       }
     },
     "dive.kit.unit.mass.imperial.description.short.quantity" : {
+      "comment" : "A mass in pounds, with the abbreviation of the unit. %.3f is the number. Keep it exactly as %.3f, even though an app can show fewer decimals. It can move within the text.",
       "localizations" : {
         "en" : {
           "variations" : {
@@ -400,6 +435,7 @@
       }
     },
     "dive.kit.unit.mass.metric.description.full" : {
+      "comment" : "Full name of a unit of mass, shown without a number.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -410,6 +446,7 @@
       }
     },
     "dive.kit.unit.mass.metric.description.full.quantity" : {
+      "comment" : "A mass in kilograms, with the unit's full name. %.3f is the number. Keep it exactly as %.3f, even though an app can show fewer decimals. It can move within the text.",
       "localizations" : {
         "en" : {
           "variations" : {
@@ -432,6 +469,7 @@
       }
     },
     "dive.kit.unit.mass.metric.description.short" : {
+      "comment" : "Abbreviation of \"kilograms\", a unit of mass, shown without a number.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -442,6 +480,7 @@
       }
     },
     "dive.kit.unit.mass.metric.description.short.quantity" : {
+      "comment" : "A mass in kilograms, with the abbreviation of the unit. %.3f is the number. Keep it exactly as %.3f, even though an app can show fewer decimals. It can move within the text.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -452,6 +491,7 @@
       }
     },
     "dive.kit.unit.mass.title" : {
+      "comment" : "Name of a measurement, used as a label: how heavy something is.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -462,6 +502,7 @@
       }
     },
     "dive.kit.unit.pressure.atmospheres.description.full" : {
+      "comment" : "Full name of a unit of pressure, shown without a number. One atmosphere is the normal air pressure at sea level.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -472,6 +513,7 @@
       }
     },
     "dive.kit.unit.pressure.atmospheres.description.full.quantity" : {
+      "comment" : "A pressure in atmospheres, with the unit's full name. %.3f is the number. Keep it exactly as %.3f, even though an app can show fewer decimals. It can move within the text.",
       "localizations" : {
         "en" : {
           "variations" : {
@@ -494,6 +536,7 @@
       }
     },
     "dive.kit.unit.pressure.atmospheres.description.short" : {
+      "comment" : "Abbreviation of \"atmospheres\", a unit of pressure, shown without a number. One atmosphere is the normal air pressure at sea level.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -504,6 +547,7 @@
       }
     },
     "dive.kit.unit.pressure.atmospheres.description.short.quantity" : {
+      "comment" : "A pressure in atmospheres, with the abbreviation of the unit. %.3f is the number. Keep it exactly as %.3f, even though an app can show fewer decimals. It can move within the text.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -514,6 +558,7 @@
       }
     },
     "dive.kit.unit.pressure.imperial.description.full" : {
+      "comment" : "Full name of a unit of pressure, shown without a number.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -524,6 +569,7 @@
       }
     },
     "dive.kit.unit.pressure.imperial.description.full.quantity" : {
+      "comment" : "A pressure in pounds per square inch, with the unit's full name. %.3f is the number. Keep it exactly as %.3f, even though an app can show fewer decimals. It can move within the text.",
       "localizations" : {
         "en" : {
           "variations" : {
@@ -546,6 +592,7 @@
       }
     },
     "dive.kit.unit.pressure.imperial.description.short" : {
+      "comment" : "Abbreviation of \"pounds per square inch\", a unit of pressure, shown without a number.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -556,6 +603,7 @@
       }
     },
     "dive.kit.unit.pressure.imperial.description.short.quantity" : {
+      "comment" : "A pressure in pounds per square inch, with the abbreviation of the unit. %.3f is the number. Keep it exactly as %.3f, even though an app can show fewer decimals. It can move within the text.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -566,6 +614,7 @@
       }
     },
     "dive.kit.unit.pressure.metric.description.full" : {
+      "comment" : "Full name of a unit of pressure, shown without a number. The unit is called \"bar\", and in English its plural is also \"bar\".",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -576,6 +625,7 @@
       }
     },
     "dive.kit.unit.pressure.metric.description.full.quantity" : {
+      "comment" : "A pressure in bar, with the unit's full name. %.3f is the number. Keep it exactly as %.3f, even though an app can show fewer decimals. It can move within the text.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -586,6 +636,7 @@
       }
     },
     "dive.kit.unit.pressure.metric.description.short" : {
+      "comment" : "Unit of pressure, shown without a number. The unit is called \"bar\", and has no shorter form in English.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -596,6 +647,7 @@
       }
     },
     "dive.kit.unit.pressure.metric.description.short.quantity" : {
+      "comment" : "A pressure in bar. %.3f is the number. Keep it exactly as %.3f, even though an app can show fewer decimals. It can move within the text.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -606,6 +658,7 @@
       }
     },
     "dive.kit.unit.pressure.title" : {
+      "comment" : "Name of a measurement, used as a label: the pressure of a gas or of the water.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -616,6 +669,7 @@
       }
     },
     "dive.kit.unit.volume.imperial.description.full" : {
+      "comment" : "Full name of a unit of volume, shown without a number.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -626,6 +680,7 @@
       }
     },
     "dive.kit.unit.volume.imperial.description.full.quantity" : {
+      "comment" : "A volume in cubic feet, with the unit's full name. %.3f is the number. Keep it exactly as %.3f, even though an app can show fewer decimals. It can move within the text.",
       "localizations" : {
         "en" : {
           "variations" : {
@@ -648,6 +703,7 @@
       }
     },
     "dive.kit.unit.volume.imperial.description.short" : {
+      "comment" : "Abbreviation of \"cubic feet\", a unit of volume, shown without a number.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -658,6 +714,7 @@
       }
     },
     "dive.kit.unit.volume.imperial.description.short.quantity" : {
+      "comment" : "A volume in cubic feet, with the abbreviation of the unit. %.3f is the number. Keep it exactly as %.3f, even though an app can show fewer decimals. It can move within the text.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -668,6 +725,7 @@
       }
     },
     "dive.kit.unit.volume.metric.description.full" : {
+      "comment" : "Full name of a unit of volume, shown without a number.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -678,6 +736,7 @@
       }
     },
     "dive.kit.unit.volume.metric.description.full.quantity" : {
+      "comment" : "A volume in liters, with the unit's full name. %.3f is the number. Keep it exactly as %.3f, even though an app can show fewer decimals. It can move within the text.",
       "localizations" : {
         "en" : {
           "variations" : {
@@ -700,6 +759,7 @@
       }
     },
     "dive.kit.unit.volume.metric.description.short" : {
+      "comment" : "Abbreviation of \"liters\", a unit of volume, shown without a number.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -710,6 +770,7 @@
       }
     },
     "dive.kit.unit.volume.metric.description.short.quantity" : {
+      "comment" : "A volume in liters, with the abbreviation of the unit. %.3f is the number. Keep it exactly as %.3f, even though an app can show fewer decimals. It can move within the text.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -720,6 +781,7 @@
       }
     },
     "dive.kit.unit.volume.title" : {
+      "comment" : "Name of a measurement, used as a label: how much space a gas or an object takes up. Not the volume of a sound.",
       "localizations" : {
         "en" : {
           "stringUnit" : {

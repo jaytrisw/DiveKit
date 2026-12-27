@@ -86,8 +86,9 @@ A new payload case, such as `Error.Gas.unmodeled`, touches all of these:
 2. `Sources/DiveKitLocalization/Internal/Localization/LocalizedKey.swift`, with a key in the form
    `dive.kit.error.<domain>.<case>`.
 3. `Sources/DiveKitLocalization/Internal/Localization/Error+LocalizationKey.swift`.
-4. `Sources/DiveKitLocalization/Resources/Localizable.xcstrings`. On macOS,
-   `LocalizationCatalogSourceTests` fails if a key from step 2 is missing here.
+4. `Sources/DiveKitLocalization/Resources/Localizable.xcstrings`, with a `comment` that tells
+   translators when the text appears and what its diving terms and placeholders mean. On macOS,
+   `LocalizationCatalogSourceTests` fails if a key from step 2 is missing here or has no comment.
 5. `Sources/DiveKit/DiveKit.docc/Errors.md`, when the category's description no longer covers it.
 
 A new category also needs a case in `Sources/DiveKitCore/Error/Error.swift`, a branch in
