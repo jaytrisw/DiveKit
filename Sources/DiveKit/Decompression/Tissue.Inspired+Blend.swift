@@ -14,7 +14,7 @@ public extension Tissue {
     ///
     /// - Since: 1.0.0
     static var alveolarWaterVapor: Pressure {
-        .init(0.0627 / 1.01325)
+        .init(0.0627 / Pressure.Unit.atmospheres.coefficient)
     }
 }
 
