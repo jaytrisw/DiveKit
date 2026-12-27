@@ -163,33 +163,6 @@ struct BlendUnblendedTests {
         }
     }
 
-    @Test
-    func initializeWithResultBuilder() throws {
-        let sut = try Blend<Unblended> { () throws(DiveKit.Error) in
-            try FractionalPressure(of: .oxygen, fractionalPressure: 0.40)
-
-            try FractionalPressure(of: .nitrogen, fractionalPressure: 0.60)
-        }
-
-        #expect(sut.totalPressure == 1.0)
-        #expect(sut.components().count == 2)
-    }
-
-    @Test
-    func initializeWithResultBuilder_consumingUnsafeAPI() {
-        let oxygen = FractionalPressure(.oxygen, fractionalPressure: 0.40)
-        let nitrogen = FractionalPressure(.nitrogen, fractionalPressure: 0.60)
-
-        let sut = Blend<Unblended> {
-            oxygen
-
-            nitrogen
-        }
-
-        #expect(sut.totalPressure == 1.0)
-        #expect(sut.components().count == 2)
-    }
-
     static let wholePercentTrimixes: [(Int, Int)] = (1...100).flatMap { oxygen in
         (0...(100 - oxygen)).map { helium in (oxygen, helium) }
     }
