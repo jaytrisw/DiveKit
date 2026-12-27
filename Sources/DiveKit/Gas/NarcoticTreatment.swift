@@ -45,8 +45,8 @@ public struct NarcoticTreatment: Sendable, Hashable {
     }
 
     /// Treats helium as narcotic with its potency from Bennett and Rostain
-    /// (2003), 0.2 times that of nitrogen. See ``NarcoticPotency`` for the
-    /// full reference.
+    /// (2003), 0.2 times that of nitrogen. See
+    /// ``/DiveKitCore/NarcoticPotency`` for the full reference.
     ///
     /// - Parameter gas: Helium.
     /// - Returns: A treatment for helium.
@@ -72,8 +72,8 @@ public struct NarcoticTreatment: Sendable, Hashable {
     }
 
     /// Treats oxygen as narcotic with its potency from Bennett and Rostain
-    /// (2003), 1.7 times that of nitrogen. See ``NarcoticPotency`` for the
-    /// full reference.
+    /// (2003), 1.7 times that of nitrogen. See
+    /// ``/DiveKitCore/NarcoticPotency`` for the full reference.
     ///
     /// - Parameter gas: Oxygen.
     /// - Returns: A treatment for oxygen.

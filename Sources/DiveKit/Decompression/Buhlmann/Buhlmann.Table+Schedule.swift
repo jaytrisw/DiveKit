@@ -23,9 +23,9 @@ public extension Buhlmann.Table {
     ///    to the high value at the surface. From the first stop on, gases are
     ///    switched at the first stop at or above their switch depths.
     ///
-    /// Stops after the first are at ``AscentProfile/lastStop`` and every
-    /// ``AscentProfile/stopInterval`` below it; the free ascent never goes
-    /// shallower than the last stop.
+    /// Stops after the first are at ``/DiveKitCore/AscentProfile/lastStop``
+    /// and every ``/DiveKitCore/AscentProfile/stopInterval`` below it; the free
+    /// ascent never goes shallower than the last stop.
     ///
     /// A gas whose switch depth is at or deeper than `depth` is breathed from
     /// the start instead of `blend`; if there are several, the shallowest is
@@ -53,7 +53,7 @@ public extension Buhlmann.Table {
     ///   - blend: The gas breathed at the start of the ascent.
     ///   - switches: Gases to switch to, keyed by switch depth in the configured units.
     ///   - gradientFactors: The gradient factors. Defaults to
-    ///     ``GradientFactors/full``.
+    ///     ``/DiveKitCore/GradientFactors/full``.
     ///   - ascent: The ascent rate and stop depths.
     ///   - waterVapor: The alveolar water vapor pressure in atmospheres.
     ///     Defaults to ``Tissue/alveolarWaterVapor``.
@@ -74,12 +74,20 @@ public extension Buhlmann.Table {
     /// ```swift
     /// let schedule = try Buhlmann.Table.zhl16c.schedule(
     ///     of: compartments,
-    ///     from: .init(40),
+    ///     from: Depth(40),
     ///     breathing: try .enrichedAir(0.21),
-    ///     switches: [.init(21): try .enrichedAir(0.5), .init(6): try .enrichedAir(1)],
-    ///     gradientFactors: try .init(low: try .init(0.3), high: try .init(0.85)),
-    ///     ascent: try .init(rate: .init(9), stopInterval: .init(3), lastStop: .init(3)),
-    ///     configuration: .init(units: .metric, water: .salt))
+    ///     switches: [
+    ///         Depth(21): try .enrichedAir(0.5),
+    ///         Depth(6): try .enrichedAir(1)
+    ///     ],
+    ///     gradientFactors: try GradientFactors(
+    ///         low: try GradientFactor(0.3),
+    ///         high: try GradientFactor(0.85)),
+    ///     ascent: try AscentProfile(
+    ///         rate: Rate<Depth>(9),
+    ///         stopInterval: Depth(3),
+    ///         lastStop: Depth(3)),
+    ///     configuration: Configuration(units: .metric, water: .salt))
     /// ```
     ///
     /// - Warning: See ``Buhlmann`` before relying on this model.

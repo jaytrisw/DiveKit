@@ -1,0 +1,16 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "dive.kit.unit.volume.metric.description.short.quantity": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%.3f L"
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

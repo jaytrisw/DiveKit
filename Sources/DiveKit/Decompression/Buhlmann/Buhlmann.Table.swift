@@ -33,9 +33,17 @@ public extension Buhlmann {
         ///
         /// ```swift
         /// let table = Buhlmann.Table([
-        ///     .init(
-        ///         nitrogen: try .init(of: .nitrogen, halfTime: .init(5), a: .init(1.1543), b: 0.5578),
-        ///         helium: try .init(of: .helium, halfTime: .init(1.88), a: .init(1.5977), b: 0.4770))
+        ///     Buhlmann.Table.Row(
+        ///         nitrogen: try Buhlmann.Coefficients(
+        ///             of: .nitrogen,
+        ///             halfTime: Minutes(5),
+        ///             a: PartialPressure<Nitrogen>(1.1543),
+        ///             b: 0.5578),
+        ///         helium: try Buhlmann.Coefficients(
+        ///             of: .helium,
+        ///             halfTime: Minutes(1.88),
+        ///             a: PartialPressure<Helium>(1.5977),
+        ///             b: 0.4770))
         /// ])
         /// ```
         ///
@@ -81,8 +89,16 @@ public extension Buhlmann.Table {
         ///
         /// ```swift
         /// let row = Buhlmann.Table.Row(
-        ///     nitrogen: try .init(of: .nitrogen, halfTime: .init(5), a: .init(1.1543), b: 0.5578),
-        ///     helium: try .init(of: .helium, halfTime: .init(1.88), a: .init(1.5977), b: 0.4770))
+        ///     nitrogen: try Buhlmann.Coefficients(
+        ///         of: .nitrogen,
+        ///         halfTime: Minutes(5),
+        ///         a: PartialPressure<Nitrogen>(1.1543),
+        ///         b: 0.5578),
+        ///     helium: try Buhlmann.Coefficients(
+        ///         of: .helium,
+        ///         halfTime: Minutes(1.88),
+        ///         a: PartialPressure<Helium>(1.5977),
+        ///         b: 0.4770))
         /// ```
         ///
         /// - Warning: See ``Buhlmann`` before relying on this model.
@@ -104,7 +120,8 @@ public extension Buhlmann.Table {
     ///   `Error.range` if either is not finite, even when the table has no rows.
     ///
     /// ```swift
-    /// let compartments = try Buhlmann.Table.zhl16c.compartments(nitrogen: .init(0.74))
+    /// let compartments = try Buhlmann.Table.zhl16c.compartments(
+    ///     nitrogen: PartialPressure<Nitrogen>(0.74))
     /// ```
     ///
     /// - Warning: See ``Buhlmann`` before relying on this model.

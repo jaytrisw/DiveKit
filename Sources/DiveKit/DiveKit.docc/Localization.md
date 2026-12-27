@@ -13,22 +13,16 @@ let formattedDepth = depth.formatted(.depth(.meters, style: .short))
 
 Use a locale or precision when the caller needs a specific localization or
 numeric presentation. Format-style locale controls string-catalog lookup,
-plural selection, and numeric formatting for that formatting operation.
+plural selection, and numeric formatting for that formatting operation. When the
+catalog has no translation of a string in the locale's language, that string
+stays in the app's language.
 
 ```swift
-let pressureIncrease = Depth(33)
-let formattedPressureIncrease = pressureIncrease.formatted(
+let maximumDepth = Depth(33)
+let formattedMaximumDepth = maximumDepth.formatted(
     .depth(.feet, style: .short)
         .precision(.fractionLength(1))
         .locale(Locale(identifier: "en_US")))
-```
-
-## Format Raw Values
-
-Format a raw `Double` when the format style supplies the domain type.
-
-```swift
-let formattedDepth = 30.0.formatted(.depth(.meters, style: .full))
 ```
 
 ## Format Rates
@@ -81,7 +75,9 @@ Localization.standard.set(
         in: Bundle.module))
 ```
 
-For custom lookup behavior, install a resolver closure directly.
+For custom lookup behavior, install a resolver closure directly. Foundation uses
+the locale here only to format arguments, so this resolver always looks up the
+app's language. `.catalog(named:in:)` also follows the locale's language.
 
 ```swift
 Localization.standard.set { key, arguments, locale in
@@ -133,21 +129,22 @@ Add `--dry-run` to preview the changes without writing. In Xcode, run the plugin
 
 The sync only adds missing keys. When the target catalog doesn't exist, the plugin copies DiveKit's catalog to that path. After that, existing keys are never changed, so the app's overrides and translations survive, but a DiveKit release that changes a default string, adds plural variants, or adds a localization to an existing key is not picked up. Review those keys by hand when updating DiveKit. The README covers projects without a `Package.swift` and catalogs outside the package directory.
 
-## Additional API Names
+For a step-by-step example, see <doc:LocalizeADiveApp>.
+
+## Topics
 
 ### Localization Types
 
-- `Localization`
-- `LocalizationResolver`
-- `LocalizationStyle`
-- `LocalizationComponent`
-- `LocalizationProviding`
-- `LocalizedTitleProviding`
-- `LocalizedDescriptionProviding`
+- ``/DiveKitLocalization/Localization``
+- ``/DiveKitLocalization/LocalizationResolver``
+- ``/DiveKitLocalization/LocalizationStyle``
+- ``/DiveKitLocalization/LocalizationComponent``
+- ``/DiveKitLocalization/LocalizationProviding``
+- ``/DiveKitLocalization/LocalizedTitleProviding``
+- ``/DiveKitLocalization/LocalizedDescriptionProviding``
 
 ### Formatting
 
-- `DecimalUnitLocalizable`
-- `DecimalUnitFormatStyle`
-- `DecimalUnitLocalizable.formatted(_:)`
-- `Double.formatted(_:)`
+- ``/DiveKitLocalization/DecimalUnitLocalizable``
+- ``/DiveKitLocalization/DecimalUnitFormatStyle``
+- ``/DiveKitLocalization/DecimalUnitLocalizable/formatted(_:)``

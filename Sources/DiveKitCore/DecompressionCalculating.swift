@@ -11,6 +11,9 @@ import Foundation
 /// - Warning: DiveKit's decompression calculations have not been validated for
 ///   planning real dives.
 ///
+/// - Important: This is an experimental API. Opt in with
+///   `@_spi(Experimental) import DiveKit`.
+///
 /// - Since: 1.0.0
 public protocol DecompressionCalculating: ConfigurationProviding {
     /// The inert-gas loading of a diver's tissues, in the calculator's model.

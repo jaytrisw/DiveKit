@@ -42,8 +42,8 @@ public extension Tissue.Inspired {
     /// let nitrogen = try Tissue.Inspired(
     ///     of: .nitrogen,
     ///     breathing: .air,
-    ///     at: .init(30),
-    ///     configuration: .init(units: .metric, water: .salt))
+    ///     at: Depth(30),
+    ///     configuration: Configuration(units: .metric, water: .salt))
     /// ```
     ///
     /// - Since: 1.0.0
@@ -85,9 +85,9 @@ public extension Tissue.Inspired {
     /// let descent = try Tissue.Inspired(
     ///     of: .nitrogen,
     ///     breathing: .air,
-    ///     from: .init(0),
-    ///     to: .init(30),
-    ///     configuration: .init(units: .metric, water: .salt))
+    ///     from: Depth(0),
+    ///     to: Depth(30),
+    ///     configuration: Configuration(units: .metric, water: .salt))
     /// ```
     ///
     /// - Since: 1.0.0

@@ -43,10 +43,11 @@ public extension BuhlmannCalculator {
         /// Returns the default settings for a unit system.
         ///
         /// The defaults are ``Buhlmann/Table/zhl16c``, gradient factors of
-        /// ``GradientFactors/full``, ``Tissue/alveolarWaterVapor``, and gas
-        /// switches at an oxygen partial pressure of 1.6. Ascents are 9 m/min
-        /// with stops every 3 m up to a last stop at 3 m, or 30 ft/min with
-        /// stops every 10 ft up to a last stop at 10 ft.
+        /// ``/DiveKitCore/GradientFactors/full``,
+        /// ``Tissue/alveolarWaterVapor``, and gas switches at an oxygen partial
+        /// pressure of 1.6. Ascents are 9 m/min with stops every 3 m up to a
+        /// last stop at 3 m, or 30 ft/min with stops every 10 ft up to a last
+        /// stop at 10 ft.
         ///
         /// These follow common practice rather than one planner. 30 ft/min
         /// (9 m/min) is the ascent rate of the U.S. Navy Diving Manual,

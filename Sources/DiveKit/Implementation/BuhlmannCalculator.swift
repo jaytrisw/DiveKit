@@ -19,16 +19,17 @@ import DiveKitInternal
 /// no-decompression limit.
 ///
 /// ```swift
-/// let calculator = BuhlmannCalculator(configuration: .init(units: .metric, water: .salt))
+/// let configuration = Configuration(units: .metric, water: .salt)
+/// let calculator = BuhlmannCalculator(configuration: configuration)
 /// let tissues = try calculator.loaded(
 ///     try calculator.surfaceTissues(),
 ///     through: [
-///         try DiveSegment(start: .init(0), end: .init(40), duration: .init(2), blend: .air),
-///         try DiveSegment(start: .init(40), end: .init(40), duration: .init(25), blend: .air)
+///         try DiveSegment(start: Depth(0), end: Depth(40), duration: Minutes(2), blend: .air),
+///         try DiveSegment(start: Depth(40), end: Depth(40), duration: Minutes(25), blend: .air)
 ///     ])
 /// let schedule = try calculator.schedule(
 ///     of: tissues,
-///     from: .init(40),
+///     from: Depth(40),
 ///     breathing: .air,
 ///     switchingTo: [try .enrichedAir(0.5)])
 /// ```
@@ -73,7 +74,9 @@ final public class BuhlmannCalculator: ConfigurationProviding {
     ///
     /// ```swift
     /// var settings = BuhlmannCalculator.Settings.defaults(for: .metric)
-    /// settings.gradientFactors = try .init(low: try .init(0.3), high: try .init(0.85))
+    /// settings.gradientFactors = try GradientFactors(
+    ///     low: try GradientFactor(0.3),
+    ///     high: try GradientFactor(0.85))
     /// let calculator = BuhlmannCalculator(configuration: configuration, settings: settings)
     /// ```
     ///
@@ -157,7 +160,13 @@ extension BuhlmannCalculator: DecompressionCalculating {
     /// ```swift
     /// let tissues = try calculator.loaded(
     ///     try calculator.surfaceTissues(),
-    ///     through: [try DiveSegment(start: .init(0), end: .init(30), duration: .init(1.5), blend: .air)])
+    ///     through: [
+    ///         try DiveSegment(
+    ///             start: Depth(0),
+    ///             end: Depth(30),
+    ///             duration: Minutes(1.5),
+    ///             blend: .air)
+    ///     ])
     /// ```
     ///
     /// - Warning: See ``Buhlmann`` before relying on this model.
@@ -235,7 +244,10 @@ extension BuhlmannCalculator: DecompressionCalculating {
     ///   ``Buhlmann/Table/noDecompressionLimit(of:at:breathing:gradientFactor:waterVapor:configuration:using:)``.
     ///
     /// ```swift
-    /// let limit = try calculator.noDecompressionLimit(of: tissues, at: .init(30), breathing: .air)
+    /// let limit = try calculator.noDecompressionLimit(
+    ///     of: tissues,
+    ///     at: Depth(30),
+    ///     breathing: .air)
     /// ```
     ///
     /// - Warning: See ``Buhlmann`` before relying on this model.
@@ -269,8 +281,8 @@ extension BuhlmannCalculator: DecompressionCalculating {
     /// example, oxygen at 1.6 in salt water has a maximum operating depth of
     /// about 19.8 ft, so on the default 10 ft grid it is switched to at 10 ft,
     /// not 20 ft. A gas whose switch depth is shallower than
-    /// ``AscentProfile/lastStop`` is never used, so with a 20 ft last stop that oxygen
-    /// is not breathed.
+    /// ``/DiveKitCore/AscentProfile/lastStop`` is never used, so with a 20 ft
+    /// last stop that oxygen is not breathed.
     ///
     /// For other switch depths, use
     /// ``Buhlmann/Table/schedule(of:from:breathing:switches:gradientFactors:ascent:waterVapor:configuration:using:)``.
@@ -299,7 +311,7 @@ extension BuhlmannCalculator: DecompressionCalculating {
     /// ```swift
     /// let schedule = try calculator.schedule(
     ///     of: tissues,
-    ///     from: .init(40),
+    ///     from: Depth(40),
     ///     breathing: .air,
     ///     switchingTo: [try .enrichedAir(0.5), try .enrichedAir(1)])
     /// ```

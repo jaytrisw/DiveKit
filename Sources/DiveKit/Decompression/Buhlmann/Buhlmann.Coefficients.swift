@@ -52,8 +52,8 @@ public extension Buhlmann {
         /// ```swift
         /// let nitrogen = try Buhlmann.Coefficients(
         ///     of: .nitrogen,
-        ///     halfTime: .init(5),
-        ///     a: .init(1.1543),
+        ///     halfTime: Minutes(5),
+        ///     a: PartialPressure<Nitrogen>(1.1543),
         ///     b: 0.5578)
         /// ```
         ///

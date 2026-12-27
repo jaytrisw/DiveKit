@@ -27,8 +27,14 @@ public extension Tissue {
         ///
         /// ```swift
         /// let compartment = Tissue.Compartment(
-        ///     try .init(of: .nitrogen, halfTime: .init(5), tension: .init(0.74)),
-        ///     try .init(of: .helium, halfTime: .init(1.88), tension: .init(0)))
+        ///     try Tissue.Compartment.Component(
+        ///         of: .nitrogen,
+        ///         halfTime: Minutes(5),
+        ///         tension: PartialPressure<Nitrogen>(0.74)),
+        ///     try Tissue.Compartment.Component(
+        ///         of: .helium,
+        ///         halfTime: Minutes(1.88),
+        ///         tension: PartialPressure<Helium>(0)))
         /// ```
         ///
         /// - Since: 1.0.0

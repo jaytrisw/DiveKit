@@ -29,7 +29,7 @@ public extension Buhlmann.Table {
     ///   - depth: The depth, in the configured units.
     ///   - blend: The breathing gas.
     ///   - gradientFactor: The gradient factor. Defaults to
-    ///     ``GradientFactor/full``.
+    ///     ``/DiveKitCore/GradientFactor/full``.
     ///   - waterVapor: The alveolar water vapor pressure in atmospheres.
     ///     Defaults to ``Tissue/alveolarWaterVapor``.
     ///   - configuration: The units and water used to convert depth to pressure.
@@ -47,13 +47,14 @@ public extension Buhlmann.Table {
     ///   an invalid tension.
     ///
     /// ```swift
-    /// let compartments = try Buhlmann.Table.zhl16c.compartments(nitrogen: .init(0.74))
+    /// let compartments = try Buhlmann.Table.zhl16c.compartments(
+    ///     nitrogen: PartialPressure<Nitrogen>(0.74))
     /// let limit = try Buhlmann.Table.zhl16c.noDecompressionLimit(
     ///     of: compartments,
-    ///     at: .init(30),
+    ///     at: Depth(30),
     ///     breathing: .air,
-    ///     gradientFactor: try .init(0.85),
-    ///     configuration: .init(units: .metric, water: .salt))
+    ///     gradientFactor: try GradientFactor(0.85),
+    ///     configuration: Configuration(units: .metric, water: .salt))
     /// ```
     ///
     /// - Warning: See ``Buhlmann`` before relying on this model.

@@ -51,6 +51,11 @@ jobs:
           set -euo pipefail
           swift build -v
 
+      - name: Check tutorial snapshots
+        run: |
+          set -euo pipefail
+          Scripts/check-tutorials.sh
+
       - name: Run catalog sync tests
         run: |
           set -euo pipefail

@@ -10,6 +10,9 @@ import Foundation
 /// - Warning: DiveKit's decompression calculations have not been validated for
 ///   planning real dives.
 ///
+/// - Important: This is an experimental API. Opt in with
+///   `@_spi(Experimental) import DiveKit`.
+///
 /// - Since: 1.0.0
 public struct AscentProfile: Sendable, Hashable {
     /// The ascent rate, in the configured depth units per minute.

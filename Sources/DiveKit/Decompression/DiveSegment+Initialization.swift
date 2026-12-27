@@ -18,7 +18,11 @@ public extension DiveSegment {
     ///   `Error.range` if any of them is not finite.
     ///
     /// ```swift
-    /// let descent = try DiveSegment(start: .init(0), end: .init(30), duration: .init(1.5), blend: .air)
+    /// let descent = try DiveSegment(
+    ///     start: Depth(0),
+    ///     end: Depth(30),
+    ///     duration: Minutes(1.5),
+    ///     blend: .air)
     /// ```
     ///
     /// - Warning: See ``Buhlmann`` before relying on this model.

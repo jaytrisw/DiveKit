@@ -4,7 +4,7 @@ Opt in to decompression, trimix, and narcotic-depth calculations that have not b
 
 ## Overview
 
-Some DiveKit APIs are marked `@_spi(Experimental)`. They are public and ship in releases, but they don't appear in this documentation, and a client must opt in to use them:
+Some DiveKit APIs are marked `@_spi(Experimental)`. They are public, ship in releases, and are documented here, but a client must opt in to use them:
 
 ```swift
 @_spi(Experimental) import DiveKit
@@ -12,7 +12,7 @@ Some DiveKit APIs are marked `@_spi(Experimental)`. They are public and ship in 
 
 > Warning: These calculations have not been validated for planning real dives. Do not use them as a substitute for a dive computer, published tables, or training.
 
-They stay experimental until they have been validated. Each symbol's own documentation, available in Xcode's Quick Help after opting in, describes its inputs, errors, and limitations.
+They stay experimental until they have been validated. Each symbol's own documentation, listed below and available in Xcode's Quick Help after opting in, describes its inputs, errors, and limitations. Symbols declared in DiveKit carry an SPI badge.
 
 ## What Is Experimental
 
@@ -27,16 +27,17 @@ They stay experimental until they have been validated. Each symbol's own documen
 ```swift
 @_spi(Experimental) import DiveKit
 
-let calculator = BuhlmannCalculator(configuration: .init(units: .metric, water: .salt))
+let configuration = Configuration(units: .metric, water: .salt)
+let calculator = BuhlmannCalculator(configuration: configuration)
 let tissues = try calculator.loaded(
     try calculator.surfaceTissues(),
     through: [
-        try DiveSegment(start: .init(0), end: .init(40), duration: .init(2), blend: .air),
-        try DiveSegment(start: .init(40), end: .init(40), duration: .init(25), blend: .air)
+        try DiveSegment(start: Depth(0), end: Depth(40), duration: Minutes(2), blend: .air),
+        try DiveSegment(start: Depth(40), end: Depth(40), duration: Minutes(25), blend: .air)
     ])
 let schedule = try calculator.schedule(
     of: tissues,
-    from: .init(40),
+    from: Depth(40),
     breathing: .air,
     switchingTo: [try .enrichedAir(0.5)])
 ```
@@ -45,9 +46,14 @@ Change the gradient factors, ascent rate, and stop depths through `BuhlmannCalcu
 
 ```swift
 var settings = BuhlmannCalculator.Settings.defaults(for: .metric)
-settings.gradientFactors = try .init(low: try .init(0.3), high: try .init(0.85))
-settings.ascent = try AscentProfile(rate: .init(9), stopInterval: .init(3), lastStop: .init(3))
-let calculator = BuhlmannCalculator(configuration: configuration, settings: settings)
+settings.gradientFactors = try GradientFactors(
+    low: try GradientFactor(0.3),
+    high: try GradientFactor(0.85))
+settings.ascent = try AscentProfile(
+    rate: Rate<Depth>(9),
+    stopInterval: Depth(3),
+    lastStop: Depth(3))
+let customCalculator = BuhlmannCalculator(configuration: configuration, settings: settings)
 ```
 
 The calculator is built on lower-level building blocks that are also available: `Tissue` for compartment loading with the Schreiner and Haldane equations, and `Buhlmann.Table` for coefficient tables, ceilings, no-decompression limits, and schedules on compartments loaded by hand.
@@ -67,6 +73,7 @@ let trimix = try Blend.trimix(oxygen: 0.18, helium: 0.45)
 `GasCalculator.equivalentNarcoticDepth(for:with:treating:)` calculates END from each gas's narcotic potency. Oxygen is not narcotic by default; pass `.narcotic(.oxygen)` to treat it as narcotic, as many agencies do.
 
 ```swift
+let gasCalculator = GasCalculator(configuration: configuration)
 let end = try gasCalculator.equivalentNarcoticDepth(
     for: 60,
     with: trimix,
@@ -76,3 +83,33 @@ let end = try gasCalculator.equivalentNarcoticDepth(
 ## Limitations
 
 The limitations in <doc:DiveKit> apply here too. In particular, surface pressure is fixed at one atmosphere, so at altitude no-decompression limits are too long and ceilings too shallow.
+
+## Topics
+
+### Decompression
+
+- ``BuhlmannCalculator``
+- ``/DiveKitCore/DecompressionCalculating``
+- ``/DiveKitCore/DiveSegment``
+- ``/DiveKitCore/DecompressionSchedule``
+- ``/DiveKitCore/NoDecompressionLimit``
+- ``/DiveKitCore/GradientFactors``
+- ``/DiveKitCore/GradientFactor``
+- ``/DiveKitCore/AscentProfile``
+
+### Decompression Building Blocks
+
+- ``Tissue``
+- ``Buhlmann``
+
+### Helium and Trimix
+
+- ``/DiveKitCore/Helium``
+- ``DiveKitCore/GasRepresentable/helium``
+- ``DiveKitCore/Blend/trimix(oxygen:helium:)``
+
+### Equivalent Narcotic Depth
+
+- ``GasCalculator/equivalentNarcoticDepth(for:with:treating:)-(_,Blend<Blended>,_)``
+- ``GasCalculator/equivalentNarcoticDepth(for:with:treating:)-(_,Blend<Unblended>,_)``
+- ``NarcoticTreatment``
