@@ -13,8 +13,10 @@
 
     @Section(title: "Convert What the Diver Enters") {
         @ContentAndMedia {
-            A calculator reads every value in the units of its configuration.
-            Convert values in other units before passing them in.
+            A calculator reads depths, pressures, volumes, and weights in the
+            units of its configuration. Convert values in other units before
+            passing them in. Partial pressures are always in atmospheres, and a
+            tank's size has its own unit.
 
             @Image(source: "convert-dive-entered-depth.svg", alt: "A handwritten note reading Entered, 100 ft, with an arrow to a second note reading Planned, 30.48 m.")
         }
@@ -72,7 +74,7 @@
                 Convert the limit to feet. The result knows its own unit, so it
                 needs only the new one. The limit is about 110.7 feet.
 
-                Every depth, pressure, volume, or rate that a calculator returns
+                Every depth, pressure, volume, or rate that comes with a unit
                 converts this way. A partial pressure or a buoyant force needs to
                 be wrapped in a `Pressure` or a `Mass` first. See
                 <doc:Calculations#Convert-Units>.
