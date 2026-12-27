@@ -731,6 +731,93 @@ def choose_a_locale(t):
     return svg(body + arrow(t, 600, 330, 880, 350, -100), t)
 
 
+# MARK: Track Oxygen Exposure
+
+def oxygen_intro(t):
+    # The same crop and title limits as `intro` apply.
+    width, height, surface = 2400, 1000, 140
+    body = sea(t, width, height, surface, 1840, margin=-30) + ripples(t, width, surface, margin=-10)
+    body += ridge(t, width, height, 170, 150, t["far"], 9, -30) + school(1200, 330, 30, 190, t, 5, 0.95)
+    body += ridge(t, width, height, 70, 120, t["mid"], 13, -30, True)
+    at = (1700, 400, 0.8, 8)
+    body += reef((
+        (150, 985, 1.2, table_coral, 1, CORAL[1]), (420, 985, 1.4, sea_fan, 8, CORAL[2]), (700, 990, 1.1, whips, 2, CORAL[4]),
+        (980, 990, 1.2, table_coral, 2, CORAL[3]), (1260, 985, 1.3, sea_fan, 5, CORAL[0]), (1540, 990, 1.1, whips, 4, CORAL[4]),
+        (1830, 985, 1.4, sea_fan, 3, CORAL[2]), (2100, 990, 1.2, table_coral, 1, CORAL[1]), (2310, 980, 1.5, sea_fan, 11, CORAL[0])), t, beam_mask(*at, 480, 40))
+    body += swim(t, *at, 480, 40) + bubbles(3, 1868, 385, 230, t, 18, 9)
+    for x, y, words, angle in ((1400, 610, "37 OTU", -3), (1800, 660, "CNS 14%", 2)):
+        body += note(t, x, y, 340, 130, text(170, 88, words, t["ink"], 74, "middle"), angle)
+    body += ridge(t, width, height, 12, 44, t["near"], 14, -30)
+    return svg(body, t, width, height, radius=0)
+
+
+def oxygen_chapter(t):
+    # Shown about 190 CSS pixels wide, so only large shapes and words.
+    body = seabed(t, 7) + swim(t, 600, 270, 1.1, 6, 330 if t["night"] else 0, 24) + bubbles(8, 830, 260, 190, t, 12, 13)
+    body += note(t, 250, 540, 730, 250, text(365, 172, "CNS 14%", t["ink"], 150, "middle"), -2)
+    return svg(body, t)
+
+
+def oxygen_profile(t):
+    # 0-32 min maps to x 150-950 and 0-30 m to y 190-590, inside the note.
+    x, y = lambda minutes: 150 + minutes * 25, lambda depth: 190 + depth * 400 / 30
+    points = ((0, 0), (2, 30), (25, 30), (28, 5), (31, 5), (32, 0))
+    profile = "M " + " L ".join(f"{x(a):g} {y(b):g}" for a, b in points)
+    wash = group(shape(profile + " Z", t["sea"][1], 'fill-opacity="0.75"'), "wash")
+    chart = hatch(profile + " Z", (x(0), y(0), x(32), y(30)), t["ink"], 20, 1.8, 0.35, 3) + line(profile, t["ink"], 5)
+    chart += line(f"M {x(0) - 10:g} {y(0):g} H {x(32) + 40:g}", t["pencil"], 2.4)
+    writing = text(50, 95, "Nitrox 32", t["ink"], 66) + text(1010, 95, "32 min", t["pencil"], 54, "end")
+    writing += text(130, y(0) + 15, "0 m", t["pencil"], 44, "end") + text(130, y(30) + 15, "30 m", t["pencil"], 44, "end")
+    writing += text(x(13.5), y(30) + 68, "23 min", t["ink"], 54, "middle") + text(x(28) + 12, y(5) + 68, "5 m", t["ink"], 50) + text(x(28) + 12, y(5) + 128, "3 min", t["ink"], 50)
+    return svg(seabed(t) + note(t, 75, 120, 1080, 710, wash + group(chart, "drawn") + writing, -0.8), t)
+
+
+def oxygen_exposure(t):
+    body = seabed(t, 6) + school(980, 120, 18, 130, t, 4, 1.0)
+    body += note(t, 100, 130, 720, 270, text(44, 88, "Pulmonary dose", t["pencil"], 58) + text(44, 208, "37 OTU", t["ink"], 112), -1.5)
+    # The bar's full width is the exposure limit.
+    left, wide = 44, 902
+    bar, used = box(left, 260, wide, 80, 10), box(left, 260, round(wide * 0.14), 80)
+    meter = group(shape(used, t["gold"]), "wash") + group(line(bar, t["ink"], 4) + line(f"M {left + wide * 0.14:.0f} 252 V 348", t["ink"], 3), "drawn")
+    writing = text(44, 88, "Central nervous system", t["pencil"], 58) + text(44, 208, "14%", t["ink"], 112)
+    writing += text(left + wide, 208, "of the limit", t["pencil"], 54, "end")
+    return svg(body + note(t, 120, 470, 990, 385, meter + writing, 0.8), t)
+
+
+def oxygen_undefined(t):
+    # Depth 0-30 ft maps to y 80-896.
+    top, scale = 80, 27.2
+    y = lambda d: top + d * scale
+    body = sea(t, W, H, top, 480) + school(420, 240, 18, 130, t, 6, 1.0)
+    # Water past the end of the normal NOAA limits: (1.6 - 1) x 33 ft.
+    limit = y(19.8)
+    deep = box(34, round(limit), W - 68, round(H - 34 - limit))
+    body += group(shape(deep, t["red"], 'fill-opacity="0.82"'), "wash")
+    body += group(hatch(deep, (34, limit, W - 34, H - 34), mix(t["red"], "#2A0606", 0.65), 17, 2.6, 0.5, 8) + line(f"M 34 {limit:g} C 400 {limit - 5:g} 800 {limit + 5:g} {W - 34} {limit:g}", t["ink"], 3.4), "drawn")
+    body += ripples(t, W, top)
+    ruler, pale = f"M 196 {y(0) + 8:g} C 193 {y(10):g} 199 {y(20):g} 196 {y(30):g}", "#FFFDF4"
+    for d in range(2, 31, 2):
+        ruler += f" M {164 if d % 10 == 0 else 180} {y(d):g} H 196"
+        if d % 10 == 0:
+            body += text(152, y(d) + 15, f"{d} ft", pale, 46, "end")
+    body += line(ruler, pale, 3.2)
+    body += swim(t, 425, y(20) - 12, 0.48, 0, 230 if t["night"] else 0, 10) + bubbles(4, 523, y(20) - 24, 320, t, 16, 7)
+    alert = mix(t["red"], "#FFFFFF", 0.35) if t["night"] else t["red"]
+    for cy, title, detail, color, angle in (
+            (limit - 150, "Normal limits end", "19.8 ft, ppO₂ 1.6", t["blue"], -0.7), (limit + 130, "Oxygen stop", "20 ft, ppO₂ 1.606", alert, 0.6)):
+        body += note(t, 648, round(cy - 64), 530, 128, text(28, 54, title, color, 46) + text(28, 105, detail, t["ink"], 44), angle)
+    return svg(body, t)
+
+
+def oxygen_custom_limit(t):
+    alert = mix(t["red"], "#FFFFFF", 0.35) if t["night"] else t["red"]
+    body = seabed(t, 8) + school(980, 130, 16, 120, t, 4, 1.0)
+    for x, y, title, value, color, angle in ((70, 130, "Baker's model", "undefined", alert, -2), (530, 530, "Extended model", "22%", t["ink"], 1.5)):
+        writing = text(44, 82, title, t["pencil"], 56) + text(44, 160, "Oxygen, 20 ft, 10 min", t["pencil"], 44) + text(44, 262, f"CNS {value}", color, 72)
+        body += note(t, x, y, 620, 320, writing, angle)
+    return svg(body + arrow(t, 720, 290, 900, 505, -110), t)
+
+
 IMAGES = {
     "nitrox-dive-intro": intro,
     "nitrox-dive-chapter": chapter,
@@ -739,6 +826,12 @@ IMAGES = {
     "nitrox-dive-gas-supply": gas_supply,
     "nitrox-dive-present-the-plan": present,
     "nitrox-dive-invalid-input": invalid_input,
+    "oxygen-dive-intro": oxygen_intro,
+    "oxygen-dive-chapter": oxygen_chapter,
+    "oxygen-dive-profile": oxygen_profile,
+    "oxygen-dive-exposure": oxygen_exposure,
+    "oxygen-dive-undefined": oxygen_undefined,
+    "oxygen-dive-custom-limit": oxygen_custom_limit,
     "localize-dive-intro": localize_intro,
     "localize-dive-chapter": localize_chapter,
     "localize-dive-copy-strings": copy_strings,

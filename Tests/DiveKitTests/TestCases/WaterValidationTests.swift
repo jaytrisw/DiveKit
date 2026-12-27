@@ -16,6 +16,7 @@ struct WaterValidationTests {
         case equivalentAirDepth
         case maximumOperatingDepth
         case equivalentNarcoticDepth
+        case oxygenExposure
         case surfaceAirConsumption
         case respiratoryMinuteVolume
 
@@ -32,6 +33,7 @@ struct WaterValidationTests {
             case .equivalentAirDepth: "GasCalculator.equivalentAirDepth(for:with:)"
             case .maximumOperatingDepth: "GasCalculator.maximumOperatingDepth(for:in:)"
             case .equivalentNarcoticDepth: "GasCalculator.equivalentNarcoticDepth(for:with:treating:)"
+            case .oxygenExposure: "GasCalculator.oxygenExposure(through:using:)"
             case .surfaceAirConsumption: "GasCalculator.surfaceAirConsumption(at:for:start:end:using:)"
             case .respiratoryMinuteVolume: "GasCalculator.respiratoryMinuteVolume(at:for:consuming:with:using:)"
             }
@@ -66,6 +68,7 @@ struct WaterValidationTests {
             case .equivalentAirDepth: _ = try gas.equivalentAirDepth(for: 30, with: .air)
             case .maximumOperatingDepth: _ = try gas.maximumOperatingDepth(for: 1.4, in: .air)
             case .equivalentNarcoticDepth: _ = try gas.equivalentNarcoticDepth(for: 30, with: .air)
+            case .oxygenExposure: _ = try gas.oxygenExposure(through: [])
             case .surfaceAirConsumption:
                 _ = try gas.surfaceAirConsumption(at: 30, for: 10, start: 200, end: 150, using: physics)
             default:

@@ -1,6 +1,6 @@
 # Experimental APIs
 
-Opt in to decompression, trimix, and narcotic-depth calculations that have not been validated.
+Opt in to decompression, trimix, narcotic-depth, and oxygen-exposure calculations that have not been validated.
 
 ## Overview
 
@@ -80,6 +80,43 @@ let end = try gasCalculator.equivalentNarcoticDepth(
     treating: .narcotic(.oxygen))
 ```
 
+### Oxygen Exposure
+
+`GasCalculator.oxygenExposure(through:using:)` calculates the oxygen a diver takes on during one dive, from the same segments the decompression calculations use. The result holds two measures:
+
+- the pulmonary dose, in oxygen toxicity units (OTU);
+- the central nervous system (CNS) exposure, as a fraction of the exposure limit, where `1` is 100%.
+
+```swift
+let nitrox = try Blend.enrichedAir(0.32)
+let exposure = try gasCalculator.oxygenExposure(through: [
+    try DiveSegment(start: Depth(0), end: Depth(30), duration: Minutes(2), blend: nitrox),
+    try DiveSegment(start: Depth(30), end: Depth(30), duration: Minutes(23), blend: nitrox),
+    try DiveSegment(start: Depth(30), end: Depth(0), duration: Minutes(4), blend: nitrox)
+])
+
+print("\(exposure.result.toxicityUnits) OTU")
+switch exposure.result.centralNervousSystem {
+    case .fraction(let fraction):
+        print("CNS: \(fraction * 100)%")
+    case .undefined(let segment):
+        print("No limit for the segment starting at \(segment.start.value) m")
+}
+```
+
+The built-in model, `OxygenExposure.Model.baker`, uses the equations in Erik C. Baker's *Oxygen Toxicity Calculations* with the NOAA single-exposure limits for normal exposures, from Table 15-1 of the [*NOAA Diving Manual*](https://archive.org/details/noaadivingmanual00unit) (October 1991). Baker's printed CNS example comes to 27.5%, and DiveKit gives 27.8% for the same dive. The program in the paper mishandles segments that cross 0.5 atmospheres, and DiveKit follows the paper's equations instead.
+
+The normal limits end at an oxygen pressure of 1.6 atmospheres, and the CNS exposure is `.undefined` above that. The same table has exceptional exposure limits up to 2.0 atmospheres, which the manual reserves for lifesaving operations, so the built-in model does not use them. Oxygen at 20 ft in salt water is 1.606, so that common stop is undefined, while oxygen at 6 m is exactly 1.6 and is covered. OTU is reported either way.
+
+To use other equations or limits, pass a different `OxygenExposure.Model`. <doc:TrackOxygenExposure> shows how to replace one of its closures.
+
+Oxygen exposure has its own limitations:
+
+- It covers one dive. It does not include earlier dives, recovery at the surface, or daily limits.
+- A model sees only oxygen pressure, time, and one running total for each measure. It cannot account for workload, immersion, or a longer exposure history.
+- The built-in model keeps the 1991 limit of 180 minutes at 1.3 atmospheres. It does not include the longer limit [Hoyt et al.](https://doi.org/10.28920/dhm55.3.262-270) recommended in 2025: 240 minutes of working time, then 240 minutes of resting decompression.
+- A CNS fraction below `1` does not mean an exposure is safe.
+
 ## Limitations
 
 The limitations in <doc:DiveKit> apply here too. In particular, surface pressure is fixed at one atmosphere, so at altitude no-decompression limits are too long and ceilings too shallow.
@@ -113,3 +150,10 @@ The limitations in <doc:DiveKit> apply here too. In particular, surface pressure
 - ``GasCalculator/equivalentNarcoticDepth(for:with:treating:)-(_,Blend<Blended>,_)``
 - ``GasCalculator/equivalentNarcoticDepth(for:with:treating:)-(_,Blend<Unblended>,_)``
 - ``NarcoticTreatment``
+
+### Oxygen Exposure
+
+- <doc:TrackOxygenExposure>
+- ``GasCalculator/oxygenExposure(through:using:)``
+- ``/DiveKitCore/OxygenExposure``
+- ``DiveKitCore/OxygenExposure/Model``

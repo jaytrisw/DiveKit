@@ -1,0 +1,160 @@
+@Tutorial(time: 15) {
+    @Intro(title: "Track Oxygen Exposure") {
+        Calculate how much oxygen a dive exposes the diver to, handle a stop
+        the built-in model does not cover, and supply a different limit.
+
+        > Warning: These calculations are experimental and have not been
+        > validated for planning real dives. Do not use them as a substitute
+        > for a dive computer, published tables, or training. An exposure below
+        > a limit is not necessarily safe.
+
+        @Image(source: "oxygen-dive-intro.svg", alt: "A diver with a nitrox cylinder swimming over a coral reef, beside handwritten notes that read 37 OTU and CNS 14%.")
+    }
+
+    @Section(title: "Describe the Dive") {
+        @ContentAndMedia {
+            Oxygen exposure depends on the oxygen pressure at each moment of the
+            dive, so the calculation needs the whole profile: the depths, the
+            times, and the gas.
+
+            @Image(source: "oxygen-dive-profile.svg", alt: "A dive profile on paper: down to 30 meters, 23 minutes there, a 3-minute stop at 5 meters, and up to the surface, on nitrox 32.")
+        }
+
+        @Steps {
+            @Step {
+                Import DiveKit with `@_spi(Experimental)` to opt in to the
+                experimental APIs, and create a gas calculator for metric units
+                in salt water.
+
+                @Code(name: "Exposure.swift", file: "exposure-01-01.swift")
+            }
+
+            @Step {
+                Create nitrox 32, the gas for the whole dive.
+
+                @Code(name: "Exposure.swift", file: "exposure-01-02.swift")
+            }
+
+            @Step {
+                Describe the dive as segments. Each one changes depth at a
+                constant rate, or stays at one depth, for a number of minutes.
+
+                @Code(name: "Exposure.swift", file: "exposure-01-03.swift")
+            }
+        }
+    }
+
+    @Section(title: "Calculate the Exposure") {
+        @ContentAndMedia {
+            Oxygen affects the lungs over long exposures and the central nervous
+            system at high pressures. One calculation measures both.
+
+            @Image(source: "oxygen-dive-exposure.svg", alt: "Two handwritten results: a pulmonary dose of 37 OTU, and a central nervous system exposure of 14%, drawn as a bar that is mostly empty.")
+        }
+
+        @Steps {
+            @Step {
+                Calculate the exposure through the profile. By default, this
+                uses Baker's equations with NOAA's limits for a normal single
+                exposure, from Table 15-1 of the *NOAA Diving Manual* (1991).
+
+                The result covers this dive only. It does not include earlier
+                dives, recovery at the surface, or daily limits.
+
+                @Code(name: "Exposure.swift", file: "exposure-02-01.swift")
+            }
+
+            @Step {
+                Print the pulmonary dose, which is measured in oxygen toxicity
+                units (OTU). Breathing oxygen at 1 atmosphere for one minute
+                gives 1 OTU, and this dive gives 37.
+
+                @Code(name: "Exposure.swift", file: "exposure-02-02.swift")
+            }
+
+            @Step {
+                Switch over the central nervous system (CNS) exposure. It is a
+                fraction of the exposure limit, where `1` is 100%, or undefined
+                if the model has no limit for an oxygen pressure in the dive.
+                This dive uses 14% of the limit.
+
+                @Code(name: "Exposure.swift", file: "exposure-02-03.swift")
+            }
+        }
+    }
+
+    @Section(title: "Handle an Undefined Exposure") {
+        @ContentAndMedia {
+            NOAA's limits for normal exposures end at an oxygen pressure of 1.6
+            atmospheres. Its limits above that are only for lifesaving
+            operations, so Baker's model leaves them out. In imperial units, a
+            common oxygen stop is just past 1.6.
+
+            @Image(source: "oxygen-dive-undefined.svg", alt: "A diver at an oxygen stop at 20 feet, where the oxygen pressure is 1.606. Water deeper than 19.8 feet, where the normal NOAA limits end at 1.6, is red.")
+        }
+
+        @Steps {
+            @Step {
+                In a new file, create a calculator for imperial units in salt
+                water, and a 10-minute stop on oxygen at 20 feet.
+
+                @Code(name: "OxygenStop.swift", file: "exposure-03-01.swift")
+            }
+
+            @Step {
+                Write a function that describes a CNS exposure. The undefined
+                case carries the first segment the model could not cover. The
+                oxygen pressure is highest at the segment's deeper end, so the
+                message names that depth.
+
+                @Code(name: "OxygenStop.swift", file: "exposure-03-02.swift")
+            }
+
+            @Step {
+                Calculate the exposure and print its description. The oxygen
+                pressure at 20 feet is 1.606 atmospheres, so there is no
+                normal limit to compare it with. At 6 meters in metric units, it is exactly
+                1.6 and is covered.
+
+                The pulmonary dose does not depend on the NOAA limits, so
+                `toxicityUnits` still covers the whole profile.
+
+                @Code(name: "OxygenStop.swift", file: "exposure-03-03.swift")
+            }
+        }
+    }
+
+    @Section(title: "Supply a Different Limit") {
+        @ContentAndMedia {
+            An app that needs a figure at 20 feet can decide which limit applies
+            there. The model's equations are closures, so one can be replaced
+            while the other stays the same.
+
+            @Image(source: "oxygen-dive-custom-limit.svg", alt: "Two notes for 10 minutes on oxygen at 20 feet. With Baker's model the CNS exposure is undefined, and an arrow leads to the extended model, where it is 22%.")
+        }
+
+        @Steps {
+            @Step {
+                Copy Baker's model and replace its CNS equation. When a segment
+                goes above 1.6, but not above 1.61, this one counts the whole
+                segment against the 45-minute limit at 1.6. Above 1.61, it
+                returns `nil`, so deeper stops are still undefined.
+
+                That is exact for a stop. For a segment that changes depth, it
+                overstates the exposure instead of understating it, because 45
+                minutes is the shortest normal limit in the table.
+                Going past the normal limits is a decision for the app's
+                author. DiveKit does not check that a custom model is safe.
+
+                @Code(name: "OxygenStop.swift", file: "exposure-04-01.swift")
+            }
+
+            @Step {
+                Pass the model to the calculation. The limit at 1.6 is 45
+                minutes, so the 10-minute stop now uses 22% of it.
+
+                @Code(name: "OxygenStop.swift", file: "exposure-04-02.swift")
+            }
+        }
+    }
+}
