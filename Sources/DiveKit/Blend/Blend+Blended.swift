@@ -27,29 +27,3 @@ extension Blend where State == Blended {
         Dictionary(components().map { (AnyGas($0), fractionalPressure(of: $0)) }) { $1 }
     }
 }
-
-extension CallSite {
-    /// Creates call-site context for diagnostics that originate from a blend.
-    ///
-    /// The object name is derived from the ``Blend`` type description and paired
-    /// with the caller's function name. This keeps blend validation errors
-    /// focused on the API that requested the operation.
-    ///
-    /// - Parameters:
-    ///   - blend: The blend used to derive the diagnostic object name.
-    ///   - function: The calling function. Defaults to the caller's function name.
-    /// - Returns: A ``CallSite`` for blend-related errors and diagnostics.
-    ///
-    /// - Note: The object description is derived from `String(describing:)`
-    ///   and truncated to remove parameter details for readability.
-    /// - Since: 1.0.0
-    static func from<State: BlendState>(_ blend: Blend<State>, function: StaticString = #function) -> Self {
-        let object = String(describing: blend)
-            .components(separatedBy: "(")
-            .first ?? String(describing: blend)
-
-        return .init(
-            object: object,
-            function: function)
-    }
-}
