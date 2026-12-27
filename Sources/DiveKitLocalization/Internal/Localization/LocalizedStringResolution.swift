@@ -11,23 +11,6 @@ package func localizedString(for key: String.LocalizationValue) -> String {
 
 /// Looks up and formats a localized quantity string.
 ///
-/// - Parameters:
-///   - key: The localization key to resolve.
-///   - quantity: The quantity used for localized string formatting.
-/// - Returns: The localized string with `quantity` applied.
-/// - Since: 1.0.0
-package func localizedString(
-    for key: String.LocalizationValue,
-    quantity: Double) -> String {
-    localizedString(
-        for: key,
-        quantity: quantity,
-        locale: Localization.standard.locale,
-        precision: .none)
-}
-
-/// Looks up and formats a localized quantity string.
-///
 /// The plural variant matches the number as displayed, so 1.04 with no decimals
 /// is "1 foot". Inside a format style, that is the number at the style's
 /// precision.
@@ -35,25 +18,22 @@ package func localizedString(
 /// - Parameters:
 ///   - key: The localization key to resolve.
 ///   - quantity: The quantity to format.
-///   - locale: The locale used to localize the string and format the numeric value.
-///   - precision: The precision used to format the numeric value.
 /// - Returns: The localized string with `quantity` applied.
 /// - Since: 1.0.0
 package func localizedString(
     for key: String.LocalizationValue,
-    quantity: Double,
-    locale: Locale,
-    precision: NumberFormatStyleConfiguration.Precision?) -> String {
-    let displayedQuantity = quantity.rounded(toDisplayed: Localization.formatStylePrecision ?? precision)
-    let localizedQuantity = Localization.standard.resolver.resolve(key, [displayedQuantity], locale)
+    quantity: Double) -> String {
+        let locale = Localization.standard.locale
+        let displayedQuantity = quantity.rounded(toDisplayed: Localization.formatStylePrecision)
+        let localizedQuantity = Localization.standard.resolver.resolve(key, [displayedQuantity], locale)
 
-    return localizedQuantityString(
-        localizedQuantity,
-        quantity: quantity,
-        locale: locale,
-        precision: precision,
-        replacing: displayedQuantity.formattedForStringCatalog(locale: locale))
-}
+        return localizedQuantityString(
+            localizedQuantity,
+            quantity: quantity,
+            locale: locale,
+            precision: .none,
+            replacing: displayedQuantity.formattedForStringCatalog(locale: locale))
+    }
 
 /// Replaces the default formatted number in a localized quantity string.
 ///
