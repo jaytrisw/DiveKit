@@ -282,7 +282,8 @@ extension BuhlmannCalculator: DecompressionCalculating {
     /// about 19.8 ft, so on the default 10 ft grid it is switched to at 10 ft,
     /// not 20 ft. A gas whose switch depth is shallower than
     /// ``/DiveKitCore/AscentProfile/lastStop`` is never used, so with a 20 ft
-    /// last stop that oxygen is not breathed.
+    /// last stop that oxygen is not breathed. A switch depth that differs from a
+    /// stop or from `depth` only by floating-point rounding counts as equal to it.
     ///
     /// For other switch depths, use
     /// ``Buhlmann/Table/schedule(of:from:breathing:switches:gradientFactors:ascent:waterVapor:configuration:using:)``.
@@ -331,7 +332,8 @@ extension BuhlmannCalculator: DecompressionCalculating {
             let gasCalculator = GasCalculator(configuration: configuration)
             var switches: [Depth: Blend<Blended>] = [:]
             for gas in gases {
-                let switchDepth = Depth(try gasCalculator.maximumOperatingDepth(for: settings.switchPartialPressure, in: gas, callSite).result.value)
+                let maximumOperatingDepth = try gasCalculator.maximumOperatingDepth(for: settings.switchPartialPressure, in: gas, callSite).result.value
+                let switchDepth = switchDepth(at: maximumOperatingDepth, from: depth)
                 if switches[switchDepth] == nil {
                     switches[switchDepth] = gas
                 }
@@ -347,4 +349,18 @@ extension BuhlmannCalculator: DecompressionCalculating {
                 configuration: configuration,
                 callSite)
         }
+}
+
+private extension BuhlmannCalculator {
+    /// Returns the switch depth for a maximum operating depth: `depth` or a stop
+    /// if it equals one within floating-point rounding, otherwise unchanged.
+    ///
+    /// EAN56 at 1.4 in metric salt water has a maximum operating depth of
+    /// exactly 15 m, which calculates to 14.999999999999996 m. Unadjusted, the
+    /// switch would wait for the 12 m stop.
+    func switchDepth(at maximumOperatingDepth: Double, from depth: Depth) -> Depth {
+        let grid = Buhlmann.Planner.Grid(interval: settings.ascent.stopInterval.value, last: settings.ascent.lastStop.value)
+        let candidates = [depth.value, grid.roundedUp(maximumOperatingDepth), grid.roundedDown(maximumOperatingDepth)]
+        return .init(candidates.first { abs($0 - maximumOperatingDepth) <= maximumOperatingDepth * 1e-12 } ?? maximumOperatingDepth)
+    }
 }
