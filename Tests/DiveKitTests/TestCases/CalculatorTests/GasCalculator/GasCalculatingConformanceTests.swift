@@ -37,11 +37,17 @@ struct GasCalculatingConformanceTests {
     }
 
     @Test
-    func callSiteNamesTheTypeOfAnInstanceWhoseDescriptionIsItsAddress() {
+    func callSiteNamesTheTypeOfAnInstanceWhoseDescriptionIsItsAddress() async {
         final class Client: NSObject {}
 
-        #expect(CallSite.from(Client(), function: "calculate()") == "Client.calculate()")
-        #expect(CallSite.from(Client(), function: "calculate()") == CallSite.from(Client.self, function: "calculate()"))
+        await given {
+            Client()
+        } when: { client in
+            CallSite.from(client, function: "calculate()")
+        } then: { _, callSite in
+            #expect(callSite == "Client.calculate()")
+            #expect(callSite == .from(Client.self, function: "calculate()"))
+        }
     }
 }
 
