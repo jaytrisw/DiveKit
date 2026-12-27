@@ -195,11 +195,15 @@ Run the narrowest relevant check for what changed, and report each command and i
 swift build
 swift test --filter <SuiteName>
 swift test --filter DiveKitCatalogSyncTests
+Scripts/check-tutorials.sh
 swift package plugin --allow-writing-to-package-directory swiftlint --strict
 ```
 
-CI runs SwiftLint, `swift build`, and the catalog sync tests above, then the `DiveKit` test plan on
-macOS and on an iPhone simulator:
+Run `Scripts/check-tutorials.sh` when public API or a tutorial changes. It compiles and runs the code
+in the DocC tutorials, which `swift build` does not check.
+
+CI runs SwiftLint, `swift build`, the tutorial check, and the catalog sync tests above, then the
+`DiveKit` test plan on macOS and on an iPhone simulator:
 
 ```sh
 xcodebuild test -skipPackagePluginValidation -scheme DiveKit -destination 'platform=macOS' -testPlan DiveKit
