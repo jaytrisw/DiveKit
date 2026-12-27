@@ -1,0 +1,200 @@
+@Tutorial(time: 20) {
+    @Intro(title: "Test with Mocks") {
+        Test an app's own logic without depending on DiveKit's results. A mock
+        returns what the test chooses, and records how it was called.
+
+        @Image(source: "mock-dive-intro.svg", alt: "A diver over a coral reef, beside handwritten notes that read Given 30 m and Called once.")
+    }
+
+    @Section(title: "Prepare the App") {
+        @ContentAndMedia {
+            Each of DiveKit's calculators conforms to a protocol, such as
+            `GasCalculating`. Code that accepts the protocol works with the real
+            calculator in the app and with a mock in a test.
+
+            @Image(source: "mock-dive-prepare.svg", alt: "A note that reads DivePlanner, with arrows from two notes below it: GasCalculator for the app, and GasCalculatorMock for tests.")
+        }
+
+        @Steps {
+            @Step {
+                Add the `DiveKitMocks` product to the test target only, so the
+                mocks are not part of the app.
+
+                In an Xcode project, add it to the test target under Build
+                Phases > Link Binary With Libraries.
+
+                @Code(name: "Package.swift", file: "mocks-01-01.swift")
+            }
+
+            @Step {
+                In the app, create a planner that accepts any gas calculator.
+
+                @Code(name: "DivePlanner.swift", file: "mocks-01-02.swift")
+            }
+
+            @Step {
+                Compare a depth with the maximum operating depth of a gas, for an
+                oxygen pressure of 1.4 atmospheres. This decision, and what
+                happens when the calculation fails, is the logic to test.
+
+                @Code(name: "DivePlanner.swift", file: "mocks-01-03.swift")
+            }
+        }
+    }
+
+    @Section(title: "Choose a Result") {
+        @ContentAndMedia {
+            With the real calculator, a test of the planner also depends on how
+            DiveKit calculates the limit. A mock returns a limit that the test
+            chooses, so only the planner's decision is tested.
+
+            @Image(source: "mock-dive-choose-a-result.svg", alt: "A note with a given limit of 30 meters, and an arrow to a second note: 30 meters is suitable, and 31 meters is too deep.")
+        }
+
+        @Steps {
+            @Step {
+                In the test target, create a suite with a mock of the gas
+                calculator. Swift Testing creates the suite again for each test,
+                so every test has its own mock.
+
+                @Code(name: "DivePlannerTests.swift", file: "mocks-02-01.swift")
+            }
+
+            @Step {
+                Give the mock a maximum operating depth of 30 meters. `.any`
+                accepts every oxygen pressure and every gas.
+
+                @Code(name: "DivePlannerTests.swift", file: "mocks-02-02.swift")
+            }
+
+            @Step {
+                Pass the mock to the planner, and check a depth at the limit and
+                one below it. The real limit for air is about 57 meters, so the
+                second check passes only because of the given result.
+
+                @Code(name: "DivePlannerTests.swift", file: "mocks-02-03.swift")
+            }
+        }
+    }
+
+    @Section(title: "Verify the Call") {
+        @ContentAndMedia {
+            The right answer can come from the wrong question. A mock records
+            each call, so a test can check what the planner asked for.
+
+            @Image(source: "mock-dive-verify.svg", alt: "A notebook page of one recorded call: oxygen 1.4, nitrox 32, and a result of 30 meters. A second note reads Called once, with a check mark.")
+        }
+
+        @Steps {
+            @Step {
+                Check that the planner asked once for the limit of nitrox 32, at
+                an oxygen pressure of 1.4. `.value` matches only an equal
+                argument, so a call with another gas or pressure does not count.
+
+                @Code(name: "DivePlannerTests.swift", file: "mocks-03-01.swift")
+            }
+
+            @Step {
+                For more than a count, read the recorded calls. `input` has the
+                arguments of a call by name, and `output` has the result it
+                returned or the error it threw.
+
+                @Code(name: "DivePlannerTests.swift", file: "mocks-03-02.swift")
+            }
+        }
+    }
+
+    @Section(title: "Test an Error") {
+        @ContentAndMedia {
+            Some errors are hard to cause with real input. A mock throws any
+            DiveKit error, whatever the arguments are.
+
+            @Image(source: "mock-dive-error.svg", alt: "Two notes joined by an arrow. The first call throws an error, and the second returns 30 meters.")
+        }
+
+        @Steps {
+            @Step {
+                Make the calculation throw, and check that the planner reports
+                the error. A DiveKit error names the function it comes from, and
+                `.mock()` stands in for that name.
+
+                @Code(name: "DivePlannerTests.swift", file: "mocks-04-01.swift")
+            }
+
+            @Step {
+                Give a second result to check that the planner recovers. Results
+                that match the same call are used in the order they were given,
+                and the last one is used for every later call.
+
+                @Code(name: "DivePlannerTests.swift", file: "mocks-04-02.swift")
+            }
+        }
+    }
+
+    @Section(title: "Use Real Results") {
+        @ContentAndMedia {
+            A call with no matching result fails the test, which catches calls
+            the test did not expect. It still returns what the real calculator
+            does, so the rest of the test can run.
+
+            @Image(source: "mock-dive-real-results.svg", alt: "A note that reads Nitrox 32, no given result, and an arrow to a second note with the calculated limit, 33.75 meters.")
+        }
+
+        @Steps {
+            @Step {
+                To allow such calls, create the mock with `.calculates`. This
+                test uses the real limit for nitrox 32, 33.75 meters, and still
+                verifies the call.
+
+                @Code(name: "DivePlannerTests.swift", file: "mocks-05-01.swift")
+            }
+        }
+    }
+
+    @Section(title: "Mock a Model") {
+        @ContentAndMedia {
+            DiveKit takes some behavior as a value that holds closures, such as
+            `OxygenExposure.Model`. The mock of such a type is nested in it, and
+            has a property with the value to pass on.
+
+            > Warning: The oxygen exposure calculations are experimental and
+            > have not been validated for planning real dives. An exposure below
+            > a limit is not necessarily safe.
+
+            @Image(source: "mock-dive-model.svg", alt: "A note with a given central nervous system exposure of 90%, drawn as a bar that is filled past a mark at 80%, and a second note that reads Show a warning.")
+        }
+
+        @Steps {
+            @Step {
+                In the app, add a warning for a high central nervous system (CNS)
+                exposure. It is needed above 80% of the limit, or when the model
+                has no limit for the dive. The model is a property, so a test can
+                replace it.
+
+                @Code(name: "ExposureWarning.swift", file: "mocks-06-01.swift")
+            }
+
+            @Step {
+                In a new test file, import both modules with
+                `@_spi(Experimental)`, and give the model a CNS exposure of 90%.
+                Arguments that are left out accept any value.
+
+                @Code(name: "ExposureWarningTests.swift", file: "mocks-06-02.swift")
+            }
+
+            @Step {
+                Pass `mock.model` to the warning. The profile does not have to
+                reach 90% by itself, so one short segment is enough.
+
+                @Code(name: "ExposureWarningTests.swift", file: "mocks-06-03.swift")
+            }
+
+            @Step {
+                Verify that DiveKit called the model once, for the 20-minute
+                segment.
+
+                @Code(name: "ExposureWarningTests.swift", file: "mocks-06-04.swift")
+            }
+        }
+    }
+}

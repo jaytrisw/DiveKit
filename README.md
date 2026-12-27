@@ -66,6 +66,29 @@ To learn more, read the articles:
 
 To read them with the tutorials and the API reference, run `Scripts/build-documentation.sh`, which explains how to preview the result.
 
+## Testing With Mocks
+
+The `DiveKitMocks` product has mocks of DiveKit's calculators and models. They return what a test chooses, and record the input, output, and number of calls. Add it to a test target:
+
+```swift
+import DiveKit
+import DiveKitMocks
+
+let mock = GasCalculatorMock(configuration: configuration)
+
+given(mock)
+    .maximumOperatingDepth(for: .value(1.4), in: .any)
+    .willReturn(.mock(12, unit: .meters, configuration: configuration))
+
+let planner = DivePlanner(calculator: mock) // Takes `any GasCalculating`.
+try planner.planDive()
+
+verify(mock)
+    .maximumOperatingDepth(for: .value(1.4), in: .any).called(.once)
+```
+
+See [DiveKitMocks](Sources/DiveKitMocks/DiveKitMocks.docc/DiveKitMocks.md) for the rest.
+
 ## Development
 
 Run SwiftLint with the Swift Package plugin:

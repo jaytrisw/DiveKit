@@ -27,19 +27,15 @@ public extension GasCalculating where Self: ConfigurationProviding {
         at depth: Depth) throws(DiveKit.Error) -> Calculation<PartialPressure<Gas>> {
             try blend.blend(.from(self))
                 .map { (blended: Blend<Blended>) throws(DiveKit.Error) in
-                    try partialPressure(
-                        of: gas,
-                        in: blended,
-                        at: depth,
-                        with: configuration,
-                        .from(self))
+                    try partialPressure(of: gas, in: blended, at: depth)
                 }
         }
 
     /// Calculates the surface air consumption (SAC) rate.
     ///
-    /// This is a convenience wrapper that uses the receiver's configuration
-    /// to normalize gas consumption to surface conditions.
+    /// This is the default implementation for conforming types that provide a
+    /// `Configuration`. It uses the receiver's configuration to normalize gas
+    /// consumption to surface conditions.
     ///
     /// - Parameters:
     ///   - depth: The depth at which gas was consumed.

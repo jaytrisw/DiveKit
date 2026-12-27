@@ -36,6 +36,7 @@ DiveKit's calculations have not been validated for planning real dives. Do not u
 - <doc:PlanANitroxDive>
 - <doc:TrackOxygenExposure>
 - <doc:LocalizeADiveApp>
+- <doc:TestWithMocks>
 
 ### Articles
 

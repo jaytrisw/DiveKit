@@ -132,7 +132,7 @@ extension GasCalculatorImperialSaltwaterTests {
                 .adding(.oxygen, pressure: 0.21)
                 .filling(with: .nitrogen)
             let depth: Depth = -33.0
-            let expectedError: Error = .negative(depth, "GasCalculator.partialPressure(of:blending:at:)")
+            let expectedError: Error = .negative(depth, "GasCalculator.partialPressure(of:in:at:)")
             return (gas: gas, blend: blend, depth: depth, expectedError: expectedError)
         } when: { input in
             Result { try self.sut.partialPressure(of: input.gas, blending: input.blend, at: input.depth) }

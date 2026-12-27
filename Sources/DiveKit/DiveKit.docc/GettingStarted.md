@@ -80,6 +80,22 @@ let depth = Depth(30)
 let formattedDepth = depth.formatted(.depth(.meters, style: .short))
 ```
 
+## Test With Mocks
+
+Add the `DiveKitMocks` product to a test target to replace the calculators with mocks. A mock returns what the test chooses, and records the input, output, and number of calls.
+
+```swift
+import DiveKitMocks
+
+let mock = PhysicsCalculatorMock(configuration: configuration)
+
+given(mock)
+    .atmospheresAbsolute(at: .any)
+    .willReturn(.mock(4, unit: .atmospheres, configuration: configuration))
+```
+
+<doc:TestWithMocks> tests a small dive planner step by step.
+
 ## Topics
 
 ### Essentials
@@ -99,6 +115,7 @@ let formattedDepth = depth.formatted(.depth(.meters, style: .short))
 - <doc:PlanANitroxDive>
 - <doc:TrackOxygenExposure>
 - <doc:LocalizeADiveApp>
+- <doc:TestWithMocks>
 - <doc:Calculations>
 - <doc:GasBlends>
 - <doc:Localization>

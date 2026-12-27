@@ -29,4 +29,12 @@
 
         @TutorialReference(tutorial: "doc:LocalizeADiveApp")
     }
+
+    @Chapter(name: "Testing") {
+        Test an app's own logic with mocks of DiveKit's calculators and models.
+
+        @Image(source: "mock-dive-chapter.svg", alt: "A diver above a handwritten note that reads Called once, with a check mark.")
+
+        @TutorialReference(tutorial: "doc:TestWithMocks")
+    }
 }
