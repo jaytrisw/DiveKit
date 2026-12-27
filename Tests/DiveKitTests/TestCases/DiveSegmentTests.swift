@@ -34,6 +34,21 @@ struct DiveSegmentTests {
             }
         }
 
+    @Test(arguments: [
+        (start: Double.nan, end: 0.0, duration: 1.0),
+        (start: 0.0, end: .nan, duration: 1.0),
+        (start: 0.0, end: 0.0, duration: .nan)
+    ])
+    func rejectsNaN(start: Double, end: Double, duration: Double) async throws {
+        try await given {
+            (start: Depth(start), end: Depth(end), duration: Minutes(duration))
+        } when: { input in
+            expectThrowsNaNUpperBound(
+                when: try DiveSegment(start: input.start, end: input.end, duration: input.duration, blend: .air),
+                callSite: Self.callSite)
+        }
+    }
+
     @Test
     func acceptsZeroLength() async throws {
         try await given {

@@ -345,6 +345,21 @@ struct BuhlmannCalculatorTests {
                 }
             }
         }
+
+    @Test
+    func scheduleRejectsNaNSwitchPartialPressure() async throws {
+        try await given { () throws -> (calculator: BuhlmannCalculator, tissues: BuhlmannCalculator.Tissues) in
+            var settings = try Self.calculator.settings
+            settings.switchPartialPressure = .init(.nan)
+            return (
+                calculator: BuhlmannCalculator(configuration: Self.configuration, settings: settings),
+                tissues: try Self.calculator.surfaceTissues())
+        } when: { sut in
+            expectThrowsNaNUpperBound(
+                when: try sut.calculator.schedule(of: sut.tissues, from: .init(0), breathing: .air, switchingTo: []),
+                callSite: "BuhlmannCalculator.schedule(of:from:breathing:switchingTo:)")
+        }
+    }
 }
 
 extension BuhlmannCalculatorTests {

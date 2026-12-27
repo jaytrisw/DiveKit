@@ -60,6 +60,21 @@ struct BuhlmannScheduleValidationTests {
         }
     }
 
+    @Test(arguments: [
+        (rate: Double.nan, stopInterval: 3.0, lastStop: 3.0),
+        (rate: 9.0, stopInterval: .nan, lastStop: 3.0),
+        (rate: 9.0, stopInterval: 3.0, lastStop: .nan)
+    ])
+    func ascentRejectsNaN(rate: Double, stopInterval: Double, lastStop: Double) async throws {
+        try await given {
+            (rate: Rate<Depth>(rate), stopInterval: Depth(stopInterval), lastStop: Depth(lastStop))
+        } when: { ascent in
+            expectThrowsNaNUpperBound(
+                when: try AscentProfile(rate: ascent.rate, stopInterval: ascent.stopInterval, lastStop: ascent.lastStop),
+                callSite: "AscentProfile.init(rate:stopInterval:lastStop:)")
+        }
+    }
+
     @Test
     func scheduleRejectsNegativeDepth() async throws {
         try await given {
