@@ -168,6 +168,8 @@ Conversion changes only the number and its unit:
 
 Formatting a value does not convert it. See <doc:Localization>.
 
+For a step-by-step example, see <doc:ConvertBetweenUnits>.
+
 ## Topics
 
 ### Calculator Types

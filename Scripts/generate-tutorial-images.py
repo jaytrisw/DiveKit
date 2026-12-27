@@ -902,6 +902,81 @@ def mocks_model(t):
     return svg(body + note(t, 190, 610, 720, 190, text(360, 124, "Show a warning", alert, 88, "middle"), 1.5), t)
 
 
+# MARK: Convert Between Units
+
+def convert_intro(t):
+    # The same crop and title limits as `intro` apply.
+    width, height, surface = 2400, 1000, 140
+    body = sea(t, width, height, surface, 1840, margin=-30) + ripples(t, width, surface, margin=-10)
+    body += ridge(t, width, height, 170, 150, t["far"], 7, -30) + school(1210, 350, 30, 190, t, 6, 0.95)
+    body += ridge(t, width, height, 70, 120, t["mid"], 12, -30, True)
+    at = (1710, 395, 0.8, 8)
+    body += reef((
+        (140, 985, 1.3, sea_fan, 5, CORAL[2]), (410, 990, 1.1, whips, 4, CORAL[4]), (690, 990, 1.2, table_coral, 1, CORAL[1]),
+        (970, 985, 1.4, sea_fan, 3, CORAL[0]), (1250, 990, 1.1, table_coral, 2, CORAL[3]), (1530, 985, 1.3, sea_fan, 11, CORAL[2]),
+        (1810, 990, 1.1, whips, 6, CORAL[4]), (2080, 985, 1.4, sea_fan, 8, CORAL[0]), (2310, 990, 1.2, table_coral, 1, CORAL[1])), t, beam_mask(*at, 480, 40))
+    body += swim(t, *at, 480, 40) + bubbles(3, 1878, 380, 225, t, 18, 9)
+    for x, y, words, angle in ((1400, 605, "100 ft", -3), (1800, 665, "30.48 m", 2)):
+        body += note(t, x, y, 340, 130, text(170, 88, words, t["ink"], 74, "middle"), angle)
+    body += ridge(t, width, height, 12, 44, t["near"], 14, -30)
+    return svg(body, t, width, height, radius=0)
+
+
+def convert_chapter(t):
+    # Shown about 190 CSS pixels wide, so only large shapes and words.
+    body = seabed(t, 8) + swim(t, 640, 235, 1.0, 5, 330 if t["night"] else 0, 24)
+    for x, y, words, angle in ((90, 430, "100 ft", -3), (470, 675, "30.48 m", 2)):
+        body += note(t, x, y, 670, 210, text(335, 142, words, t["ink"], 128, "middle"), angle)
+    return svg(body, t)
+
+
+def convert_entered_depth(t):
+    body = seabed(t, 5) + school(1000, 160, 16, 110, t, 4, 1.0)
+    for x, y, title, value, angle in ((80, 130, "Entered", "100 ft", -2), (560, 530, "Planned", "30.48 m", 1.5)):
+        body += note(t, x, y, 590, 290, text(44, 86, title, t["pencil"], 58) + text(44, 216, value, t["ink"], 124), angle)
+    return svg(body + arrow(t, 690, 280, 900, 505, -100), t)
+
+
+def convert_depth_limit(t):
+    red = mix(t["red"], "#FFFFFF", 0.3) if t["night"] else t["red"]
+    writing = text(60, 120, "33.75 m is 110.7 ft", t["ink"], 78)
+    writing += text(60, 360, "111 ft", t["ink"], 150) + text(570, 360, "110 ft", t["ink"], 150)
+    marks = line("M 52 372 C 170 340 330 280 462 236", red, 13) + line("M 572 420 C 700 408 850 414 990 422", t["green"], 11)
+    return svg(seabed(t, 9) + school(990, 130, 16, 120, t, 5, 1.0) + note(t, 85, 240, 1060, 470, writing + group(marks, "drawn"), -1.2, [160]), t)
+
+
+def convert_breathing_rate(t):
+    body = seabed(t, 6) + page(t, 70, 110, 500, 480, "Logged dive", ("60 ft", "45 min", "2,000 psi"), t["blue"], -2)
+    writing = text(44, 86, "Breathing rate", t["pencil"], 58) + text(44, 200, "11.5 l/min", t["ink"], 92) + text(44, 312, "0.41 cu ft/min", t["ink"], 80)
+    return svg(body + note(t, 500, 500, 650, 360, writing, 1.5, [230]) + arrow(t, 590, 270, 850, 475, -110), t)
+
+
+def convert_one_system(t):
+    # A close view: depth 33.2-34.3 m maps to y 60-896.
+    y = lambda d: 60 + (d - 33.2) * 760
+    body = sea(t, W, H, 0, 480) + school(420, 190, 18, 130, t, 6, 1.0)
+    # Water past the metric limit.
+    limit = y(33.75)
+    deep = box(34, round(limit), W - 68, round(H - 34 - limit))
+    body += group(shape(deep, t["red"], 'fill-opacity="0.82"'), "wash")
+    body += group(hatch(deep, (34, limit, W - 34, H - 34), mix(t["red"], "#2A0606", 0.65), 17, 2.6, 0.5, 8) + line(f"M 34 {limit:g} C 400 {limit - 5:g} 800 {limit + 5:g} {W - 34} {limit:g}", t["ink"], 3.4), "drawn")
+    ruler, pale = f"M 262 {y(33.2):g} C 259 {y(33.5):g} 265 {y(33.9):g} 262 {y(34.3):g}", "#FFFDF4"
+    for tenth in range(332, 344):
+        depth = tenth / 10
+        ruler += f" M {230 if tenth % 5 == 0 else 246} {y(depth):g} H 262"
+        if tenth % 5 == 0:
+            body += text(218, y(depth) + 15, f"{depth:g} m", pale, 46, "end")
+    body += line(ruler, pale, 3.2)
+    at = y(33.95)
+    body += line(f"M 266 {at:g} H 640", pale, 3, 'stroke-dasharray="14 11"')
+    body += swim(t, 474, at - 12, 0.48, 0, 230 if t["night"] else 0, 10) + bubbles(4, 572, at - 24, 320, t, 16, 7)
+    alert = mix(t["red"], "#FFFFFF", 0.35) if t["night"] else t["red"]
+    for cy, title, detail, color, angle in (
+            (limit - 110, "Metric limit", "33.75 m, ppO₂ 1.4", t["blue"], -0.7), (at + 20, "Converted from feet", "33.95 m, ppO₂ 1.406", alert, 0.6)):
+        body += note(t, 648, round(cy - 64), 530, 128, text(28, 54, title, color, 46) + text(28, 105, detail, t["ink"], 44), angle)
+    return svg(body, t)
+
+
 IMAGES = {
     "nitrox-dive-intro": intro,
     "nitrox-dive-chapter": chapter,
@@ -931,6 +1006,12 @@ IMAGES = {
     "mock-dive-error": mocks_error,
     "mock-dive-real-results": mocks_real_results,
     "mock-dive-model": mocks_model,
+    "convert-dive-intro": convert_intro,
+    "convert-dive-chapter": convert_chapter,
+    "convert-dive-entered-depth": convert_entered_depth,
+    "convert-dive-depth-limit": convert_depth_limit,
+    "convert-dive-breathing-rate": convert_breathing_rate,
+    "convert-dive-one-system": convert_one_system,
 }
 
 for name, draw in IMAGES.items():

@@ -1,7 +1,8 @@
 @Tutorials(name: "DiveKit") {
     @Intro(title: "Plan Dives with DiveKit") {
         Work through a dive plan step by step, from choosing a gas to presenting
-        the results, then show it in more than one language.
+        the results. Then convert calculations between units, and show results
+        in more than one language.
     }
 
     @Chapter(name: "Planning") {
@@ -11,6 +12,15 @@
         @Image(source: "nitrox-dive-chapter.svg", alt: "A diver with a yellow and green nitrox cylinder swimming over a coral reef.")
 
         @TutorialReference(tutorial: "doc:PlanANitroxDive")
+    }
+
+    @Chapter(name: "Unit Conversion") {
+        Convert the inputs and results of calculations between metric and
+        imperial units.
+
+        @Image(source: "convert-dive-chapter.svg", alt: "A diver above two handwritten notes that read 100 ft and 30.48 m.")
+
+        @TutorialReference(tutorial: "doc:ConvertBetweenUnits")
     }
 
     @Chapter(name: "Oxygen Exposure") {
