@@ -5,92 +5,101 @@ import DiveKitTestSupport
 @Suite("Blend Unblended", .tags(.blend))
 struct BlendUnblendedTests {
     @Test
-    func updatingWithValidInput() throws {
-        var sut = Blend<Unblended>()
-        let initialOxygenFraction = 0.8
-        let updatedOxygenFraction = 0.4
-        try sut.add(.oxygen, pressure: initialOxygenFraction)
-
-        let result = try sut.updating(.oxygen, pressure: updatedOxygenFraction)
-
-        #expect(sut.fractionalPressure(of: .oxygen) == initialOxygenFraction)
-        #expect(result.components().count == 1)
-        #expect(result.fractionalPressure(of: .oxygen) == updatedOxygenFraction)
+    func updatingWithValidInput() async throws {
+        try await given {
+            try Blend<Unblended>().adding(.oxygen, pressure: 0.8)
+        } when: { blend in
+            try blend.updating(.oxygen, pressure: 0.4)
+        } then: { blend, result in
+            #expect(blend.fractionalPressure(of: .oxygen) == 0.8)
+            #expect(result.components().count == 1)
+            #expect(result.fractionalPressure(of: .oxygen) == 0.4)
+        }
     }
 
     @Test
-    func updatingWithFractionalPressure() throws {
-        var sut = Blend<Unblended>()
-        let initialOxygenFraction = 0.8
-        let updatedOxygenFraction = 0.4
-        let fractionalPressure = try FractionalPressure(of: .oxygen, fractionalPressure: updatedOxygenFraction)
-        try sut.add(.oxygen, pressure: initialOxygenFraction)
-
-        let result = try sut.updating(fractionalPressure)
-
-        #expect(sut.fractionalPressure(of: .oxygen) == initialOxygenFraction)
-        #expect(result.components().count == 1)
-        #expect(result.fractionalPressure(of: .oxygen) == updatedOxygenFraction)
+    func updatingWithFractionalPressure() async throws {
+        try await given {
+            (blend: try Blend<Unblended>().adding(.oxygen, pressure: 0.8),
+             update: try FractionalPressure(of: .oxygen, fractionalPressure: 0.4))
+        } when: { input in
+            try input.blend.updating(input.update)
+        } then: { input, result in
+            #expect(input.blend.fractionalPressure(of: .oxygen) == 0.8)
+            #expect(result.components().count == 1)
+            #expect(result.fractionalPressure(of: .oxygen) == 0.4)
+        }
     }
 
     @Test
-    func fillWithValidInput() throws {
-        var sut = Blend<Unblended>()
-
-        try sut.fill(with: Oxygen())
-
-        #expect(sut.components().count == 1)
-        #expect(sut.fractionalPressure(of: .oxygen) == 1)
+    func fillWithValidInput() async throws {
+        try await given {
+            Blend<Unblended>()
+        } when: { blend in
+            var blend = blend
+            try blend.fill(with: Oxygen())
+            return blend
+        } then: { (_: Blend<Unblended>, result: Blend<Unblended>) in
+            #expect(result.components().count == 1)
+            #expect(result.fractionalPressure(of: .oxygen) == 1)
+        }
     }
 
     @Test
-    func fillingWithValidInput() throws {
-        let sut = Blend<Unblended>()
-
-        let result = try sut.filling(with: Oxygen())
-
-        #expect(result.components().count == 1)
-        #expect(result.fractionalPressure(of: .oxygen) == 1)
-        #expect(result.components().first.forceUnwrap().isEqual(to: .oxygen))
+    func fillingWithValidInput() async throws {
+        try await given {
+            Blend<Unblended>()
+        } when: { blend in
+            try blend.filling(with: Oxygen())
+        } then: { _, result in
+            #expect(result.components().count == 1)
+            #expect(result.fractionalPressure(of: .oxygen) == 1)
+            #expect(result.components().first.forceUnwrap().isEqual(to: .oxygen))
+        }
     }
 
     @Test
-    func blendWithValidInput() throws {
-        var sut = Blend<Unblended>()
-        try sut.fill(with: Oxygen())
-
-        let result = try sut.blend()
-
-        #expect(result.components().count == 1)
-        #expect(try result.fractionalPressure(of: .oxygen).value == 1)
+    func blendWithValidInput() async throws {
+        try await given {
+            try Blend<Unblended>().filling(with: Oxygen())
+        } when: { blend in
+            try blend.blend()
+        } then: { _, result in
+            let oxygen = try result.fractionalPressure(of: .oxygen)
+            #expect(result.components().count == 1)
+            #expect(oxygen.value == 1)
+        }
     }
 
     @Test(.tags(.error))
-    func blendWithInvalidInput() throws {
-        var sut = Blend<Unblended>()
-        let oxygenFraction = 0.1
-        try sut.add(.oxygen, pressure: oxygenFraction)
-        let expectedError = Error.blend(.totalPressure(oxygenFraction, sut), "Blend<Unblended>.blend()")
-
-        try expectThrowsError(
-            when: sut.blend(),
-            then: expectedError) {
-                #expect($0.localizationValue == "dive.kit.error.blend.total.pressure")
-            }
+    func blendWithInvalidInput() async throws {
+        try await given {
+            let blend = try Blend<Unblended>().adding(.oxygen, pressure: 0.1)
+            return (blend: blend, expectedError: Error.blend(.totalPressure(0.1, blend), "Blend<Unblended>.blend()"))
+        } when: { input in
+            try expectThrowsError(
+                when: try input.blend.blend(),
+                then: input.expectedError) {
+                    #expect($0.localizationValue == "dive.kit.error.blend.total.pressure")
+                }
+        }
     }
 
     @Test
-    func initializeWithFractionalPressures() throws {
-        let oxygen = try FractionalPressure(of: .oxygen, fractionalPressure: 0.40)
-        let nitrogen = try FractionalPressure(of: .nitrogen, fractionalPressure: 0.60)
-        let sut = try Blend<Unblended>(oxygen, nitrogen)
-
-        let result = try sut.blend()
-
-        #expect(try result.fractionalPressure(of: .oxygen) == oxygen)
-        #expect(try result.fractionalPressure(of: .nitrogen) == nitrogen)
-        #expect(result.totalPressure == 1.0)
-        #expect(result.components().count == 2)
+    func initializeWithFractionalPressures() async throws {
+        try await given {
+            (oxygen: try FractionalPressure(of: .oxygen, fractionalPressure: 0.40),
+             nitrogen: try FractionalPressure(of: .nitrogen, fractionalPressure: 0.60))
+        } when: { input in
+            try Blend<Unblended>(input.oxygen, input.nitrogen).blend()
+        } then: { input, result in
+            let oxygen = try result.fractionalPressure(of: .oxygen)
+            let nitrogen = try result.fractionalPressure(of: .nitrogen)
+            #expect(oxygen == input.oxygen)
+            #expect(nitrogen == input.nitrogen)
+            #expect(result.totalPressure == 1.0)
+            #expect(result.components().count == 2)
+        }
     }
 
     @Test(.tags(.error))
@@ -194,16 +203,18 @@ struct BlendUnblendedTests {
     }
 
     @Test(arguments: Fill.allCases)
-    func fillReplacesFractionOfGasAlreadyPresent(fill: Fill) throws {
-        let blend = try Blend<Unblended>()
-            .adding(.oxygen, pressure: 0.25)
-            .adding(.nitrogen, pressure: 0.5)
-
-        let result = try fill.run(on: blend)
-
-        #expect(result.fractionalPressure(of: .oxygen) == 0.25)
-        #expect(result.fractionalPressure(of: .nitrogen) == 0.75)
-        #expect(throws: Never.self) { try result.blend() }
+    func fillReplacesFractionOfGasAlreadyPresent(fill: Fill) async throws {
+        try await given {
+            try Blend<Unblended>()
+                .adding(.oxygen, pressure: 0.25)
+                .adding(.nitrogen, pressure: 0.5)
+        } when: { blend in
+            try fill.run(on: blend)
+        } then: { _, result in
+            #expect(result.fractionalPressure(of: .oxygen) == 0.25)
+            #expect(result.fractionalPressure(of: .nitrogen) == 0.75)
+            #expect(throws: Never.self) { try result.blend() }
+        }
     }
 
     @Test(.tags(.error), arguments: Fill.allCases)

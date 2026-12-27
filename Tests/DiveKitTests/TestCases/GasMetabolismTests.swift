@@ -35,11 +35,17 @@ struct GasMetabolismTests {
     }
 
     @Test
-    func narcoticPotencyComparesByValue() {
-        #expect(NarcoticPotency.nitrogen == .relative(1))
-        #expect(NarcoticPotency.relative(0) == .none)
-        #expect(Set([NarcoticPotency.relative(0), .none]).count == 1)
-        #expect(NarcoticPotency.relative(2.3) != .relative(1))
+    func narcoticPotencyComparesByValue() async {
+        await given {
+            NarcoticPotency.relative(0)
+        } when: { potency in
+            Set([potency, .none])
+        } then: { potency, distinct in
+            #expect(potency == .none)
+            #expect(distinct.count == 1)
+            #expect(NarcoticPotency.nitrogen == .relative(1))
+            #expect(NarcoticPotency.relative(2.3) != .relative(1))
+        }
     }
 
     @Test(.tags(.error, .localization))

@@ -29,9 +29,15 @@ struct BuhlmannScheduleValidationTests {
     }
 
     @Test
-    func fullGradientFactorsAreOne() {
-        #expect(GradientFactors.full.low.value == 1)
-        #expect(GradientFactors.full.high.value == 1)
+    func fullGradientFactorsAreOne() async {
+        await given {
+            GradientFactors.full
+        } when: { gradientFactors in
+            (low: gradientFactors.low.value, high: gradientFactors.high.value)
+        } then: { _, values in
+            #expect(values.low == 1)
+            #expect(values.high == 1)
+        }
     }
 
     @Test(arguments: [
