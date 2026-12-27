@@ -27,14 +27,3 @@ public extension GradientFactors {
         self.init(unchecked: low, high: high)
     }
 }
-
-extension GradientFactors {
-    /// Returns the gradient factor at `depth`, interpolated linearly from ``low``
-    /// at `firstStop` to ``high`` at the surface.
-    func gradientFactor(at depth: Double, firstStop: Double) -> GradientFactor {
-        guard firstStop > 0 else { return high }
-        let value = high.value - (high.value - low.value) * Swift.min(Swift.max(depth / firstStop, .zero), .one)
-        // Clamped so rounding can't leave the range of two valid gradient factors.
-        return .init(unchecked: Swift.min(Swift.max(value, low.value), high.value))
-    }
-}

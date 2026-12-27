@@ -282,19 +282,22 @@ extension BuhlmannCalculator: DecompressionCalculating {
     /// is switched to at the first stop at or above its switch depth. For
     /// example, oxygen at 1.6 in salt water has a maximum operating depth of
     /// about 19.8 ft, so on the default 10 ft grid it is switched to at 10 ft,
-    /// not 20 ft. A gas whose switch depth is shallower than
+    /// not 20 ft. A gas whose switch depth is shallower than both `depth` and
     /// ``/DiveKitCore/AscentProfile/lastStop`` is never used, so with a 20 ft
-    /// last stop that oxygen is not breathed. A switch depth that differs from a
-    /// stop or from `depth` only by floating-point rounding counts as equal to it.
+    /// last stop that oxygen is not breathed on an ascent from 60 ft. A switch
+    /// depth that differs from a stop or from `depth` only by floating-point
+    /// rounding counts as equal to it.
     ///
     /// For other switch depths, use
     /// ``Buhlmann/Table/schedule(of:from:breathing:switches:gradientFactors:ascent:waterVapor:configuration:using:)``.
     ///
     /// The ascent is calculated as for that method with the tissues' table,
     /// ``Settings/gradientFactors``, ``Settings/ascent``,
-    /// ``Settings/waterVapor``, and ``Tissue/Loading/schreiner``. As there, a
-    /// gas whose switch depth is at or deeper than `depth` is breathed from the
-    /// start instead of `blend`.
+    /// ``Settings/waterVapor``, and ``Tissue/Loading/schreiner``. As there, if
+    /// any switch depths are at or deeper than `depth`, the gas with the
+    /// shallowest of them is breathed from the start instead of `blend`, even if
+    /// that switch depth is shallower than the last stop, and the others are
+    /// never used.
     ///
     /// - Parameters:
     ///   - tissues: The tissues at the start of the ascent.
@@ -347,18 +350,4 @@ extension BuhlmannCalculator: DecompressionCalculating {
                 configuration: configuration,
                 callSite)
         }
-}
-
-private extension BuhlmannCalculator {
-    /// Returns the switch depth for a maximum operating depth: `depth` or a stop
-    /// if it equals one within floating-point rounding, otherwise unchanged.
-    ///
-    /// EAN56 at 1.4 in metric salt water has a maximum operating depth of
-    /// exactly 15 m, which calculates to 14.999999999999996 m. Unadjusted, the
-    /// switch would wait for the 12 m stop.
-    func switchDepth(at maximumOperatingDepth: Double, from depth: Depth) -> Depth {
-        let grid = Buhlmann.Planner.Grid(interval: settings.ascent.stopInterval.value, last: settings.ascent.lastStop.value)
-        let candidates = [depth.value, grid.roundedUp(maximumOperatingDepth), grid.roundedDown(maximumOperatingDepth)]
-        return .init(candidates.first { abs($0 - maximumOperatingDepth) <= maximumOperatingDepth * 1e-12 } ?? maximumOperatingDepth)
-    }
 }
