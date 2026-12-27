@@ -189,11 +189,13 @@ struct CatalogSynchronizerTests {
         (#"{"sourceLanguage": "en"}"#, "\"strings\" must be a JSON dictionary")])
     func invalidSourceCatalogThrows(contents: String, reason: String) async throws {
         try await withTemporaryDirectory { directory in
+            let target = directory.appendingPathComponent("Target.xcstrings")
             await expectSyncError(
                 source: try write(contents, named: "Source.xcstrings", in: directory),
-                target: directory.appendingPathComponent("Target.xcstrings")) { source, _ in
+                target: target) { source, _ in
                     .invalidCatalog(source, reason)
                 }
+            #expect(!FileManager.default.fileExists(atPath: target.path))
         }
     }
 
@@ -208,14 +210,20 @@ struct CatalogSynchronizerTests {
         }
     }
 
-    @Test(.tags(.error), arguments: [true, false])
-    func malformedJSONNamesTheCatalog(isSourceMalformed: Bool) async throws {
+    /// A `nil` target does not exist before the sync, and must not exist after it.
+    @Test(.tags(.error), arguments: [
+        ("{ not json", #"{"strings": {}}"#),
+        ("{ not json", nil),
+        (#"{"strings": {}}"#, "{ not json")
+    ] as [(String, String?)])
+    func malformedJSONNamesTheCatalog(source: String, target: String?) async throws {
         try await withTemporaryDirectory { directory in
-            let malformed = "{ not json"
-            let valid = #"{"strings": {}}"#
             try await given {
-                (source: try write(isSourceMalformed ? malformed : valid, named: "Source.xcstrings", in: directory),
-                 target: try write(isSourceMalformed ? valid : malformed, named: "Target.xcstrings", in: directory))
+                if let target {
+                    _ = try write(target, named: "Target.xcstrings", in: directory)
+                }
+                return (source: try write(source, named: "Source.xcstrings", in: directory),
+                        target: directory.appendingPathComponent("Target.xcstrings"))
             } when: { input in
                 Result { try CatalogSynchronizer().sync(source: input.source, target: input.target) }
             } then: { input, result in
@@ -224,10 +232,10 @@ struct CatalogSynchronizerTests {
                     Issue.record("Expected an invalid catalog error, got \(result).")
                     return
                 }
-                #expect(url == (isSourceMalformed ? input.source : input.target))
+                #expect(url == (source == "{ not json" ? input.source : input.target))
                 #expect(!reason.isEmpty)
-                let target = try? String(contentsOf: input.target, encoding: .utf8)
-                #expect(target == (isSourceMalformed ? valid : malformed))
+                let targetAfterSync = try? String(contentsOf: input.target, encoding: .utf8)
+                #expect(targetAfterSync == target)
             }
         }
     }
