@@ -113,6 +113,16 @@ Localization.standard.withLocale(Locale(identifier: "en_US")) {
 }
 ```
 
+### Keep the Number Format
+
+Quantity strings, such as `%.3f ft`, must keep `%.3f` exactly. DiveKit finds the number it produces and replaces it with the value at the requested precision, so with another format, such as `%.1f`, that precision may be ignored. To change how many decimals an app shows, leave the string alone and use `.precision(_:)` on the format style.
+
+```swift
+let roundedDepth = Depth(33.25).formatted(
+    .depth(.feet, style: .short)
+        .precision(.fractionLength(1)))
+```
+
 ## Copy DiveKit's Strings into an App Catalog
 
 DiveKit includes the `catalog-sync` command plugin, which copies DiveKit's string catalog keys into a host app's catalog so the app can override or translate them. After syncing into the app's default catalog, install `.catalog(in: .main)` as shown above.

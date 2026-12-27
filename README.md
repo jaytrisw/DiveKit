@@ -53,6 +53,8 @@ In Xcode, run the plugin from the host project or target, then add the host app 
 
 This is a missing-key sync, not a full catalog reconciliation. On first run, when the target catalog does not exist, the tool copies DiveKit's catalog to the target path. On later runs, it only adds keys that are missing from the host catalog. Existing host keys are left untouched so apps can override DiveKit's default strings or add their own translations.
 
+In strings that include a value, such as `%.3f ft`, keep `%.3f` exactly. DiveKit replaces that number with the value at the requested precision, and another number format can cause the precision to be ignored. To change the number of decimals, use `.precision(_:)` on the format style instead.
+
 Because existing keys are preserved, the tool does not update host catalog entries when DiveKit changes a default translation, adds plural variants to an existing key, or adds a new localization to an existing key. Review those existing entries manually when adopting new DiveKit releases.
 
 When the target catalog is outside the package directory, allow writes to that directory explicitly:

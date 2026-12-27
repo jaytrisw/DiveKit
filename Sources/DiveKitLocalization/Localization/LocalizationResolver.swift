@@ -8,6 +8,10 @@ import Foundation
 /// strings. The `locale` controls catalog lookup and argument formatting for
 /// resolvers that support locale-specific output.
 ///
+/// A resolved quantity string must format its argument with `%.3f`. DiveKit
+/// finds that number and replaces it with the value at the precision of the
+/// format style. With any other number format, the precision may be ignored.
+///
 /// - Since: 1.0.0
 public struct LocalizationResolver: Sendable {
     /// Resolves a localization key, optional format arguments, and locale.

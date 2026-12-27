@@ -113,21 +113,26 @@ private func localizedQuantityString(
     locale: Locale,
     precision: NumberFormatStyleConfiguration.Precision?,
     replacing number: String) -> String {
-        localizedQuantity.replacingFirstOccurrence(
-            of: number,
+        localizedQuantity.replacingFirstNumber(
+            number,
             with: quantity.localizedQuantityNumber(locale: locale, precision: precision))
     }
 
 private extension String {
-    /// Replaces the first occurrence of a substring.
+    /// Replaces the first occurrence of a formatted number.
+    ///
+    /// Part of a longer number does not match. When a catalog formats 33 as
+    /// "33.0", the string stays as it is instead of becoming "33.00.0".
     ///
     /// - Parameters:
-    ///   - target: The substring to replace.
+    ///   - number: The number to replace.
     ///   - replacement: The replacement text.
     /// - Returns: A string with the first occurrence replaced.
     /// - Since: 1.0.0
-    func replacingFirstOccurrence(of target: String, with replacement: String) -> String {
-        guard let range = range(of: target) else {
+    func replacingFirstNumber(_ number: String, with replacement: String) -> String {
+        let number = NSRegularExpression.escapedPattern(for: number)
+        let pattern = #"(?<!\p{Nd}[.,٫]?)\#(number)(?![.,٫]?\p{Nd})"#
+        guard let range = range(of: pattern, options: .regularExpression) else {
             return self
         }
 

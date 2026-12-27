@@ -70,6 +70,22 @@ struct UnitFormatStyleTests {
         }
     }
 
+    @Test(arguments: [(33, "33.0 ft"), (33.25, "33.2 ft"), (1333, "1,333.0 ft")])
+    func doesNotGarbleTheNumberWhenACatalogChangesItsFormat(depth: Double, expected: String) async {
+        let resolver = LocalizationResolver { _, arguments, locale in
+            String(format: "%.1f ft", locale: locale, arguments: arguments)
+        }
+        await withTestLocalization(resolver) {
+            await given {
+                Depth(depth)
+            } when: { sut in
+                sut.formatted(.depth(.feet, style: .short).precision(.fractionLength(2)))
+            } then: { _, result in
+                #expect(result == expected)
+            }
+        }
+    }
+
     @Test
     func formatStyleUsesActiveLocaleWhenNoneIsSpecified() async {
         await withTestLocalization(.test, .german) {
