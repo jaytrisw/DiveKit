@@ -369,7 +369,7 @@ private extension Tank.Size {
         }
 
         return volumePerPressure
-            * (units.pressure.bars / pressureUnit.bars)
-            * (unit.liters / units.volume.liters)
+            * (units.pressure.coefficient / pressureUnit.coefficient)
+            * (unit.coefficient / units.volume.coefficient)
     }
 }

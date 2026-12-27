@@ -50,8 +50,7 @@ package extension Configuration {
 private extension Water.Pressure.Increase {
     /// Returns the depth interval in `unit`.
     func value(in unit: Depth.Unit) -> Double {
-        guard self.unit != unit else { return value }
-        return value * self.unit.meters / unit.meters
+        Depth(value).converted(from: self.unit, to: unit).value
     }
 }
 
@@ -59,6 +58,6 @@ private extension Water.Weight {
     /// Returns the density in `unit` per `volume`.
     func value(in unit: Mass.Unit, per volume: Volume.Unit) -> Double {
         guard self.unit != unit || self.volume != volume else { return value }
-        return value * (self.unit.kilograms / unit.kilograms) * (volume.liters / self.volume.liters)
+        return value * (self.unit.coefficient / unit.coefficient) * (volume.coefficient / self.volume.coefficient)
     }
 }

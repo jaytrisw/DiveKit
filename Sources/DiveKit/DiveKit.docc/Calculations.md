@@ -130,6 +130,44 @@ switch saltWaterBuoyancy.result {
 }
 ```
 
+## Convert Units
+
+Convert a result to another unit with ``/DiveKitCore/DecimalResult/converted(to:)``. The converted result carries its new unit.
+
+```swift
+let metricCalculator = GasCalculator(
+    configuration: Configuration(units: .metric, water: .salt))
+let maximumDepth = try metricCalculator.maximumOperatingDepth(
+    for: 1.4,
+    in: .enrichedAir(0.32))
+
+let feet = maximumDepth.result.converted(to: .feet) // 33.75 m is 110.7 ft
+```
+
+A `Depth`, `Mass`, `Pressure`, `Volume`, or `Rate` does not store a unit, so state the one it is in. Use this to convert a value that someone enters, before passing it to a calculator.
+
+```swift
+let fillPressure = Pressure(3000).converted(from: .psi, to: .bar) // 206.8 bar
+let consumption = Rate<Pressure>(25).converted(
+    from: .perMinute(.psi),
+    to: .perMinute(.bar)) // 1.7 bar/min
+```
+
+A partial pressure is always in atmospheres. To show it in another unit, convert it as a `Pressure`.
+
+```swift
+let oxygenPressure = Pressure(partialPressure.result.value)
+    .converted(from: partialPressure.result.unit, to: .bar)
+```
+
+Conversion changes only the number and its unit:
+
+- **Water models still differ.** Metric salt water uses 10 m per atmosphere and imperial salt water 33 ft. A depth of 99 ft is 4 atmospheres with an imperial configuration, but 4.02 atmospheres when it is converted to meters for a metric one. Fresh water differs in the same direction. A maximum operating depth in feet that is converted to meters can therefore exceed its oxygen limit in a metric configuration. Calculate and check a limit with the same configuration, and convert it only for display.
+- **Tank sizes are not plain volumes.** Liters describe a tank's water capacity and cubic feet its gas capacity at the rated pressure, so a converted `Tank.Size` volume describes a different tank. Calculators accept either kind of tank without conversion.
+- **Buoyancy has no unit of its own.** The force is in the weight unit of the configuration. Wrap it in a `Mass` to convert it.
+
+Formatting a value does not convert it. See <doc:Localization>.
+
 ## Topics
 
 ### Calculator Types
@@ -150,6 +188,12 @@ switch saltWaterBuoyancy.result {
 - ``/DiveKitCore/DecimalResult``
 - ``/DiveKitCore/ResultRepresentable``
 - ``/DiveKitCore/DecimalResultRepresentable``
+
+### Unit Conversion
+
+- ``/DiveKitCore/DecimalResult/converted(to:)``
+- ``/DiveKitCore/DecimalResultRepresentable/converted(from:to:)``
+- ``/DiveKitCore/UnitRepresentable``
 
 ### Gas Consumption
 
