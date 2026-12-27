@@ -62,6 +62,23 @@ A schedule first tries a direct ascent to the surface at the high gradient facto
 
 The gradient factor method is Erik C. Baker's.
 
+### Repeat Dives
+
+A second dive starts with the inert gas left from the first. Load the first dive's ascent, then the surface interval as a segment at depth `0`, and use the result in place of `surfaceTissues()`. This continues the first example above:
+
+```swift
+let surfaced = try calculator.loaded(tissues, through: schedule.result.segments)
+let rested = try calculator.loaded(surfaced, through: [
+    try DiveSegment(start: Depth(0), end: Depth(0), duration: Minutes(60), blend: .air)
+])
+let repeatLimit = try calculator.noDecompressionLimit(
+    of: rested,
+    at: Depth(18),
+    breathing: .air)
+```
+
+Leftover inert gas is the only thing that makes a repeat dive different. The model adds no margin for bubbles from the earlier dive, for several dives in one day, or for several days of diving.
+
 ### Helium and Trimix
 
 `Helium` is available as a gas, and `Blend.trimix(oxygen:helium:)` builds a validated oxygen, helium, and nitrogen mix.
