@@ -99,7 +99,8 @@ A new payload case, such as `Error.Gas.unmodeled`, touches all of these:
 6. `Sources/DiveKit/DiveKit.docc/Errors.md`, when the category's description no longer covers it.
 
 A new category also needs a case in `Sources/DiveKitCore/Error/Error.swift`, a branch in
-`Error.localizationValue` (in the step 3 file), and an entry in the `Errors.md` category list.
+`Error.localizationValue` (in the step 3 file), and an entry in the `Errors.md` category list. Mark
+its payload enum `@nonexhaustive`, as the others are, so that a later case does not break clients.
 
 ## Swift Style
 

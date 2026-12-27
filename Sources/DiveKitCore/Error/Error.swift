@@ -5,7 +5,13 @@ import Foundation
 /// Throwing APIs in DiveKit use typed throws and throw this error type for
 /// recoverable domain failures.
 ///
+/// Later releases can add cases, so a `switch` over an error needs an
+/// `@unknown default` case.
+///
 /// - Since: 1.0.0
+#if hasAttribute(nonexhaustive) // Swift 6.2.3
+@nonexhaustive
+#endif
 public enum Error: Swift.Error, Sendable {
     /// A negative input was provided where only nonnegative values are valid.
     ///

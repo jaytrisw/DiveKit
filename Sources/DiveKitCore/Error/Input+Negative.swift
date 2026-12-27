@@ -3,7 +3,13 @@ import Foundation
 public extension Error {
     /// Payloads for negative input errors.
     ///
+    /// Later releases can add cases, so a `switch` over a payload needs an
+    /// `@unknown default` case.
+    ///
     /// - Since: 1.0.0
+    #if hasAttribute(nonexhaustive) // Swift 6.2.3
+    @nonexhaustive
+    #endif
     enum Negative: Sendable {
         /// A negative depth was provided.
         ///
