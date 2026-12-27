@@ -8,7 +8,9 @@ public extension Tissue {
     ///
     /// Water vapor in the lungs displaces part of each breath, so the inspired
     /// pressure of a gas is `(P_amb − P_wv) · f`. Other models use other values,
-    /// such as Schreiner's 0.0567 bar; pass a custom value where a parameter takes one.
+    /// such as Schreiner's 0.0493 bar or the U.S. Navy's 0.0567 bar; pass a
+    /// custom value, in atmospheres, where a parameter takes one. All three
+    /// values are from Erik Baker's *Introductory Deco Lessons*, page 11.
     ///
     /// - Since: 1.0.0
     static var alveolarWaterVapor: Pressure {
