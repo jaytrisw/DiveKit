@@ -19,6 +19,8 @@ Add the `DiveKitMocks` product to a test target only:
 
 Failures are reported to Swift Testing and to XCTest.
 
+<doc:/tutorials/DiveKit/TestWithMocks> tests a small dive planner step by step.
+
 ### Choose What a Mock Returns
 
 Code that takes a protocol, such as `any GasCalculating`, can be given a mock. Use ``given(_:)`` to choose the result of a call, and ``Mock/Parameter`` to choose which calls it applies to:

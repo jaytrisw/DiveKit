@@ -98,6 +98,7 @@ convert DiveKit Sources/DiveKit/DiveKit.docc \
   --dependency "$WORK_DIR/DiveKitCore.doccarchive" \
   --dependency "$WORK_DIR/DiveKitLocalization.doccarchive"
 convert DiveKitMocks Sources/DiveKitMocks/DiveKitMocks.docc \
+  --dependency "$WORK_DIR/DiveKit.doccarchive" \
   --dependency "$WORK_DIR/DiveKitCore.doccarchive"
 
 xcrun docc merge \

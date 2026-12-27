@@ -94,6 +94,8 @@ given(mock)
     .willReturn(.mock(4, unit: .atmospheres, configuration: configuration))
 ```
 
+<doc:TestWithMocks> tests a small dive planner step by step.
+
 ## Topics
 
 ### Essentials
@@ -113,6 +115,7 @@ given(mock)
 - <doc:PlanANitroxDive>
 - <doc:TrackOxygenExposure>
 - <doc:LocalizeADiveApp>
+- <doc:TestWithMocks>
 - <doc:Calculations>
 - <doc:GasBlends>
 - <doc:Localization>
