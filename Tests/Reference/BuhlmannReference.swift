@@ -184,3 +184,87 @@ for (depth, oxygen, helium, gradientFactor) in [
     NSDecimalRound(&whole, &exact, 0, .down)
     print("  \(depth) m, O₂ \(oxygen), He \(helium), GF \(gradientFactor): ceiling appears after \(low) min, so \(whole) whole minutes")
 }
+
+// MARK: BuhlmannCalculatorRepeatDiveTests
+
+struct Segment {
+    let start: Decimal
+    let end: Decimal
+    let minutes: Decimal
+    let oxygen: Decimal
+    let helium: Decimal
+
+    init(_ start: Decimal, _ end: Decimal, minutes: Decimal, oxygen: String = "0.21", helium: String = "0") {
+        self.start = start
+        self.end = end
+        self.minutes = minutes
+        self.oxygen = decimal(oxygen)
+        self.helium = decimal(helium)
+    }
+}
+
+/// One compartment's tensions after `segments`, starting saturated at the surface on air.
+func tensions(
+    row: (nitrogen: Coefficients, helium: Coefficients),
+    after segments: [Segment]) -> (nitrogen: Decimal, helium: Decimal) {
+        func breathed(at depth: Decimal) -> Decimal { 1 + depth / metersPerAtmosphere - waterVapor }
+        return segments.reduce((nitrogen: (1 - waterVapor) * decimal("0.79"), helium: Decimal(0))) { tensions, segment in
+            func loaded(_ initial: Decimal, fraction: Decimal, rate: Decimal) -> Decimal {
+                schreiner(
+                    initial: initial,
+                    from: breathed(at: segment.start) * fraction,
+                    to: breathed(at: segment.end) * fraction,
+                    rate: rate,
+                    minutes: segment.minutes)
+            }
+            return (
+                nitrogen: loaded(tensions.nitrogen, fraction: 1 - segment.oxygen - segment.helium, rate: row.nitrogen.rate),
+                helium: loaded(tensions.helium, fraction: segment.helium, rate: row.helium.rate))
+        }
+    }
+
+print("\nTensions after Tx 21/35 at 40 m and 60 minutes at the surface on air, metric salt water:")
+for index in [0, 7, 15] {
+    let result = tensions(row: zhl16c[index], after: [
+        .init(0, 40, minutes: 2, helium: "0.35"),
+        .init(40, 40, minutes: 8, helium: "0.35"),
+        .init(40, 0, minutes: 4, helium: "0.35"),
+        .init(0, 0, minutes: 60)
+    ])
+    print("  row \(index): N₂ \(result.nitrogen), He \(result.helium)")
+}
+
+print("\nNo-decompression limit at 18 m on air, GF 0.85, after 10 minutes at 30 m on air, metric salt water:")
+let firstDive: [Segment] = [.init(0, 30, minutes: 2), .init(30, 30, minutes: 10), .init(30, 0, minutes: 3)]
+for (label, segments) in [
+    ("no earlier dive", []),
+    ("10 min at the surface", firstDive + [.init(0, 0, minutes: 10)]),
+    ("60 min at the surface", firstDive + [.init(0, 0, minutes: 60)]),
+    ("180 min at the surface", firstDive + [.init(0, 0, minutes: 180)])
+] {
+    let initial = zhl16c.map { tensions(row: $0, after: segments).nitrogen }
+    let breathed = (1 + 18 / metersPerAtmosphere - waterVapor) * decimal("0.79")
+    precondition(initial.allSatisfy { $0 < breathed })
+    func ceilingTolerance(after minutes: Decimal) -> Decimal {
+        zip(zhl16c, initial).map { row, initial in
+            tolerated(
+                nitrogen: haldane(initial: initial, inspired: breathed, rate: row.nitrogen.rate, minutes: minutes),
+                helium: 0,
+                row: row,
+                gradientFactor: decimal("0.85"))
+        }.max()!
+    }
+    // Every compartment starts below the inspired pressure and so only loads, and
+    // bisection finds the moment the tolerated pressure reaches one atmosphere.
+    var low = Decimal(0)
+    var high = Decimal(999)
+    for _ in 0..<80 {
+        let middle = (low + high) / 2
+        if ceilingTolerance(after: middle) > 1 {
+            high = middle
+        } else {
+            low = middle
+        }
+    }
+    print("  \(label): tolerated \(ceilingTolerance(after: 0)) atm at the start, ceiling appears after \(low) min")
+}
