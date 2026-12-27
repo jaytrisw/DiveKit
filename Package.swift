@@ -14,6 +14,11 @@ let package = Package(
             targets: [
                 "DiveKit"
             ]),
+        .library(
+            name: "DiveKitMocks",
+            targets: [
+                "DiveKitMocks"
+            ]),
         .executable(
             name: "catalog-sync",
             targets: [
@@ -27,6 +32,7 @@ let package = Package(
     ],
     dependencies: [
         .package(url: "https://github.com/apple/swift-argument-parser", from: "1.5.0"),
+        .package(url: "https://github.com/pointfreeco/swift-issue-reporting", from: "2.0.0"),
         .package(url: "https://github.com/SimplyDanny/SwiftLintPlugins", from: "0.63.2")
     ],
     targets: [
@@ -76,6 +82,14 @@ let package = Package(
                 .process("Resources")
             ]),
         .target(
+            name: "DiveKitMocks",
+            dependencies: [
+                "DiveKit",
+                "DiveKitCore",
+                "DiveKitLocalization",
+                .product(name: "IssueReporting", package: "swift-issue-reporting")
+            ]),
+        .target(
             name: "DiveKitTestSupport",
             dependencies: [
                 "DiveKit"
@@ -103,6 +117,16 @@ let package = Package(
             ],
             resources: [
                 .process("Resources")
+            ],
+            plugins: [
+                .plugin(name: "SwiftLintBuildToolPlugin", package: "SwiftLintPlugins")
+            ]),
+        .testTarget(
+            name: "DiveKitMocksTests",
+            dependencies: [
+                "DiveKit",
+                "DiveKitMocks",
+                "DiveKitTestSupport"
             ],
             plugins: [
                 .plugin(name: "SwiftLintBuildToolPlugin", package: "SwiftLintPlugins")

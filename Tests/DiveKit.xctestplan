@@ -21,6 +21,13 @@
         "identifier" : "DiveKitTests",
         "name" : "DiveKitTests"
       }
+    },
+    {
+      "target" : {
+        "containerPath" : "container:",
+        "identifier" : "DiveKitMocksTests",
+        "name" : "DiveKitMocksTests"
+      }
     }
   ],
   "version" : 1
