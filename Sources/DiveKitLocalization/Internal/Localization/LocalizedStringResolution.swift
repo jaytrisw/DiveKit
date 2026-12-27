@@ -28,9 +28,13 @@ package func localizedString(
 
 /// Looks up and formats a localized quantity string.
 ///
+/// The plural variant matches the number as displayed, so 1.04 with no decimals
+/// is "1 foot". Inside a format style, that is the number at the style's
+/// precision.
+///
 /// - Parameters:
 ///   - key: The localization key to resolve.
-///   - quantity: The quantity used for plural selection.
+///   - quantity: The quantity to format.
 ///   - locale: The locale used to localize the string and format the numeric value.
 ///   - precision: The precision used to format the numeric value.
 /// - Returns: The localized string with `quantity` applied.
@@ -40,14 +44,15 @@ package func localizedString(
     quantity: Double,
     locale: Locale,
     precision: NumberFormatStyleConfiguration.Precision?) -> String {
-    let localizedQuantity = Localization.standard.resolver.resolve(key, [quantity], locale)
+    let displayedQuantity = quantity.rounded(toDisplayed: Localization.formatStylePrecision ?? precision)
+    let localizedQuantity = Localization.standard.resolver.resolve(key, [displayedQuantity], locale)
 
     return localizedQuantityString(
         localizedQuantity,
         quantity: quantity,
         locale: locale,
         precision: precision,
-        replacing: quantity.formattedForStringCatalog(locale: locale))
+        replacing: displayedQuantity.formattedForStringCatalog(locale: locale))
 }
 
 /// Replaces the default formatted number in a localized quantity string.
@@ -94,7 +99,23 @@ private extension Double {
     func localizedQuantityNumber(
         locale: Locale,
         precision: NumberFormatStyleConfiguration.Precision?) -> String {
-        formatted(.number.locale(locale).precision(precision ?? .fractionLength(0...3)))
+        formatted(.number.locale(locale).precision(precision ?? .quantityDefault))
+    }
+
+    /// Returns the value of this number as it is displayed.
+    ///
+    /// - Parameter precision: The precision used to format the numeric value.
+    /// - Returns: The rounded value, or this value if it is not finite.
+    /// - Since: 1.0.0
+    func rounded(toDisplayed precision: NumberFormatStyleConfiguration.Precision?) -> Double {
+        // Format in a fixed locale, so that `Double` can read the digits back.
+        let number = formatted(
+            .number
+                .locale(Locale(identifier: "en_US_POSIX"))
+                .grouping(.never)
+                .precision(precision ?? .quantityDefault))
+
+        return Double(number) ?? self
     }
 
     /// Formats this value the way the string catalog quantity entries do today.
@@ -105,6 +126,13 @@ private extension Double {
     func formattedForStringCatalog(locale: Locale) -> String {
         String(format: "%.3f", locale: locale, arguments: [self])
     }
+}
+
+private extension NumberFormatStyleConfiguration.Precision {
+    /// The precision of a quantity when none is given: up to three decimals.
+    ///
+    /// - Since: 1.0.0
+    static var quantityDefault: Self { .fractionLength(0...3) }
 }
 
 private func localizedQuantityString(

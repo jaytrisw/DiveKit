@@ -15,7 +15,8 @@ Use a locale or precision when the caller needs a specific localization or
 numeric presentation. Format-style locale controls string-catalog lookup,
 plural selection, and numeric formatting for that formatting operation. When the
 catalog has no translation of a string in the locale's language, that string
-stays in the app's language.
+stays in the app's language. The unit name is singular or plural to match the
+number as displayed, so 1.04 feet with no decimals is "1 foot".
 
 ```swift
 let maximumDepth = Depth(33)
