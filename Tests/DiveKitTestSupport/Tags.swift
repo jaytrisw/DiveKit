@@ -10,6 +10,7 @@ package extension Tag {
     @Tag static var buoyancyCalculator: Self
     @Tag static var catalogSync: Self
     @Tag static var constants: Self
+    @Tag static var decimalRepresentable: Self
     @Tag static var error: Self
     @Tag static var freshWater: Self
     @Tag static var gasCalculator: Self

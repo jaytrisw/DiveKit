@@ -7,6 +7,10 @@ import DiveKitCore
 /// ``DiveKitCore/Mass``, ``DiveKitCore/Pressure``, ``DiveKitCore/Volume``,
 /// and ``DiveKitCore/Rate`` to format a value and unit together.
 ///
+/// The unit labels the value and does not convert it. `Depth(30)` in feet is
+/// "30 ft", even if the 30 is in meters. Convert the value first with
+/// `converted(from:to:)`.
+///
 /// - Since: 1.0.0
 public struct DecimalUnitFormatStyle<Decimal: DecimalUnitLocalizable>: Sendable {
     /// The unit used by the format style.
@@ -36,6 +40,16 @@ public struct DecimalUnitFormatStyle<Decimal: DecimalUnitLocalizable>: Sendable 
     ///   - style: The localization style used by the format style.
     ///   - locale: The locale to use, or `nil` to use the active DiveKit locale.
     ///   - precision: The precision used to format the numeric value.
+    ///
+    /// ```swift
+    /// let style = DecimalUnitFormatStyle<Depth>(
+    ///     .meters,
+    ///     style: .short,
+    ///     locale: Locale(identifier: "en_US"),
+    ///     precision: .fractionLength(1))
+    /// let depth = style.format(Depth(18.5)) // "18.5 m"
+    /// ```
+    ///
     /// - Since: 1.0.0
     public init(
         _ unit: Decimal.Unit,

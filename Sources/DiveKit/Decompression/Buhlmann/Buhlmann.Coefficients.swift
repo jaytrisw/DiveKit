@@ -87,13 +87,8 @@ public extension Buhlmann {
         init(_ gas: Gas, halfTime: Double, bar coefficientA: Double, b coefficientB: Double) {
             self.gas = gas
             self.halfTime = .init(halfTime)
-            self.coefficientA = .init(coefficientA / Self.barPerAtmosphere)
+            self.coefficientA = .init(coefficientA / Pressure.Unit.atmospheres.coefficient)
             self.coefficientB = coefficientB
         }
     }
-}
-
-extension Buhlmann.Coefficients {
-    /// The number of bar in one standard atmosphere.
-    static var barPerAtmosphere: Double { 1.01325 }
 }

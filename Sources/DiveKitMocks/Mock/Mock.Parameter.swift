@@ -5,7 +5,8 @@ public extension Mock {
     ///
     /// ```swift
     /// verify(mock)
-    ///     .partialPressure(of: Mock.Parameter<Oxygen>.any, in: .any, at: .value(30)).called(.once)
+    ///     .partialPressure(of: Mock.Parameter<Oxygen>.any, in: .any, at: .value(30))
+    ///     .called(.once)
     /// ```
     ///
     /// - Since: 1.0.0

@@ -17,8 +17,6 @@ public extension Tank {
     ///     size: size)
     /// ```
     ///
-    /// - Note: This initializer derives a `CallSite` automatically using `Tank`
-    ///   as the originating object and the current function name.
     /// - Since: 1.0.0
     init(blend: Blend<Unblended>, size: Size) throws(Error) {
         let callSite: CallSite = .from(Self.self)

@@ -30,7 +30,22 @@ public struct LocalizationResolver: Sendable {
 
     /// Creates a locale-aware localization resolver.
     ///
+    /// Foundation uses the locale in the example only to format arguments, so
+    /// that resolver always looks up the app's language. A resolver from
+    /// ``LocalizationResolver/catalog(named:in:)`` also follows the locale's
+    /// language.
+    ///
     /// - Parameter resolve: The closure used to resolve localization keys.
+    ///
+    /// ```swift
+    /// let resolver = LocalizationResolver { key, arguments, locale in
+    ///     let string = String(localized: key, table: "DiveKit", locale: locale)
+    ///     return arguments.isEmpty
+    ///         ? string
+    ///         : String(format: string, locale: locale, arguments: arguments)
+    /// }
+    /// ```
+    ///
     /// - Since: 1.0.0
     public init(resolve: @escaping Resolve) {
         self.resolve = resolve

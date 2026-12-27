@@ -5,7 +5,10 @@ import Foundation
 ///
 /// DiveKit fixes the surface at one atmosphere, as at sea level, and does not
 /// model altitude. Conversions between depth and ambient pressure go through
-/// here, so modeling altitude would change one place.
+/// here, but the equivalent air and narcotic depths, the conversions of air
+/// volume to and from the surface, surface air consumption, and respiratory
+/// minute volume also assume a surface of one atmosphere. Modeling altitude
+/// would change them too.
 ///
 /// - Since: 1.0.0
 package enum Surface {

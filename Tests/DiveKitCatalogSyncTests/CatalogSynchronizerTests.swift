@@ -16,11 +16,15 @@ struct CatalogSynchronizerTests {
             } when: { input in
                 try CatalogSynchronizer().sync(source: input.source, target: input.target)
             } then: { input, result in
-                #expect(result.action == .copied)
-                #expect(result.addedKeys == [
-                    "dive.kit.first",
-                    "dive.kit.second"
-                ])
+                #expect(result == CatalogSyncResult(
+                    action: .copied,
+                    sourceKeyCount: 2,
+                    targetKeyCountBeforeSync: 0,
+                    targetKeyCountAfterSync: 2,
+                    addedKeys: [
+                        "dive.kit.first",
+                        "dive.kit.second"
+                    ]))
                 let (target, source) = (try Data(contentsOf: input.target), try Data(contentsOf: input.source))
                 #expect(target == source)
             }
@@ -56,12 +60,15 @@ struct CatalogSynchronizerTests {
             } when: { input in
                 try CatalogSynchronizer().sync(source: input.source, target: input.target, dryRun: true)
             } then: { input, result in
-                #expect(result.action == .wouldCopy)
-                #expect(result.addedKeys == [
-                    "dive.kit.first",
-                    "dive.kit.second"
-                ])
-                #expect(result.targetKeyCountAfterSync == 2)
+                #expect(result == CatalogSyncResult(
+                    action: .wouldCopy,
+                    sourceKeyCount: 2,
+                    targetKeyCountBeforeSync: 0,
+                    targetKeyCountAfterSync: 2,
+                    addedKeys: [
+                        "dive.kit.first",
+                        "dive.kit.second"
+                    ]))
                 #expect(!FileManager.default.fileExists(atPath: input.target.path))
             }
         }
@@ -82,10 +89,14 @@ struct CatalogSynchronizerTests {
                 (result: try CatalogSynchronizer().sync(source: input.source, target: input.target),
                  strings: try loadStrings(at: input.target))
             } then: { _, output in
-                #expect(output.result.action == .merged)
-                #expect(output.result.addedKeys == [
-                    "dive.kit.missing"
-                ])
+                #expect(output.result == CatalogSyncResult(
+                    action: .merged,
+                    sourceKeyCount: 2,
+                    targetKeyCountBeforeSync: 2,
+                    targetKeyCountAfterSync: 3,
+                    addedKeys: [
+                        "dive.kit.missing"
+                    ]))
                 #expect(value(for: "dive.kit.existing", in: output.strings) == "Host override")
                 #expect(value(for: "dive.kit.missing", in: output.strings) == "New package default")
                 #expect(value(for: "app.only", in: output.strings) == "App only")
@@ -107,8 +118,12 @@ struct CatalogSynchronizerTests {
             } when: { input in
                 try CatalogSynchronizer().sync(source: input.source, target: input.target)
             } then: { input, result in
-                #expect(result.action == .unchanged)
-                #expect(result.addedKeys == [])
+                #expect(result == CatalogSyncResult(
+                    action: .unchanged,
+                    sourceKeyCount: 1,
+                    targetKeyCountBeforeSync: 1,
+                    targetKeyCountAfterSync: 1,
+                    addedKeys: []))
                 let target = try Data(contentsOf: input.target)
                 #expect(target == input.originalTarget)
             }
@@ -127,10 +142,14 @@ struct CatalogSynchronizerTests {
             } when: { input in
                 try CatalogSynchronizer().sync(source: input.source, target: input.target, dryRun: true)
             } then: { input, result in
-                #expect(result.action == .wouldMerge)
-                #expect(result.addedKeys == [
-                    "dive.kit.missing"
-                ])
+                #expect(result == CatalogSyncResult(
+                    action: .wouldMerge,
+                    sourceKeyCount: 1,
+                    targetKeyCountBeforeSync: 0,
+                    targetKeyCountAfterSync: 1,
+                    addedKeys: [
+                        "dive.kit.missing"
+                    ]))
                 let target = try Data(contentsOf: input.target)
                 #expect(target == input.originalTarget)
             }
@@ -210,6 +229,23 @@ struct CatalogSynchronizerTests {
         }
     }
 
+    @Test(.tags(.error), arguments: [
+        (.sourceCatalogNotFound(catalog), "Source catalog was not found at /App/Localizable.xcstrings"),
+        (.sourceCatalogIsDirectory(catalog), "Source catalog path is a directory: /App/Localizable.xcstrings"),
+        (.targetCatalogIsDirectory(catalog), "Target catalog path is a directory: /App/Localizable.xcstrings"),
+        (.targetDirectoryNotFound(catalog), "Target catalog directory was not found at /App/Localizable.xcstrings"),
+        (.invalidCatalog(catalog, "not JSON"), "Invalid string catalog at /App/Localizable.xcstrings: not JSON")
+    ] as [(CatalogSyncError, String)])
+    func errorMessageNamesTheProblemAndPath(error: CatalogSyncError, expected: String) async {
+        await given {
+            error
+        } when: { error in
+            error.localizedDescription
+        } then: { _, message in
+            #expect(message == expected)
+        }
+    }
+
     /// A `nil` target does not exist before the sync, and must not exist after it.
     @Test(.tags(.error), arguments: [
         ("{ not json", #"{"strings": {}}"#),
@@ -242,6 +278,8 @@ struct CatalogSynchronizerTests {
 }
 
 private extension CatalogSynchronizerTests {
+    static let catalog = URL(fileURLWithPath: "/App/Localizable.xcstrings")
+
     func expectSyncError(
         source: URL,
         target: URL,

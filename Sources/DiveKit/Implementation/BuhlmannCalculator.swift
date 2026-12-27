@@ -7,7 +7,7 @@ import DiveKitInternal
 /// `BuhlmannCalculator` tracks inert gas in a diver's tissues as ``Tissues``.
 /// Start from ``surfaceTissues()``, load the dive with ``loaded(_:through:)``,
 /// then ask for the ``ceiling(of:)``, the
-/// ``noDecompressionLimit(of:at:breathing:)`` or an ascent
+/// ``noDecompressionLimit(of:at:breathing:)``, or an ascent
 /// ``schedule(of:from:breathing:switchingTo:)``.
 ///
 /// All calculations use the provided configuration and ``settings``. Loading
@@ -24,8 +24,16 @@ import DiveKitInternal
 /// let tissues = try calculator.loaded(
 ///     try calculator.surfaceTissues(),
 ///     through: [
-///         try DiveSegment(start: Depth(0), end: Depth(40), duration: Minutes(2), blend: .air),
-///         try DiveSegment(start: Depth(40), end: Depth(40), duration: Minutes(25), blend: .air)
+///         try DiveSegment(
+///             start: Depth(0),
+///             end: Depth(40),
+///             duration: Minutes(2),
+///             blend: .air),
+///         try DiveSegment(
+///             start: Depth(40),
+///             end: Depth(40),
+///             duration: Minutes(25),
+///             blend: .air)
 ///     ])
 /// let schedule = try calculator.schedule(
 ///     of: tissues,

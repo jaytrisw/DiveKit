@@ -75,8 +75,7 @@ let package = Package(
         .target(
             name: "DiveKitLocalization",
             dependencies: [
-                "DiveKitCore",
-                "DiveKitInternal"
+                "DiveKitCore"
             ],
             resources: [
                 .process("Resources")

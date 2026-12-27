@@ -22,6 +22,13 @@ public struct Object: Sendable {
     /// - Parameters:
     ///   - weight: The object's weight.
     ///   - volume: The object's displaced volume.
+    ///
+    /// ```swift
+    /// // 51 kg and 50 L with a metric calculator, or 51 lb and 50 cu ft with an
+    /// // imperial one.
+    /// let object = Object(weight: Mass(51), volume: Volume(50))
+    /// ```
+    ///
     /// - Since: 1.0.0
     public init(weight: Mass, volume: Volume) {
         self.weight = weight

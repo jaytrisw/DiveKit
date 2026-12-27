@@ -29,6 +29,11 @@ public extension Water {
         ///   - value: The density value.
         ///   - unit: The mass unit for the density value.
         ///   - volume: The volume unit the mass is measured per.
+        ///
+        /// ```swift
+        /// let weight = Water.Weight(1.01, unit: .kilograms, per: .liters)
+        /// ```
+        ///
         /// - Since: 1.0.0
         public init(
             _ value: Double,
@@ -44,6 +49,12 @@ public extension Water {
         /// - Parameters:
         ///   - value: The density value.
         ///   - units: The unit system that supplies mass and volume units.
+        ///
+        /// ```swift
+        /// // 1.01 kilograms per liter.
+        /// let weight = Water.Weight(1.01, units: .metric)
+        /// ```
+        ///
         /// - Since: 1.0.0
         public init(
             _ value: Double, units: Units) {

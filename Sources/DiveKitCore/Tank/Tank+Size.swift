@@ -31,6 +31,21 @@ public extension Tank {
         ///   - volume: The tank volume.
         ///   - ratedPressure: The pressure at which the tank volume is rated.
         ///   - unit: The unit used for `volume`.
+        ///
+        /// ```swift
+        /// // Holds 12 liters of water, and is rated at 232 bar.
+        /// let steel12 = Tank.Size(
+        ///     volume: Volume(12),
+        ///     ratedPressure: Pressure(232),
+        ///     unit: .liters)
+        ///
+        /// // Holds 77.4 cubic feet of gas at its rated 3,000 psi.
+        /// let aluminum80 = Tank.Size(
+        ///     volume: Volume(77.4),
+        ///     ratedPressure: Pressure(3_000),
+        ///     unit: .cubicFeet)
+        /// ```
+        ///
         /// - Since: 1.0.0
         public init(volume: Volume, ratedPressure: Pressure, unit: Volume.Unit) {
             self.volume = volume

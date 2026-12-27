@@ -22,6 +22,16 @@ public struct Tank: Sendable {
     /// - Parameters:
     ///   - blend: The gas blend contained in the tank.
     ///   - size: The tank's volume and rated pressure.
+    ///
+    /// ```swift
+    /// let tank = Tank(
+    ///     blend: .air,
+    ///     size: Tank.Size(
+    ///         volume: Volume(12),
+    ///         ratedPressure: Pressure(232),
+    ///         unit: .liters))
+    /// ```
+    ///
     /// - Since: 1.0.0
     public init(blend: Blend<Blended>, size: Size) {
         self.blend = blend

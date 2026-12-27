@@ -45,8 +45,9 @@ for it in `Sources/DiveKit/CoreAliases.swift`. Do the same for a `DiveKitLocaliz
   structure (a parameter pack, as in `Blend.init` and `Tissue.Compartment.init`, or a list) and
   report outcomes in the return value, for example an enum with `.tracked` and `.untracked` cases.
 - Closures are acceptable only as deliberate flexibility points that most consumers never
-  construct: protocol witnesses such as `Tissue.Loading` (which ships `.schreiner` and `.haldane`)
-  and the package-only `Validator`.
+  construct: protocol witnesses such as `Tissue.Loading` (which ships `.schreiner` and `.haldane`),
+  `Water` (which ships `.salt` and `.fresh`, whose values differ by unit system), and the
+  package-only `Validator`.
 - New, unsettled API ships under `@_spi(Experimental)`: mark its declarations in `DiveKit` and its
   typealiases in `CoreAliases.swift`. New `DiveKitCore` declarations behind them, including `Error`
   payload cases, stay plain `public`, because clients cannot SPI-import `DiveKitCore` and so could
@@ -59,7 +60,9 @@ for it in `Sources/DiveKit/CoreAliases.swift`. Do the same for a `DiveKitLocaliz
 
 - Every public declaration has a doc comment ending in `- Since: 1.0.0`. Include `- Parameters:`,
   `- Returns:`, and `- Throws:` where they apply, and a short `swift` example for initializers and
-  entry points.
+  entry points. An initializer needs no example if it takes no arguments, only wraps a number, as
+  in `Depth(30)`, or is called through a literal. Neither does a mock's initializer if the mock's
+  own documentation shows one.
 - State units in prose (atmospheres, minutes) and say what a type does not do when the boundary
   matters for safety.
 - Cite the source of physical constants and coefficients, such as Bennett and Rostain (2003).
@@ -83,8 +86,9 @@ A new payload case, such as `Error.Gas.unmodeled`, touches all of these:
 2. `Sources/DiveKitLocalization/Internal/Localization/LocalizedKey.swift`, with a key in the form
    `dive.kit.error.<domain>.<case>`.
 3. `Sources/DiveKitLocalization/Internal/Localization/Error+LocalizationKey.swift`.
-4. `Sources/DiveKitLocalization/Resources/Localizable.xcstrings`. On macOS,
-   `LocalizationCatalogSourceTests` fails if a key from step 2 is missing here.
+4. `Sources/DiveKitLocalization/Resources/Localizable.xcstrings`, with a `comment` that tells
+   translators when the text appears and what its diving terms and placeholders mean. On macOS,
+   `LocalizationCatalogSourceTests` fails if a key from step 2 is missing here or has no comment.
 5. `Sources/DiveKit/DiveKit.docc/Errors.md`, when the category's description no longer covers it.
 
 A new category also needs a case in `Sources/DiveKitCore/Error/Error.swift`, a branch in
@@ -195,11 +199,15 @@ Run the narrowest relevant check for what changed, and report each command and i
 swift build
 swift test --filter <SuiteName>
 swift test --filter DiveKitCatalogSyncTests
+Scripts/check-tutorials.sh
 swift package plugin --allow-writing-to-package-directory swiftlint --strict
 ```
 
-CI runs SwiftLint, `swift build`, and the catalog sync tests above, then the `DiveKit` test plan on
-macOS and on an iPhone simulator:
+Run `Scripts/check-tutorials.sh` when public API or a tutorial changes. It compiles and runs the code
+in the DocC tutorials, which `swift build` does not check.
+
+CI runs SwiftLint, `swift build`, the tutorial check, and the catalog sync tests above, then the
+`DiveKit` test plan on macOS and on an iPhone simulator:
 
 ```sh
 xcodebuild test -skipPackagePluginValidation -scheme DiveKit -destination 'platform=macOS' -testPlan DiveKit
@@ -214,6 +222,7 @@ Replace `<iPhone>` with a device from `xcrun simctl list devices available`.
   exactly `release-X.Y.Z`.
 - Plans live in `.plan/` (ignored by Git). When a plan exists for the work, its "Constraints
   Already Decided" and "Decisions" sections are requirements.
-- Review and audit output goes to `review/` and `.audits/`.
+- Review output goes to `.reviews/` and audit output to `.audits/` (both ignored by Git). Older
+  reviews are in `review/`.
 - `docs/` is DocC output that the documentation workflow regenerates. Do not edit it by hand.
 - CI reads the runner label from `.runner` and the Xcode version from `.xcode-version`.

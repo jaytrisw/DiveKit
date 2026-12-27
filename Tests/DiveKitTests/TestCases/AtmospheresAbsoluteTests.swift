@@ -2,6 +2,10 @@ import Testing
 @testable import DiveKit
 import DiveKitTestSupport
 
+/// Expected values are `1 + depth / increase`, with the surface at one
+/// atmosphere and the depths per atmosphere that `Water.salt` and `Water.fresh`
+/// cite: 10 m and 10.3 m in metric units, and 33 ft and 34 ft in imperial ones.
+/// Results match within the standard `1e-12` tolerance.
 @Suite("Atmospheres Absolute", .tags(.atmospheresAbsolute))
 struct AtmospheresAbsoluteTests {
     @Test(.tags(.saltWater, .metric), arguments: [

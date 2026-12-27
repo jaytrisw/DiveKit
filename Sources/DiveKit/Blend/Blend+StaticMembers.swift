@@ -10,8 +10,6 @@ public extension Blend where State == Blended {
     /// dive tables, and the equivalent air and narcotic depth formulas, assume
     /// this composition.
     ///
-    /// - Returns: A ``Blend`` in the `Blended` state representing air.
-    ///
     /// ```swift
     /// let air = Blend.air
     /// ```

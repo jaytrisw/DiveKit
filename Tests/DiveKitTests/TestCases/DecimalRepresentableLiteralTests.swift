@@ -2,7 +2,7 @@ import Testing
 @testable import DiveKit
 import DiveKitTestSupport
 
-@Suite("Decimal representable literals")
+@Suite("Decimal representable literals", .tags(.decimalRepresentable))
 struct DecimalRepresentableLiteralTests {
     @Test func floatLiteralKeepsDoublePrecision() async {
         await given {
