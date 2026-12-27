@@ -113,6 +113,27 @@ public protocol GasCalculating {
         start startGas: Pressure,
         end endGas: Pressure) throws(Error) -> Calculation<DecimalResult<Rate<Pressure>>>
 
+    /// Calculates surface air consumption from the pressure consumed.
+    ///
+    /// Types that also conform to ``ConfigurationProviding`` get a default
+    /// implementation from DiveKit.
+    ///
+    /// - Parameters:
+    ///   - depth: The depth at which gas was consumed.
+    ///   - minutes: The elapsed time.
+    ///   - gasConsumed: The consumed tank pressure.
+    /// - Returns: A calculation containing the surface air consumption rate.
+    /// - Throws: ``Error/negative(_:_:)`` if `depth`, `minutes`, or
+    ///   `gasConsumed` is negative, or ``Error/range(_:_:)`` if `minutes` is
+    ///   zero, if `depth`, `minutes`, `gasConsumed`, or the result is not
+    ///   finite, or if the water model's pressure increase is not finite or not
+    ///   greater than zero.
+    /// - Since: 1.0.0
+    func surfaceAirConsumption(
+        at depth: Depth,
+        for minutes: Minutes,
+        consuming gasConsumed: Pressure) throws(Error) -> Calculation<DecimalResult<Rate<Pressure>>>
+
     /// Calculates respiratory minute volume from gas consumed and tank size.
     ///
     /// - Parameters:
