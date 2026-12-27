@@ -818,6 +818,90 @@ def oxygen_custom_limit(t):
     return svg(body + arrow(t, 720, 290, 900, 505, -110), t)
 
 
+# MARK: Test with Mocks
+
+def check_mark(t, x, y, size, width=11):
+    return group(line(f"M {x} {y} q {size * 0.18:.0f} {size * 0.16:.0f} {size * 0.32:.0f} {size * 0.42:.0f} q {size * 0.2:.0f} {-size * 0.62:.0f} {size * 0.68:.0f} {-size * 0.98:.0f}", t["green"], width), "drawn")
+
+
+def mocks_intro(t):
+    # The same crop and title limits as `intro` apply.
+    width, height, surface = 2400, 1000, 140
+    body = sea(t, width, height, surface, 1840, margin=-30) + ripples(t, width, surface, margin=-10)
+    body += ridge(t, width, height, 170, 150, t["far"], 4, -30) + school(1220, 360, 30, 190, t, 7, 0.95)
+    body += ridge(t, width, height, 70, 120, t["mid"], 10, -30, True)
+    at = (1720, 390, 0.8, 8)
+    body += reef((
+        (120, 985, 1.4, sea_fan, 11, CORAL[0]), (400, 990, 1.1, table_coral, 2, CORAL[3]), (680, 985, 1.3, sea_fan, 5, CORAL[2]),
+        (960, 990, 1.1, whips, 4, CORAL[4]), (1240, 990, 1.2, table_coral, 1, CORAL[1]), (1520, 985, 1.4, sea_fan, 8, CORAL[0]),
+        (1800, 990, 1.1, whips, 2, CORAL[4]), (2070, 985, 1.4, sea_fan, 3, CORAL[2]), (2310, 990, 1.2, table_coral, 1, CORAL[3])), t, beam_mask(*at, 480, 40))
+    body += swim(t, *at, 480, 40) + bubbles(3, 1888, 375, 220, t, 18, 9)
+    for x, y, w, words, angle in ((1370, 600, 400, "Given 30 m", -3), (1790, 670, 420, "Called once", 2)):
+        body += note(t, x, y, w, 130, text(w / 2, 88, words, t["ink"], 70, "middle"), angle)
+    body += ridge(t, width, height, 12, 44, t["near"], 14, -30)
+    return svg(body, t, width, height, radius=0)
+
+
+def mocks_chapter(t):
+    # Shown about 190 CSS pixels wide, so only large shapes and words.
+    body = seabed(t, 6) + swim(t, 600, 260, 1.1, 6, 330 if t["night"] else 0, 24) + bubbles(8, 830, 250, 180, t, 12, 13)
+    writing = text(60, 168, "Called once", t["ink"], 126) + check_mark(t, 800, 120, 110, 16)
+    return svg(body + note(t, 130, 540, 960, 250, writing, -2), t)
+
+
+def mocks_prepare(t):
+    body = seabed(t, 5) + school(1010, 150, 16, 110, t, 4, 1.0)
+    body += note(t, 330, 110, 560, 220, text(280, 82, "accepts any calculator", t["pencil"], 46, "middle") + text(280, 168, "DivePlanner", t["ink"], 80, "middle"), -1)
+    for x, y, w, title, name, color, angle in (
+            (60, 560, 510, "In the app", "GasCalculator", t["ink"], -2), (610, 590, 560, "In tests", "GasCalculatorMock", t["blue"], 1.5)):
+        body += note(t, x, y, w, 230, text(40, 78, title, t["pencil"], 52) + text(40, 172, name, color, 56), angle)
+    return svg(body + arrow(t, 290, 535, 480, 350, -30) + arrow(t, 900, 560, 740, 350, -20), t)
+
+
+def mocks_choose_a_result(t):
+    alert = mix(t["red"], "#FFFFFF", 0.35) if t["night"] else t["red"]
+    body = seabed(t, 8) + school(980, 150, 16, 120, t, 4, 1.0)
+    body += note(t, 80, 110, 560, 290, text(44, 86, "Given limit", t["pencil"], 58) + text(44, 222, "30 m", t["ink"], 124), -2)
+    rows = text(44, 112, "30 m", t["ink"], 72) + text(270, 112, "suitable", t["ink"], 64) + check_mark(t, 580, 86, 64)
+    rows += text(44, 246, "31 m", t["ink"], 72) + text(270, 246, "too deep", alert, 64)
+    rows += group(line("M 588 196 L 634 246 M 636 194 L 590 248", alert, 10), "drawn")
+    body += note(t, 420, 540, 700, 310, rows, 1.2, [150])
+    return svg(body + arrow(t, 660, 250, 850, 515, -90), t)
+
+
+def mocks_verify(t):
+    body = seabed(t, 9) + page(t, 80, 110, 640, 540, "Recorded call", ("oxygen: 1.4", "gas: nitrox 32", "result: 30 m"), t["blue"], -2)
+    writing = text(44, 118, "Called once", t["ink"], 82) + check_mark(t, 545, 88, 74, 12)
+    return svg(body + note(t, 480, 660, 670, 180, writing, 1.8), t)
+
+
+def mocks_error(t):
+    alert = mix(t["red"], "#FFFFFF", 0.35) if t["night"] else t["red"]
+    body = seabed(t, 7) + school(1000, 160, 16, 110, t, 5, 1.0)
+    for x, y, title, value, color, angle in ((80, 130, "First call", "error", alert, -2), (560, 530, "Second call", "30 m", t["ink"], 1.5)):
+        body += note(t, x, y, 570, 290, text(44, 86, title, t["pencil"], 58) + text(44, 216, value, color, 116), angle)
+    return svg(body + arrow(t, 670, 280, 890, 505, -100), t)
+
+
+def mocks_real_results(t):
+    body = seabed(t, 6) + school(1000, 160, 16, 110, t, 7, 1.0)
+    body += note(t, 80, 130, 600, 290, text(44, 100, "Nitrox 32", t["ink"], 80) + text(44, 216, "no given result", t["pencil"], 62), -2)
+    body += note(t, 500, 530, 640, 290, text(44, 86, "Calculated limit", t["pencil"], 58) + text(44, 216, "33.75 m", t["ink"], 116), 1.5)
+    return svg(body + arrow(t, 700, 280, 900, 505, -100), t)
+
+
+def mocks_model(t):
+    # The bar's full width is the exposure limit.
+    left, wide = 44, 902
+    mark = left + wide * 0.8
+    bar, used = box(left, 260, wide, 80, 10), box(left, 260, round(wide * 0.9), 80)
+    meter = group(shape(used, t["gold"]), "wash") + group(line(bar, t["ink"], 4) + line(f"M {mark:.0f} 244 V 356", t["ink"], 5), "drawn")
+    writing = text(44, 88, "Given CNS exposure", t["pencil"], 58) + text(66, 208, "90%", t["ink"], 112) + text(mark, 224, "80%", t["pencil"], 54, "middle")
+    alert = mix(t["red"], "#FFFFFF", 0.35) if t["night"] else t["red"]
+    body = seabed(t, 5) + school(1010, 640, 16, 110, t, 4, 1.0) + note(t, 100, 110, 990, 390, meter + writing, -1)
+    return svg(body + note(t, 190, 610, 720, 190, text(360, 124, "Show a warning", alert, 88, "middle"), 1.5), t)
+
+
 IMAGES = {
     "nitrox-dive-intro": intro,
     "nitrox-dive-chapter": chapter,
@@ -839,6 +923,14 @@ IMAGES = {
     "localize-dive-change-a-string": change_a_string,
     "localize-dive-add-a-language": add_a_language,
     "localize-dive-choose-a-locale": choose_a_locale,
+    "mock-dive-intro": mocks_intro,
+    "mock-dive-chapter": mocks_chapter,
+    "mock-dive-prepare": mocks_prepare,
+    "mock-dive-choose-a-result": mocks_choose_a_result,
+    "mock-dive-verify": mocks_verify,
+    "mock-dive-error": mocks_error,
+    "mock-dive-real-results": mocks_real_results,
+    "mock-dive-model": mocks_model,
 }
 
 for name, draw in IMAGES.items():
