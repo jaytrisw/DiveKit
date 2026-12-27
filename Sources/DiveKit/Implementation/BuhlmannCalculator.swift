@@ -1,5 +1,5 @@
 import Foundation
-@_spi(Experimental) import DiveKitCore
+import DiveKitCore
 import DiveKitInternal
 
 /// A calculator for decompression with the Bühlmann ZH-L16 model and gradient factors.

@@ -1,5 +1,5 @@
 import Foundation
-@_spi(Experimental) import DiveKitCore
+import DiveKitCore
 import DiveKitInternal
 
 public extension GasCalculator {

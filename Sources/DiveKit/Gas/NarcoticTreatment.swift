@@ -1,5 +1,5 @@
 import Foundation
-@_spi(Experimental) import DiveKitCore
+import DiveKitCore
 
 /// Overrides how narcotic a gas is for a single calculation.
 ///

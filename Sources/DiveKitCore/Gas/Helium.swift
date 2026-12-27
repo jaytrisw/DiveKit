@@ -2,8 +2,10 @@ import Foundation
 
 /// Helium gas.
 ///
+/// - Important: This is an experimental API. Opt in with
+///   `@_spi(Experimental) import DiveKit`.
+///
 /// - Since: 1.0.0
-@_spi(Experimental)
 public struct Helium: GasRepresentable, Sendable {
     /// Creates a helium gas value.
     ///

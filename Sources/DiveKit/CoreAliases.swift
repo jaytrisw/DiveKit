@@ -1,4 +1,4 @@
-@_spi(Experimental) import DiveKitCore
+import DiveKitCore
 
 @_spi(Experimental) @_documentation(visibility: private)
 public typealias AscentProfile = DiveKitCore.AscentProfile
