@@ -4,7 +4,7 @@ import DiveKitTestSupport
 
 extension GasCalculatorImperialSaltwaterTests {
 
-    // MARK: partialPressure(of:at:using:)
+    // MARK: partialPressure(of:at:)
 
     @Test
     func partialPressureValidInput() async throws {
@@ -15,8 +15,7 @@ extension GasCalculatorImperialSaltwaterTests {
         } when: { input in
             try self.sut.partialPressure(
                 of: input.fractionalPressure,
-                at: input.depth,
-                using: self.physicsCalculator)
+                at: input.depth)
         } then: { _, calculation in
             try expectCalculation(calculation) { result, configuration in
                     #expect(result.value == 0.42)
@@ -31,10 +30,10 @@ extension GasCalculatorImperialSaltwaterTests {
         try await given {
             let fractionalPressure = try FractionalPressure(of: .oxygen, fractionalPressure: 0.21)
             let depth: Depth = -33.0
-            let expectedError: Error = .negative(depth, "GasCalculator.partialPressure(of:at:using:)")
+            let expectedError: Error = .negative(depth, "GasCalculator.partialPressure(of:at:)")
             return (fractionalPressure: fractionalPressure, depth: depth, expectedError: expectedError)
         } when: { input in
-            Result { try self.sut.partialPressure(of: input.fractionalPressure, at: input.depth, using: self.physicsCalculator) }
+            Result { try self.sut.partialPressure(of: input.fractionalPressure, at: input.depth) }
         } then: { input, result in
             try expectThrowsError(when: result.get(), then: input.expectedError) {
                 #expect($0.localizationValue == "dive.kit.error.negative.depth")
@@ -42,7 +41,7 @@ extension GasCalculatorImperialSaltwaterTests {
         }
     }
 
-    // MARK: partialPressure(of:in:at:using:)
+    // MARK: partialPressure(of:in:at:)
 
     @Test
     func partialPressureBlendedValidInput() async throws {
@@ -55,8 +54,7 @@ extension GasCalculatorImperialSaltwaterTests {
             try self.sut.partialPressure(
                 of: input.gas,
                 in: input.blend,
-                at: input.depth,
-                using: self.physicsCalculator)
+                at: input.depth)
         } then: { _, calculation in
             try expectCalculation(calculation) { result, configuration in
                 #expect(result.value.isApproximately(0.42))
@@ -72,10 +70,10 @@ extension GasCalculatorImperialSaltwaterTests {
             let gas = Oxygen()
             let blend = Blend<Blended>.air
             let depth: Depth = -33.0
-            let expectedError: Error = .negative(depth, "GasCalculator.partialPressure(of:in:at:using:)")
+            let expectedError: Error = .negative(depth, "GasCalculator.partialPressure(of:in:at:)")
             return (gas: gas, blend: blend, depth: depth, expectedError: expectedError)
         } when: { input in
-            Result { try self.sut.partialPressure(of: input.gas, in: input.blend, at: input.depth, using: self.physicsCalculator) }
+            Result { try self.sut.partialPressure(of: input.gas, in: input.blend, at: input.depth) }
         } then: { input, result in
             try expectThrowsError(when: result.get(), then: input.expectedError) {
                 #expect($0.localizationValue == "dive.kit.error.negative.depth")
@@ -83,7 +81,7 @@ extension GasCalculatorImperialSaltwaterTests {
         }
     }
 
-    // MARK: partialPressure(of:blending:at:using:)
+    // MARK: partialPressure(of:blending:at:)
 
     @Test
     func partialPressureUnblendedValidInput() async throws {
@@ -98,8 +96,7 @@ extension GasCalculatorImperialSaltwaterTests {
             try self.sut.partialPressure(
                 of: input.gas,
                 blending: input.blend,
-                at: input.depth,
-                using: self.physicsCalculator)
+                at: input.depth)
         } then: { _, calculation in
             try expectCalculation(calculation) { result, configuration in
                 #expect(result.value == 0.42)
@@ -116,10 +113,10 @@ extension GasCalculatorImperialSaltwaterTests {
             let oxygenFraction = 0.21
             let blend = try Blend<Unblended>(.init(of: .oxygen, fractionalPressure: 0.21))
             let depth: Depth = 33.0
-            let expectedError: Error = .blend(.totalPressure(oxygenFraction, blend), "GasCalculator.partialPressure(of:blending:at:using:)")
+            let expectedError: Error = .blend(.totalPressure(oxygenFraction, blend), "GasCalculator.partialPressure(of:blending:at:)")
             return (gas: gas, blend: blend, depth: depth, expectedError: expectedError)
         } when: { input in
-            Result { try self.sut.partialPressure(of: input.gas, blending: input.blend, at: input.depth, using: self.physicsCalculator) }
+            Result { try self.sut.partialPressure(of: input.gas, blending: input.blend, at: input.depth) }
         } then: { input, result in
             try expectThrowsError(when: result.get(), then: input.expectedError) {
                 #expect($0.localizationValue == "dive.kit.error.blend.total.pressure")
@@ -135,10 +132,10 @@ extension GasCalculatorImperialSaltwaterTests {
                 .adding(.oxygen, pressure: 0.21)
                 .filling(with: .nitrogen)
             let depth: Depth = -33.0
-            let expectedError: Error = .negative(depth, "GasCalculator.partialPressure(of:blending:at:using:)")
+            let expectedError: Error = .negative(depth, "GasCalculator.partialPressure(of:blending:at:)")
             return (gas: gas, blend: blend, depth: depth, expectedError: expectedError)
         } when: { input in
-            Result { try self.sut.partialPressure(of: input.gas, blending: input.blend, at: input.depth, using: self.physicsCalculator) }
+            Result { try self.sut.partialPressure(of: input.gas, blending: input.blend, at: input.depth) }
         } then: { input, result in
             try expectThrowsError(when: result.get(), then: input.expectedError) {
                 #expect($0.localizationValue == "dive.kit.error.negative.depth")

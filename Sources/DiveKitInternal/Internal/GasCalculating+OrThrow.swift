@@ -10,7 +10,6 @@ package extension GasCalculating {
     /// - Parameters:
     ///   - fractionalPressure: The fractional pressure of the gas in the breathing mix.
     ///   - depth: The depth at which to calculate partial pressure.
-    ///   - physicsCalculator: A calculator used to determine absolute pressure at depth.
     ///   - configuration: The calculation configuration.
     ///   - callSite: The location where the calculation was requested.
     /// - Returns: A calculation containing the partial pressure of the gas at `depth`.
@@ -23,7 +22,6 @@ package extension GasCalculating {
     /// let result = try calculator.partialPressure(
     ///     of: FractionalPressure(Oxygen(), fractionalPressure: 0.32),
     ///     at: 30,
-    ///     using: physicsCalculator,
     ///     with: configuration,
     ///     callSite)
     /// ```
@@ -32,10 +30,9 @@ package extension GasCalculating {
     func partialPressure<Gas: GasRepresentable>(
         of fractionalPressure: FractionalPressure<Gas>,
         at depth: Depth,
-        using physicsCalculator: PhysicsCalculating,
         with configuration: Configuration,
         _ callSite: CallSite) throws(Error) -> Calculation<PartialPressure<Gas>> {
-            try physicsCalculator.atmospheresAbsolute(at: depth, with: configuration, callSite)
+            try configuration.atmospheresAbsolute(at: depth, callSite)
                 .map { $0.result.value * fractionalPressure.value }
                 .map { .partialPressure($0, configuration: configuration) }
         }
@@ -49,7 +46,6 @@ package extension GasCalculating {
     ///   - gas: The gas whose partial pressure should be calculated.
     ///   - blend: The blended gas mixture containing `gas`.
     ///   - depth: The depth at which to calculate partial pressure.
-    ///   - physicsCalculator: A calculator used to determine absolute pressure at depth.
     ///   - configuration: The calculation configuration.
     ///   - callSite: The location where the calculation was requested.
     /// - Returns: A calculation containing the partial pressure of `gas` at `depth`.
@@ -63,7 +59,6 @@ package extension GasCalculating {
     ///     of: Oxygen(),
     ///     in: blend,
     ///     at: 30,
-    ///     using: physicsCalculator,
     ///     with: configuration,
     ///     callSite)
     /// ```
@@ -73,7 +68,6 @@ package extension GasCalculating {
         of gas: Gas,
         in blend: Blend<Blended>,
         at depth: Depth,
-        using physicsCalculator: PhysicsCalculating,
         with configuration: Configuration,
         _ callSite: CallSite) throws(Error) -> Calculation<PartialPressure<Gas>> {
             try blend.fractionalPressure(of: gas)
@@ -81,7 +75,6 @@ package extension GasCalculating {
                     try partialPressure(
                         of: .init(gas, fractionalPressure: fractionalPressure),
                         at: depth,
-                        using: physicsCalculator,
                         with: configuration,
                         callSite)
                 }
@@ -138,7 +131,6 @@ package extension GasCalculating {
     ///   - depth: The depth at which the gas was consumed.
     ///   - minutes: The elapsed time during which gas was consumed.
     ///   - gasConsumed: The amount of gas consumed over `minutes`.
-    ///   - physicsCalculator: A calculator used to determine absolute pressure at depth.
     ///   - configuration: The calculation configuration.
     ///   - callSite: The location where the calculation was requested.
     /// - Returns: A calculation containing the surface air consumption rate.
@@ -152,7 +144,6 @@ package extension GasCalculating {
     ///     at: 30,
     ///     for: 20,
     ///     consuming: 50,
-    ///     using: physicsCalculator,
     ///     with: configuration,
     ///     callSite)
     /// ```
@@ -162,10 +153,9 @@ package extension GasCalculating {
         at depth: Depth,
         for minutes: Minutes,
         consuming gasConsumed: Pressure,
-        using physicsCalculator: PhysicsCalculating,
         with configuration: Configuration,
         _ callSite: CallSite) throws(Error) -> Calculation<DecimalResult<Rate<Pressure>>> {
-            try physicsCalculator.atmospheresAbsolute(at: depth, with: configuration, callSite)
+            try configuration.atmospheresAbsolute(at: depth, callSite)
                 .map { $0.result.value }
                 .with { () throws(Error) in
                     try depthAirConsumption(for: minutes, consuming: gasConsumed, with: configuration, callSite).result.value

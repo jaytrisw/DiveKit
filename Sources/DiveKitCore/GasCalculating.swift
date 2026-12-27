@@ -12,7 +12,6 @@ public protocol GasCalculating {
     /// - Parameters:
     ///   - fractionalPressure: The gas fraction to evaluate.
     ///   - depth: The depth at which to calculate partial pressure.
-    ///   - physicsCalculator: The physics calculator used for absolute pressure.
     /// - Returns: A calculation containing gas partial pressure.
     /// - Throws: ``Error/negative(_:_:)`` if `depth` is negative, or
     ///   ``Error/range(_:_:)`` if `depth` or the absolute pressure is not
@@ -21,15 +20,13 @@ public protocol GasCalculating {
     /// - Since: 1.0.0
     func partialPressure<Gas: GasRepresentable>(
         of fractionalPressure: FractionalPressure<Gas>,
-        at depth: Depth,
-        using physicsCalculator: PhysicsCalculating) throws(Error) -> Calculation<PartialPressure<Gas>>
+        at depth: Depth) throws(Error) -> Calculation<PartialPressure<Gas>>
 
     /// Calculates the best enriched-air blend for a target oxygen partial pressure.
     ///
     /// - Parameters:
     ///   - depth: The target depth.
     ///   - partialPressure: The target oxygen partial pressure.
-    ///   - physicsCalculator: The physics calculator used for absolute pressure.
     /// - Returns: A calculation containing the resulting validated blend.
     /// - Throws: ``Error/negative(_:_:)`` if `depth` or `partialPressure` is
     ///   negative, or ``Error/range(_:_:)`` if `depth` or `partialPressure` is
@@ -41,8 +38,7 @@ public protocol GasCalculating {
     /// - Since: 1.0.0
     func bestBlend(
         for depth: Depth,
-        partialPressure: PartialPressure<Oxygen>,
-        using physicsCalculator: PhysicsCalculating) throws(Error) -> Calculation<Blend<Blended>>
+        partialPressure: PartialPressure<Oxygen>) throws(Error) -> Calculation<Blend<Blended>>
 
     /// Calculates equivalent air depth for a validated gas blend.
     ///
@@ -83,7 +79,6 @@ public protocol GasCalculating {
     ///   - gas: The gas to evaluate.
     ///   - blend: The validated blend.
     ///   - depth: The depth at which to calculate partial pressure.
-    ///   - physicsCalculator: The physics calculator used for absolute pressure.
     /// - Returns: A calculation containing gas partial pressure.
     /// - Throws: ``Error/negative(_:_:)`` if `depth` is negative, or
     ///   ``Error/range(_:_:)`` if `depth` or the absolute pressure is not
@@ -93,8 +88,7 @@ public protocol GasCalculating {
     func partialPressure<Gas: GasRepresentable>(
         of gas: Gas,
         in blend: Blend<Blended>,
-        at depth: Depth,
-        using physicsCalculator: PhysicsCalculating) throws(Error) -> Calculation<PartialPressure<Gas>>
+        at depth: Depth) throws(Error) -> Calculation<PartialPressure<Gas>>
 
     /// Calculates surface air consumption from start and end pressures.
     ///
@@ -103,7 +97,6 @@ public protocol GasCalculating {
     ///   - minutes: The elapsed time.
     ///   - startGas: The starting tank pressure.
     ///   - endGas: The ending tank pressure.
-    ///   - physicsCalculator: The physics calculator used for absolute pressure.
     /// - Returns: A calculation containing the surface air consumption rate.
     /// - Throws: ``Error/negative(_:_:)`` if `depth`, `minutes`, `startGas`,
     ///   `endGas`, or the consumed pressure is negative, or
@@ -115,8 +108,7 @@ public protocol GasCalculating {
         at depth: Depth,
         for minutes: Minutes,
         start startGas: Pressure,
-        end endGas: Pressure,
-        using physicsCalculator: PhysicsCalculating) throws(Error) -> Calculation<DecimalResult<Rate<Pressure>>>
+        end endGas: Pressure) throws(Error) -> Calculation<DecimalResult<Rate<Pressure>>>
 
     /// Calculates respiratory minute volume from gas consumed and tank size.
     ///
@@ -125,7 +117,6 @@ public protocol GasCalculating {
     ///   - minutes: The elapsed time.
     ///   - gasConsumed: The consumed tank pressure.
     ///   - tank: The tank used for the dive.
-    ///   - physicsCalculator: The physics calculator used for absolute pressure.
     /// - Returns: A calculation containing respiratory minute volume.
     /// - Throws: ``Error/tank(_:_:)`` if the tank volume is negative or its
     ///   rated pressure is not positive, ``Error/negative(_:_:)`` if `depth`,
@@ -139,6 +130,5 @@ public protocol GasCalculating {
         at depth: Depth,
         for minutes: Minutes,
         consuming gasConsumed: Pressure,
-        with tank: Tank,
-        using physicsCalculator: PhysicsCalculating) throws(Error) -> Calculation<DecimalResult<Rate<Volume>>>
+        with tank: Tank) throws(Error) -> Calculation<DecimalResult<Rate<Volume>>>
 }

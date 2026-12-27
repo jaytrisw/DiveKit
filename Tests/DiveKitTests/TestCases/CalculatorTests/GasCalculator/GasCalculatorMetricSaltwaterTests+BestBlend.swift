@@ -4,7 +4,7 @@ import DiveKitTestSupport
 
 extension GasCalculatorMetricSaltwaterTests {
 
-    // MARK: bestBlend(for:partialPressure:using:)
+    // MARK: bestBlend(for:partialPressure:)
 
     /// Metric salt water is 10 m per atmosphere, so each depth is a whole number
     /// of atmospheres and the expected fraction is the exact decimal quotient
@@ -20,8 +20,7 @@ extension GasCalculatorMetricSaltwaterTests {
         } when: { sut in
             try sut.bestBlend(
                 for: .init(depth),
-                partialPressure: .init(partialPressure),
-                using: PhysicsCalculator(.metric, water: .salt))
+                partialPressure: .init(partialPressure))
         } then: { sut, calculation in
             let oxygen = try calculation.result.fractionalPressure(of: .oxygen)
             #expect(oxygen.value.isApproximately(oxygenFraction))

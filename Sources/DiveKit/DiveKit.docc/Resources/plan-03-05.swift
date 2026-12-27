@@ -19,8 +19,7 @@ if plannedDepth.value > maximumOperatingDepth.result.value {
 let oxygenAtPlannedDepth = try gasCalculator.partialPressure(
     of: Oxygen(),
     in: nitrox32,
-    at: plannedDepth,
-    using: physicsCalculator)
+    at: plannedDepth)
 let equivalentAirDepth = try gasCalculator.equivalentAirDepth(
     for: plannedDepth,
     with: nitrox32)
@@ -29,8 +28,7 @@ let surfaceAirConsumption = try gasCalculator.surfaceAirConsumption(
     at: Depth(18),
     for: Minutes(45),
     start: Pressure(200),
-    end: Pressure(60),
-    using: physicsCalculator)
+    end: Pressure(60))
 
 let steel12 = Tank(
     blend: nitrox32,
@@ -39,8 +37,7 @@ let respiratoryMinuteVolume = try gasCalculator.respiratoryMinuteVolume(
     at: Depth(18),
     for: Minutes(45),
     consuming: Pressure(140),
-    with: steel12,
-    using: physicsCalculator)
+    with: steel12)
 
 let ambientPressure = try physicsCalculator.atmospheresAbsolute(at: plannedDepth)
 let gasNeeded = respiratoryMinuteVolume.result.value

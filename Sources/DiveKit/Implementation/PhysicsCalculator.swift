@@ -56,7 +56,7 @@ extension PhysicsCalculator: PhysicsCalculating {
     /// - Since: 1.0.0
     public func gaugePressure(
         at depth: Depth) throws(DiveKit.Error) -> Calculation<DecimalResult<Pressure>> {
-            try gaugePressure(at: depth, with: configuration, .from(self))
+            try configuration.gaugePressure(at: depth, .from(self))
         }
 
     /// Calculates the volume of air at depth from a known surface volume.
@@ -88,7 +88,7 @@ extension PhysicsCalculator: PhysicsCalculating {
             return try volume
                 .validatedFiniteNonNegative(callSite)
                 .map { (_: Volume) throws(DiveKit.Error) in
-                    try atmospheresAbsolute(at: depth, with: configuration, callSite)
+                    try configuration.atmospheresAbsolute(at: depth, callSite)
                 }
                 .map { volume.value / $0.result.value }
                 .validatedFinite(callSite)
@@ -124,7 +124,7 @@ extension PhysicsCalculator: PhysicsCalculating {
             return try volume
                 .validatedFiniteNonNegative(callSite)
                 .map { (_: Volume) throws(DiveKit.Error) in
-                    try atmospheresAbsolute(at: depth, with: configuration, callSite)
+                    try configuration.atmospheresAbsolute(at: depth, callSite)
                 }
                 .map { volume.value * $0.result.value }
                 .validatedFinite(callSite)
@@ -150,7 +150,7 @@ extension PhysicsCalculator: PhysicsCalculating {
     /// - Since: 1.0.0
     public func atmospheresAbsolute(
         at depth: Depth) throws(DiveKit.Error) -> Calculation<DecimalResult<Pressure>> {
-            try atmospheresAbsolute(at: depth, with: configuration, .from(self))
+            try configuration.atmospheresAbsolute(at: depth, .from(self))
         }
 
     /// Calculates the change in pressure between two depths.
@@ -176,9 +176,9 @@ extension PhysicsCalculator: PhysicsCalculating {
     public func pressureChange(
         from firstDepth: Depth,
         to secondDepth: Depth) throws(DiveKit.Error) -> Calculation<DecimalResult<Pressure>> {
-            try atmospheresAbsolute(at: firstDepth, with: configuration, .from(self))
+            try configuration.atmospheresAbsolute(at: firstDepth, .from(self))
                 .with { () throws(DiveKit.Error) in
-                    try atmospheresAbsolute(at: secondDepth, with: configuration, .from(self))
+                    try configuration.atmospheresAbsolute(at: secondDepth, .from(self))
                 }
                 .map { $0.second.result.value - $0.first.result.value }
                 .map { .decimal($0, unit: .atmospheres, configuration: configuration) }

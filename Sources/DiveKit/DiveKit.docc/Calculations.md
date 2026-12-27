@@ -38,15 +38,14 @@ let oxygen = try FractionalPressure(of: Oxygen(), fractionalPressure: 0.32)
 
 let partialPressure = try gasCalculator.partialPressure(
     of: oxygen,
-    at: 99,
-    using: physicsCalculator)
+    at: 99)
 ```
 
-Use ``GasCalculator/bestBlend(for:partialPressure:using:)``, ``GasCalculator/maximumOperatingDepth(for:in:)``, and ``GasCalculator/equivalentAirDepth(for:with:)`` for planning calculations. For an example, see <doc:GasBlends#Find-the-Best-Blend>.
+Use ``GasCalculator/bestBlend(for:partialPressure:)``, ``GasCalculator/maximumOperatingDepth(for:in:)``, and ``GasCalculator/equivalentAirDepth(for:with:)`` for planning calculations. For an example, see <doc:GasBlends#Find-the-Best-Blend>.
 
 ## Gas Consumption Calculations
 
-``GasCalculator/surfaceAirConsumption(at:for:start:end:using:)`` calculates a
+``GasCalculator/surfaceAirConsumption(at:for:start:end:)`` calculates a
 surface air consumption (SAC) rate, the tank pressure used per minute at the
 surface, from the pressure used at a depth.
 
@@ -55,8 +54,7 @@ let surfaceAirConsumption = try gasCalculator.surfaceAirConsumption(
     at: 66,
     for: 30,
     start: 3000,
-    end: 1500,
-    using: physicsCalculator)
+    end: 1500)
 ```
 
 Respiratory minute volume (RMV) is the volume of gas used per minute at the
@@ -71,8 +69,7 @@ let respiratoryMinuteVolume = try gasCalculator.respiratoryMinuteVolume(
     at: 66,
     for: 30,
     consuming: 1500,
-    with: aluminum80,
-    using: physicsCalculator)
+    with: aluminum80)
 ```
 
 Describe a liter tank by its internal water capacity with a `Tank.Size`. The

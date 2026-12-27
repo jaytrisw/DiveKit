@@ -13,8 +13,7 @@ struct GasCalculatorMetricSaltwaterTests {
             try sut.surfaceAirConsumption(
                 at: 15,
                 for: 10,
-                consuming: 40,
-                using: PhysicsCalculator(.metric, water: .salt))
+                consuming: 40)
         } then: { sut, calculation in
             #expect(calculation.result.value.isApproximately(1.6))
             #expect(calculation.result.unit == .perMinute(.bar))
@@ -33,8 +32,7 @@ struct GasCalculatorMetricSaltwaterTests {
                 consuming: 1,
                 with: Tank(
                     blend: .air,
-                    size: .init(volume: 12, ratedPressure: 200, unit: .liters)),
-                using: PhysicsCalculator(.metric, water: .salt))
+                    size: .init(volume: 12, ratedPressure: 200, unit: .liters)))
         } then: { sut, calculation in
             #expect(calculation.result.value.isApproximately(12))
             #expect(calculation.result.unit == .perMinute(.liters))
@@ -51,8 +49,7 @@ struct GasCalculatorMetricSaltwaterTests {
                 at: 0,
                 for: 1,
                 consuming: 1,
-                with: Tank.cubicFeet(80, ratedPressure: 3000, with: .air),
-                using: PhysicsCalculator(.metric, water: .salt))
+                with: Tank.cubicFeet(80, ratedPressure: 3000, with: .air))
         } then: { sut, calculation in
             #expect(calculation.result.value.isApproximately(10.952008, with: .loose))
             #expect(calculation.result.unit == .perMinute(.liters))
