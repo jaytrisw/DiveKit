@@ -16,6 +16,11 @@ import Foundation
 /// finds that number and replaces it with the value at the precision of the
 /// format style. With any other number format, the precision may be ignored.
 ///
+/// The argument is already rounded to the precision the string is displayed
+/// with, so that a plural variant can match the displayed number: 1.04 with no
+/// decimals arrives as 1. Use it only to choose the variant and to format the
+/// string, not to calculate another value, such as the depth in another unit.
+///
 /// - Since: 1.0.0
 public struct LocalizationResolver: Sendable {
     /// Resolves a localization key, optional format arguments, and locale.
