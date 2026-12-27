@@ -48,10 +48,6 @@ package extension Mappable {
 ///
 /// - Since: 1.0.0
 extension Blend: Mappable {}
-/// Allows buoyancy values to be transformed with the internal mapping helpers.
-///
-/// - Since: 1.0.0
-extension Buoyancy: Mappable {}
 /// Allows calculations to be transformed with the internal mapping helpers.
 ///
 /// - Since: 1.0.0
@@ -60,10 +56,6 @@ extension Calculation: Mappable {}
 ///
 /// - Since: 1.0.0
 extension Double: Mappable {}
-/// Allows physical objects to be transformed with the internal mapping helpers.
-///
-/// - Since: 1.0.0
-extension Object: Mappable {}
 /// Allows fractional pressures to be transformed with the internal mapping helpers.
 ///
 /// - Since: 1.0.0
@@ -76,10 +68,6 @@ extension OxygenExposure: Mappable {}
 ///
 /// - Since: 1.0.0
 extension PartialPressure: Mappable {}
-/// Allows tanks to be transformed with the internal mapping helpers.
-///
-/// - Since: 1.0.0
-extension Tank: Mappable {}
 /// Allows internal tuples to be transformed with the internal mapping helpers.
 ///
 /// - Since: 1.0.0
