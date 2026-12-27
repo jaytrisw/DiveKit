@@ -73,7 +73,8 @@ package extension Validator where Value == Double {
     /// - Returns: A validator that returns `true` if `|value - other| <= tolerance`.
     ///
     /// ```swift
-    /// Validator<Double>.approximatelyEqual(to: 1, tolerance: 1e-12).validate(0.9999999999999999) // true
+    /// let isOne = Validator<Double>.approximatelyEqual(to: 1, tolerance: 1e-12)
+    /// isOne.validate(0.9999999999999999) // true
     /// ```
     ///
     /// - Since: 1.0.0

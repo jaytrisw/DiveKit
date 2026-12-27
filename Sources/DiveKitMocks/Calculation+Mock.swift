@@ -20,7 +20,10 @@ public extension Calculation {
     /// Creates a calculation of a value with a unit for a mock to return.
     ///
     /// ```swift
-    /// let depth = Calculation<DecimalResult<Depth>>.mock(33.75, unit: .meters, configuration: configuration)
+    /// let depth = Calculation<DecimalResult<Depth>>.mock(
+    ///     33.75,
+    ///     unit: .meters,
+    ///     configuration: configuration)
     /// ```
     ///
     /// - Parameters:

@@ -2,7 +2,8 @@ public extension Mock {
     /// A recorded call, with what went in and what came out.
     ///
     /// ```swift
-    /// let call = try #require(verify(mock).maximumOperatingDepth(for: .any, in: .any).calls.first)
+    /// let calls = verify(mock).maximumOperatingDepth(for: .any, in: .any).calls
+    /// let call = try #require(calls.first)
     ///
     /// #expect(call.input.partialPressure == 1.4)
     /// #expect(try call.output.get().result.value == 33.75)

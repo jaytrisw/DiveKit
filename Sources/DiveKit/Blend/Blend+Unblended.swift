@@ -122,7 +122,8 @@ public extension Blend where State == Unblended {
     ///   contains its gas.
     ///
     /// ```swift
-    /// let updated = try blend.adding(FractionalPressure(of: .oxygen, fractionalPressure: 0.21))
+    /// let updated = try blend.adding(
+    ///     FractionalPressure(of: .oxygen, fractionalPressure: 0.21))
     /// ```
     ///
     /// - Since: 1.0.0
@@ -159,7 +160,8 @@ public extension Blend where State == Unblended {
     ///   contain its gas.
     ///
     /// ```swift
-    /// let updated = try blend.updating(FractionalPressure(of: .oxygen, fractionalPressure: 0.32))
+    /// let updated = try blend.updating(
+    ///     FractionalPressure(of: .oxygen, fractionalPressure: 0.32))
     /// ```
     ///
     /// - Since: 1.0.0

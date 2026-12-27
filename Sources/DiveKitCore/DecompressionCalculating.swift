@@ -4,7 +4,7 @@ import Foundation
 ///
 /// A conforming type owns its model's state as ``Tissues``: start from
 /// ``surfaceTissues()``, load the dive with ``loaded(_:through:)``, and pass
-/// the result to ``ceiling(of:)``, ``noDecompressionLimit(of:at:breathing:)``
+/// the result to ``ceiling(of:)``, ``noDecompressionLimit(of:at:breathing:)``,
 /// or ``schedule(of:from:breathing:switchingTo:)``. Conforming types report
 /// invalid domain inputs, such as negative depths, by throwing ``Error``.
 ///

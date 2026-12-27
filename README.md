@@ -97,7 +97,7 @@ Run SwiftLint with the Swift Package plugin:
 swift package plugin --allow-writing-to-package-directory swiftlint --strict
 ```
 
-SwiftLint also runs on the test targets during builds, through the package build-tool plugin. The first local Xcode build may ask you to trust and enable the `SwiftLintBuildToolPlugin`. The library and `catalog-sync` targets do not use that plugin, because it would also lint them in every app that builds DiveKit. Run the command above to check them.
+SwiftLint also runs on the test targets during builds, through the package build-tool plugin. The first local Xcode build may ask for the `SwiftLintBuildToolPlugin` to be trusted and enabled. The library and `catalog-sync` targets do not use that plugin, because it would also lint them in every app that builds DiveKit. Run the command above to check them.
 
 Run the macOS test plan:
 
