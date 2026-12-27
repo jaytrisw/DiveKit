@@ -121,6 +121,11 @@ extension GasCalculator: GasCalculating {
 
     /// Calculates the equivalent air depth (EAD).
     ///
+    /// The depth is negative when the blend has a lower nitrogen partial pressure
+    /// at `depth` than air has at the surface. For example, EAN32 at the surface
+    /// gives about -4.6 ft in imperial salt water. Check the sign before
+    /// presenting the result as a depth.
+    ///
     /// - Parameters:
     ///   - depth: The actual depth.
     ///   - blend: The gas mixture.

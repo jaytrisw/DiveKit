@@ -10,6 +10,10 @@ public extension GasCalculator {
     /// the same potencies, is equally narcotic, so the END of air always equals
     /// the actual depth.
     ///
+    /// The depth is negative when the blend is less narcotic at `depth` than air
+    /// is at the surface. For example, Tx 18/45 at 10 m gives about -0.6 m in
+    /// metric salt water. Check the sign before presenting the result as a depth.
+    ///
     /// Oxygen is not narcotic by default. To treat it as narcotic, as many
     /// agencies do, pass `.narcotic(.oxygen)`. Treatments apply to this
     /// calculation only; if a gas is treated more than once, the last treatment
@@ -43,6 +47,10 @@ public extension GasCalculator {
         }
 
     /// Calculates the equivalent narcotic depth (END) for an unblended gas mixture.
+    ///
+    /// The depth is negative when the blend is less narcotic at `depth` than air
+    /// is at the surface. For example, Tx 18/45 at 10 m gives about -0.6 m in
+    /// metric salt water. Check the sign before presenting the result as a depth.
     ///
     /// - Parameters:
     ///   - depth: The actual depth.

@@ -42,6 +42,9 @@ public protocol GasCalculating {
 
     /// Calculates equivalent air depth for a validated gas blend.
     ///
+    /// The depth is negative when the blend has a lower nitrogen partial pressure
+    /// at `depth` than air has at the surface.
+    ///
     /// - Parameters:
     ///   - depth: The actual depth.
     ///   - blend: The validated blend.
