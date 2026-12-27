@@ -7,8 +7,6 @@ public extension Water {
     /// This configuration provides standard values for salt water density and
     /// pressure increase per unit depth, based on the selected unit system.
     ///
-    /// - Returns: A `Water` instance configured for salt water conditions.
-    ///
     /// ```swift
     /// let water = Water.salt
     /// ```
@@ -36,8 +34,6 @@ public extension Water {
     ///
     /// This configuration provides standard values for fresh water density and
     /// pressure increase per unit depth, based on the selected unit system.
-    ///
-    /// - Returns: A `Water` instance configured for fresh water conditions.
     ///
     /// ```swift
     /// let water = Water.fresh

@@ -12,9 +12,8 @@ public struct PartialPressure<Gas: GasRepresentable>: Sendable, Equatable, Hasha
     /// - Since: 1.0.0
     public let value: Double
 
-    /// The unit used for partial-pressure values.
+    /// The unit used for partial-pressure values, which is always atmospheres.
     ///
-    /// - Returns: `.atmospheres`.
     /// - Since: 1.0.0
     public var unit: Pressure.Unit {
         .atmospheres

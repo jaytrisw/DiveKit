@@ -6,9 +6,6 @@ package extension Validator where Value: DecimalRepresentable {
     /// This is commonly used to enforce that domain values representing
     /// quantities, such as depth, pressure, or time, are not negative.
     ///
-    /// - Returns: A validator that returns `true` if the value is greater than
-    ///   or equal to `.zero`.
-    ///
     /// ```swift
     /// let isValid = Validator<Depth>.nonNegative
     /// isValid.validate(10)  // true
@@ -37,8 +34,6 @@ package extension Validator where Value: DecimalRepresentable {
     }
 
     /// A validator that succeeds when the value is neither infinite nor NaN.
-    ///
-    /// - Returns: A validator that returns `true` if the value is finite.
     ///
     /// ```swift
     /// let isFinite = Validator<Minutes>.finite
