@@ -18,14 +18,16 @@ struct GasCalculatorEquivalentNarcoticDepthAirTests {
     }
 
     private func expectAirEqualsActualDepth(_ depth: Depth, in water: Water) async throws {
-        try await given {
-            GasCalculator(.metric, water: water)
-        } when: { sut in
-            (oxygenNotNarcotic: try sut.equivalentNarcoticDepth(for: depth, with: .air),
-             oxygenNarcotic: try sut.equivalentNarcoticDepth(for: depth, with: .air, treating: .narcotic(.oxygen)))
-        } then: { _, calculations in
-            #expect(calculations.oxygenNotNarcotic.result.value.isApproximately(depth.value))
-            #expect(calculations.oxygenNarcotic.result.value.isApproximately(depth.value))
+        try await Log.standard.withMode(.enabled) {
+            try await given {
+                GasCalculator(.metric, water: water)
+            } when: { sut in
+                (oxygenNotNarcotic: try sut.equivalentNarcoticDepth(for: depth, with: .air),
+                 oxygenNarcotic: try sut.equivalentNarcoticDepth(for: depth, with: .air, treating: .narcotic(.oxygen)))
+            } then: { _, calculations in
+                #expect(calculations.oxygenNotNarcotic.result.value.isApproximately(depth.value))
+                #expect(calculations.oxygenNarcotic.result.value.isApproximately(depth.value))
+            }
         }
     }
 }
