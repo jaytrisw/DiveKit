@@ -43,7 +43,3 @@ package extension Validatable {
 ///
 /// - Since: 1.0.0
 extension Double: Validatable {}
-/// Allows ``DiveKitCore/Depth`` values to be validated by internal helpers.
-///
-/// - Since: 1.0.0
-extension Depth: Validatable {}

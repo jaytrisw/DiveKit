@@ -19,8 +19,7 @@ if plannedDepth.value > maximumOperatingDepth.result.value {
 let oxygenAtPlannedDepth = try gasCalculator.partialPressure(
     of: Oxygen(),
     in: nitrox32,
-    at: plannedDepth,
-    using: physicsCalculator)
+    at: plannedDepth)
 let equivalentAirDepth = try gasCalculator.equivalentAirDepth(
     for: plannedDepth,
     with: nitrox32)
@@ -29,5 +28,4 @@ let surfaceAirConsumption = try gasCalculator.surfaceAirConsumption(
     at: Depth(18),
     for: Minutes(45),
     start: Pressure(200),
-    end: Pressure(60),
-    using: physicsCalculator)
+    end: Pressure(60))

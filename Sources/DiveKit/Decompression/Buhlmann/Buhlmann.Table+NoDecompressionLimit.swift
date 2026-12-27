@@ -1,5 +1,5 @@
 import Foundation
-@_spi(Experimental) import DiveKitCore
+import DiveKitCore
 import DiveKitInternal
 
 @_spi(Experimental)
@@ -106,24 +106,26 @@ extension Buhlmann.Table {
                 }
             }
 
-            /// Returns whether any of `compartments` has a ceiling below the surface after `minutes`.
+            /// Returns whether any compartment has a ceiling below the surface
+            /// after `minutes`.
             func hasCeiling(
                 _ compartments: [[(matched: MatchedGas, fraction: Double)]],
                 after minutes: Double) throws(Error) -> Bool {
-                    // Check every compartment so an invalid model tension throws regardless of order.
-                    var hasCeiling = false
-                    for compartment in compartments {
-                        let tensions = try compartment.map { (gas) throws(Error) in
-                            (limit: gas.matched.limit,
-                             tension: minutes > 0
-                                ? try gas.matched.entry.loaded(for: minutes, fraction: gas.fraction, breathed: (breathed, breathed), using: model, callSite).tension
-                                : gas.matched.entry.tension)
+                    // `map` checks every compartment before `contains`, so an invalid
+                    // model tension throws regardless of order.
+                    try compartments
+                        .map { (compartment: [(matched: MatchedGas, fraction: Double)]) throws(Error) in
+                            try Self.toleratedAmbientPressure(
+                                of: try compartment.map { (gas) throws(Error) in
+                                    (limit: gas.matched.limit,
+                                     tension: minutes > 0
+                                        ? try gas.matched.entry.loaded(for: minutes, fraction: gas.fraction, breathed: (breathed, breathed), using: model, callSite).tension
+                                        : gas.matched.entry.tension)
+                                },
+                                gradientFactor: gradientFactor,
+                                callSite).value
                         }
-                        if try Self.toleratedAmbientPressure(of: tensions, gradientFactor: gradientFactor, callSite).value > Surface.pressure {
-                            hasCeiling = true
-                        }
-                    }
-                    return hasCeiling
+                        .contains { $0 > Surface.pressure }
                 }
 
             let counterDiffusing = matched.filter { compartment in

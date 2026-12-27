@@ -25,11 +25,11 @@ public extension LocalizationResolver {
     static func catalog(
         named table: String = "Localizable",
         in bundle: Bundle) -> Self {
-        return .init { key, arguments, locale in
-            bundle.string(for: key, table: table, locale: locale)
-                .applying(arguments, locale: locale)
+            .init { key, arguments, locale in
+                bundle.string(for: key, table: table, locale: locale)
+                    .applying(arguments, locale: locale)
+            }
         }
-    }
 }
 
 private extension Bundle {

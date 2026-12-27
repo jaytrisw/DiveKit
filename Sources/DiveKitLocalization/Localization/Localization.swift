@@ -15,6 +15,12 @@ public final class Localization: Sendable {
 
     @TaskLocal private static var scopedState: ScopedState?
 
+    /// The precision of the format style that is formatting a value, used to
+    /// choose the plural variant that matches the displayed number.
+    ///
+    /// - Since: 1.0.0
+    @TaskLocal static var formatStylePrecision: NumberFormatStyleConfiguration.Precision?
+
     private let state: OSAllocatedUnfairLock<State> = .init(
         initialState: .init(resolver: .default, locale: .autoupdatingCurrent))
 

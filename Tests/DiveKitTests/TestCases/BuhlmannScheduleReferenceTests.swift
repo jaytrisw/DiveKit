@@ -2,7 +2,8 @@ import Testing
 @_spi(Experimental) @testable import DiveKit
 @_spi(Experimental) import DiveKitTestSupport
 
-/// Schedules checked against decotengu 0.14.1, an independent ZH-L16-GF planner.
+/// Schedules checked against decotengu 0.14.1, the ZH-L16-GF planner whose
+/// ascent rules DiveKit follows.
 ///
 /// Expected values are decotengu's output for `Engine.calculate(depth, runtime)`
 /// with `ZH_L16C_GF`, its default ascent rate of 10 m/min, descent rate of

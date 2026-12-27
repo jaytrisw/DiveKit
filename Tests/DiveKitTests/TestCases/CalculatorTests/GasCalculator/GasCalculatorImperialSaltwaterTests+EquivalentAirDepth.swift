@@ -25,6 +25,18 @@ extension GasCalculatorImperialSaltwaterTests {
     }
 
     @Test
+    func equivalentAirDepthIsNegativeWhenTheBlendHasLessNitrogenThanAirAtTheSurface() async throws {
+        try await given {
+            try Blend<Blended>.enrichedAir(0.32)
+        } when: { blend in
+            try self.sut.equivalentAirDepth(for: 0, with: blend)
+        } then: { _, calculation in
+            // (0 + 33) × 0.68 / 0.79 − 33 = −363 / 79 = −4.594936708860759… ft.
+            #expect(calculation.result.value.isApproximately(-4.594936708860759))
+        }
+    }
+
+    @Test
     func equivalentAirDepthUnblendedValidInput() async throws {
         try await given {
             let depth: Depth = 80.0

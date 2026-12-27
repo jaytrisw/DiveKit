@@ -19,6 +19,9 @@ public struct Water: Sendable {
 
     /// Creates a water model.
     ///
+    /// Each closure can return a value in any unit. Calculations convert it to
+    /// the units of their configuration.
+    ///
     /// - Parameters:
     ///   - weight: A closure that returns water weight density for a unit system.
     ///   - pressure: A closure that returns pressure increase for a unit system.

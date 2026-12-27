@@ -1,5 +1,5 @@
 import Foundation
-@_spi(Experimental) import DiveKitCore
+import DiveKitCore
 import DiveKitInternal
 
 @_spi(Experimental)
@@ -57,20 +57,21 @@ public extension Buhlmann.Table {
 }
 
 extension Buhlmann.Table {
-    /// Returns the shallowest depth every compartment tolerates, reporting errors at `callSite`.
+    /// Returns the shallowest depth every compartment tolerates, reporting errors
+    /// at `callSite`.
     func ceiling(
         of compartments: [Tissue.Compartment],
         gradientFactor: GradientFactor,
         configuration: Configuration,
         _ callSite: CallSite) throws(Error) -> Calculation<DecimalResult<Depth>> {
             let increase = try configuration.pressureIncrease(callSite)
-            let tolerated = try Self.maximumToleratedAmbientPressure(
+            return try Self.maximumToleratedAmbientPressure(
                 of: try compartments.map { (compartment: Tissue.Compartment) throws(Error) in try matchedGases(of: compartment, callSite) },
                 gradientFactor: gradientFactor,
                 callSite)
-            let depth = try Swift.max(Surface.depth(atAmbientPressure: tolerated, increase: increase), .zero)
+                .map { Swift.max(Surface.depth(atAmbientPressure: $0, increase: increase), .zero) }
                 .validatedFinite(callSite)
-            return .decimal(depth, unit: \.depth, from: configuration)
+                .map { .decimal($0, unit: \.depth, from: configuration) }
         }
 
     /// Returns the lowest ambient pressure a compartment tolerates, as described for
@@ -92,9 +93,11 @@ extension Buhlmann.Table {
                 callSite)
         }
 
-    /// Returns each tracked gas with its entry and the coefficients of the one row covering them all.
+    /// Returns each tracked gas with its entry and the coefficients of the one row
+    /// covering them all.
     ///
-    /// The match depends only on gases and half-times, so it can be reused while tensions change.
+    /// The match depends only on gases and half-times, so it can be reused while
+    /// tensions change.
     func matchedGases(
         of compartment: Tissue.Compartment,
         _ callSite: CallSite) throws(Error) -> [MatchedGas] {

@@ -46,33 +46,33 @@ struct BuoyancyCalculatorMetricSaltwaterTests {
     }
 
     @Test(.tags(.error))
-    func metricSaltwaterBuoyancyInvalidWeightInput() throws {
-        let weight: Mass = -209
-        let volume: Volume = 200
-        let object: Object = .init(weight: weight, volume: volume)
-        let expectedError = Error.negative(weight, "BuoyancyCalculator.buoyancy(of:)")
-        let sut = BuoyancyCalculator(.metric, water: .salt)
-
-        try expectThrowsError(
-            when: sut.buoyancy(of: object),
-            then: expectedError) {
-                #expect($0.localizationValue == "dive.kit.error.negative.weight")
-            }
+    func metricSaltwaterBuoyancyInvalidWeightInput() async throws {
+        try await given {
+            let object = Object(weight: -209, volume: 200)
+            let expectedError = Error.negative(Mass(-209), "BuoyancyCalculator.buoyancy(of:)")
+            return (object: object, expectedError: expectedError)
+        } when: { input in
+            try expectThrowsError(
+                when: try BuoyancyCalculator(.metric, water: .salt).buoyancy(of: input.object),
+                then: input.expectedError) {
+                    #expect($0.localizationValue == "dive.kit.error.negative.weight")
+                }
+        }
     }
 
     @Test(.tags(.error))
-    func metricSaltwaterBuoyancyInvalidVolumeInput() throws {
-        let weight: Mass = 209
-        let volume: Volume = -200
-        let object: Object = .init(weight: weight, volume: volume)
-        let expectedError = Error.negative(volume, "BuoyancyCalculator.buoyancy(of:)")
-        let sut = BuoyancyCalculator(.metric, water: .salt)
-
-        try expectThrowsError(
-            when: sut.buoyancy(of: object),
-            then: expectedError) {
-                #expect($0.localizationValue == "dive.kit.error.negative.volume")
-            }
+    func metricSaltwaterBuoyancyInvalidVolumeInput() async throws {
+        try await given {
+            let object = Object(weight: 209, volume: -200)
+            let expectedError = Error.negative(Volume(-200), "BuoyancyCalculator.buoyancy(of:)")
+            return (object: object, expectedError: expectedError)
+        } when: { input in
+            try expectThrowsError(
+                when: try BuoyancyCalculator(.metric, water: .salt).buoyancy(of: input.object),
+                then: input.expectedError) {
+                    #expect($0.localizationValue == "dive.kit.error.negative.volume")
+                }
+        }
     }
 
     // MARK: buoyancyOfObject(weighing:andDisplacing:)
@@ -98,31 +98,37 @@ struct BuoyancyCalculatorMetricSaltwaterTests {
     }
 
     @Test(.tags(.error))
-    func metricSaltwaterBuoyancyOfObjectInvalidWeightInput() throws {
-        let weight: Mass = -51
-        let volume: Volume = 50
-        let expectedError = Error.negative(weight, "BuoyancyCalculator.buoyancyOfObject(weighing:andDisplacing:)")
-        let sut = BuoyancyCalculator(.metric, water: .salt)
-
-        try expectThrowsError(
-            when: sut.buoyancyOfObject(weighing: weight, andDisplacing: volume),
-            then: expectedError) {
-                #expect($0.localizationValue == "dive.kit.error.negative.weight")
-            }
+    func metricSaltwaterBuoyancyOfObjectInvalidWeightInput() async throws {
+        try await given {
+            let weight: Mass = -51
+            let volume: Volume = 50
+            let expectedError = Error.negative(weight, "BuoyancyCalculator.buoyancyOfObject(weighing:andDisplacing:)")
+            return (weight: weight, volume: volume, expectedError: expectedError)
+        } when: { input in
+            try expectThrowsError(
+                when: try BuoyancyCalculator(.metric, water: .salt)
+                    .buoyancyOfObject(weighing: input.weight, andDisplacing: input.volume),
+                then: input.expectedError) {
+                    #expect($0.localizationValue == "dive.kit.error.negative.weight")
+                }
+        }
     }
 
     @Test(.tags(.error))
-    func metricSaltwaterBuoyancyOfObjectInvalidVolumeInput() throws {
-        let weight: Mass = 51
-        let volume: Volume = -50
-        let expectedError = Error.negative(volume, "BuoyancyCalculator.buoyancyOfObject(weighing:andDisplacing:)")
-        let sut = BuoyancyCalculator(.metric, water: .salt)
-
-        try expectThrowsError(
-            when: sut.buoyancyOfObject(weighing: weight, andDisplacing: volume),
-            then: expectedError) {
-                #expect($0.localizationValue == "dive.kit.error.negative.volume")
-            }
+    func metricSaltwaterBuoyancyOfObjectInvalidVolumeInput() async throws {
+        try await given {
+            let weight: Mass = 51
+            let volume: Volume = -50
+            let expectedError = Error.negative(volume, "BuoyancyCalculator.buoyancyOfObject(weighing:andDisplacing:)")
+            return (weight: weight, volume: volume, expectedError: expectedError)
+        } when: { input in
+            try expectThrowsError(
+                when: try BuoyancyCalculator(.metric, water: .salt)
+                    .buoyancyOfObject(weighing: input.weight, andDisplacing: input.volume),
+                then: input.expectedError) {
+                    #expect($0.localizationValue == "dive.kit.error.negative.volume")
+                }
+        }
     }
 
     // MARK: volumeOfObject(weighing:with:)
@@ -144,17 +150,20 @@ struct BuoyancyCalculatorMetricSaltwaterTests {
     }
 
     @Test(.tags(.error))
-    func metricSaltwaterVolumeOfObjectWithInvalidInput() throws {
-        let weight: Mass = -75
-        let buoyancy: Buoyancy = .negative(20)
-        let expectedError = Error.negative(weight, "BuoyancyCalculator.volumeOfObject(weighing:with:)")
-        let sut = BuoyancyCalculator(.metric, water: .salt)
-
-        try expectThrowsError(
-            when: sut.volumeOfObject(weighing: weight, with: buoyancy),
-            then: expectedError) {
-                #expect($0.localizationValue == "dive.kit.error.negative.weight")
-            }
+    func metricSaltwaterVolumeOfObjectWithInvalidInput() async throws {
+        try await given {
+            let weight: Mass = -75
+            let buoyancy: Buoyancy = .negative(20)
+            let expectedError = Error.negative(weight, "BuoyancyCalculator.volumeOfObject(weighing:with:)")
+            return (weight: weight, buoyancy: buoyancy, expectedError: expectedError)
+        } when: { input in
+            try expectThrowsError(
+                when: try BuoyancyCalculator(.metric, water: .salt)
+                    .volumeOfObject(weighing: input.weight, with: input.buoyancy),
+                then: input.expectedError) {
+                    #expect($0.localizationValue == "dive.kit.error.negative.weight")
+                }
+        }
     }
 
     /// (75 kg + 20 kg) / 1.025 kg/L = 92.682926829268292… L.
@@ -174,36 +183,38 @@ struct BuoyancyCalculatorMetricSaltwaterTests {
     }
 
     @Test(.tags(.error))
-    func metricSaltwaterVolumeOfObjectRejectsNonPositiveBuoyantForce() throws {
-        let weight: Mass = 75
-        let buoyancy: Buoyancy = .positive(-20)
-        let expectedError = Error.range(
-            .lowerBound(-20, 0),
-            "BuoyancyCalculator.volumeOfObject(weighing:with:)")
-        let sut = BuoyancyCalculator(.metric, water: .salt)
-
-        try expectThrowsError(
-            when: sut.volumeOfObject(weighing: weight, with: buoyancy),
-            then: expectedError) {
-                #expect($0.localizationValue == "dive.kit.error.range.lower.bound")
-            }
+    func metricSaltwaterVolumeOfObjectRejectsNonPositiveBuoyantForce() async throws {
+        try await given {
+            let weight: Mass = 75
+            let buoyancy: Buoyancy = .positive(-20)
+            let expectedError = Error.range(.lowerBound(-20, 0), "BuoyancyCalculator.volumeOfObject(weighing:with:)")
+            return (weight: weight, buoyancy: buoyancy, expectedError: expectedError)
+        } when: { input in
+            try expectThrowsError(
+                when: try BuoyancyCalculator(.metric, water: .salt)
+                    .volumeOfObject(weighing: input.weight, with: input.buoyancy),
+                then: input.expectedError) {
+                    #expect($0.localizationValue == "dive.kit.error.range.lower.bound")
+                }
+        }
     }
 
     @Test(.tags(.error))
-    func metricSaltwaterVolumeOfObjectRejectsNegativeResultingVolume() throws {
-        // (10.25 kg − 20.5 kg) / 1.025 kg/L = −10 L, exact in binary floating point.
-        let weight: Mass = 10.25
-        let buoyancy: Buoyancy = .negative(20.5)
-        let expectedError = Error.negative(
-            Volume(-10),
-            "BuoyancyCalculator.volumeOfObject(weighing:with:)")
-        let sut = BuoyancyCalculator(.metric, water: .salt)
-
-        try expectThrowsError(
-            when: sut.volumeOfObject(weighing: weight, with: buoyancy),
-            then: expectedError) {
-                #expect($0.localizationValue == "dive.kit.error.negative.volume")
-            }
+    func metricSaltwaterVolumeOfObjectRejectsNegativeResultingVolume() async throws {
+        try await given {
+            // (10.25 kg − 20.5 kg) / 1.025 kg/L = −10 L, exact in binary floating point.
+            let weight: Mass = 10.25
+            let buoyancy: Buoyancy = .negative(20.5)
+            let expectedError = Error.negative(Volume(-10), "BuoyancyCalculator.volumeOfObject(weighing:with:)")
+            return (weight: weight, buoyancy: buoyancy, expectedError: expectedError)
+        } when: { input in
+            try expectThrowsError(
+                when: try BuoyancyCalculator(.metric, water: .salt)
+                    .volumeOfObject(weighing: input.weight, with: input.buoyancy),
+                then: input.expectedError) {
+                    #expect($0.localizationValue == "dive.kit.error.negative.volume")
+                }
+        }
     }
 
     // MARK: Non-finite input

@@ -1,9 +1,10 @@
 import Foundation
 import Testing
 @testable import DiveKit
+import DiveKitLocalization
 import DiveKitTestSupport
 
-@Suite(.tags(.localization))
+@Suite("Localized strings", .tags(.localization))
 struct LocalizedStringTests {
     @Test func localizedStringFromMainBundle() async {
         await withTestLocalization(.test) {

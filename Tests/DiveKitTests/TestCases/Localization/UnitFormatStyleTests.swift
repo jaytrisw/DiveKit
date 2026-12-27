@@ -29,6 +29,15 @@ struct UnitFormatStyleTests {
         .init(Depth(33), .depth(.feet, style: .short).locale(.german), "33 ft"),
         .init(Depth(1), .depth(.feet, style: .full).locale(.english), "1 foot"),
         .init(Depth(2), .depth(.feet, style: .full).locale(.english), "2 feet"),
+        // The unit name agrees with the number as displayed, not with the exact value.
+        .init(Depth(1.0004), .depth(.feet, style: .full), "1 foot"),
+        .init(Depth(0.96), .depth(.feet, style: .full).precision(.fractionLength(0)), "1 foot"),
+        .init(Depth(1.04), .depth(.feet, style: .full).precision(.fractionLength(0)), "1 foot"),
+        .init(Depth(1.04), .depth(.feet, style: .full).precision(.fractionLength(1)), "1.0 foot"),
+        .init(Depth(1.04), .depth(.feet, style: .full).precision(.fractionLength(0)).locale(.german), "1 foot"),
+        .init(Depth(1.04), .depth(.feet, style: .full), "1.04 feet"),
+        .init(Depth(1.00004), .depth(.feet, style: .full).precision(.fractionLength(5)), "1.00004 feet"),
+        .init(Depth(1234.4), .depth(.feet, style: .full).precision(.fractionLength(0)), "1,234 feet"),
         .init(Depth(1), .depth(.meters, style: .full).locale(.english), "1 meter"),
         .init(Depth(2), .depth(.meters, style: .full).locale(.english), "2 meters"),
         .init(Mass(15), .mass(.pounds, style: .full), "15 pounds"),
@@ -66,6 +75,22 @@ struct UnitFormatStyleTests {
                 expectation.format()
             } then: { expectation, result in
                 #expect(result == expectation.expected)
+            }
+        }
+    }
+
+    @Test(arguments: [(33, "33.0 ft"), (33.25, "33.2 ft"), (1333, "1,333.0 ft")])
+    func doesNotGarbleTheNumberWhenACatalogChangesItsFormat(depth: Double, expected: String) async {
+        let resolver = LocalizationResolver { _, arguments, locale in
+            String(format: "%.1f ft", locale: locale, arguments: arguments)
+        }
+        await withTestLocalization(resolver) {
+            await given {
+                Depth(depth)
+            } when: { sut in
+                sut.formatted(.depth(.feet, style: .short).precision(.fractionLength(2)))
+            } then: { _, result in
+                #expect(result == expected)
             }
         }
     }

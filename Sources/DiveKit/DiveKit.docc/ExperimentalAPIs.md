@@ -58,7 +58,9 @@ let customCalculator = BuhlmannCalculator(configuration: configuration, settings
 
 The calculator is built on lower-level building blocks that are also available: `Tissue` for compartment loading with the Schreiner and Haldane equations, and `Buhlmann.Table` for coefficient tables, ceilings, no-decompression limits, and schedules on compartments loaded by hand.
 
-Schedules are checked against decotengu, an independent ZH-L16-GF planner.
+A schedule first tries a direct ascent to the surface at the high gradient factor. If the tissues do not tolerate that, the ascent goes to the shallowest stop they tolerate at the low gradient factor. Each stop then lasts the fewest whole minutes after which they tolerate the next one, with the gradient factor changing linearly from the low one at the first stop to the high one at the surface. Before the first stop, gas is switched at its exact switch depth; from the first stop on, it is switched only on arrival at a stop. A schedule whose stops would take more than 999 minutes is an error. Tissues are checked only before each ascent and at the end of each whole minute of a stop, so a ceiling that forms and clears in between, as can happen when gases load in opposite directions after a switch, is not detected.
+
+The gradient factor method is Erik C. Baker's.
 
 ### Helium and Trimix
 

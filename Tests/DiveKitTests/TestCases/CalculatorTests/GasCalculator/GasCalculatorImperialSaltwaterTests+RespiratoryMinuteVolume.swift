@@ -4,7 +4,7 @@ import DiveKitTestSupport
 
 extension GasCalculatorImperialSaltwaterTests {
 
-    // MARK: respiratoryMinuteVolume(at:for:consuming:with:using:)
+    // MARK: respiratoryMinuteVolume(at:for:consuming:with:)
 
     @Test
     func respiratoryMinuteVolumeValidInput() async throws {
@@ -21,8 +21,7 @@ extension GasCalculatorImperialSaltwaterTests {
                 at: input.depth,
                 for: input.minutes,
                 consuming: input.consuming,
-                with: input.tank,
-                using: self.physicsCalculator)
+                with: input.tank)
         } then: { _, calculation in
             try expectCalculation(calculation) { result, configuration in
                 // (450 psi / 15 min) / (1 + 40 / 33) × 142 cu ft / 2475 psi = 0.77808219178082191… cu ft/min.
@@ -48,11 +47,11 @@ extension GasCalculatorImperialSaltwaterTests {
                 at: input.depth,
                 for: input.minutes,
                 consuming: input.consuming,
-                with: input.tank,
-                using: self.physicsCalculator)
+                with: input.tank)
         } then: { _, calculation in
             try expectCalculation(calculation) { result, configuration in
-                #expect(result.value.isApproximately(0.029218386, with: .loose))
+                // 12 L/bar × 0.06894757293168362 bar/psi / 28.316846592 L/ft³ = 0.029218326712055216… cu ft/min.
+                #expect(result.value.isApproximately(0.029218326712055216))
                 #expect(result.unit == .perMinute(.cubicFeet))
                 #expect(configuration == self.sut.configuration)
             }
@@ -71,7 +70,7 @@ extension GasCalculatorImperialSaltwaterTests {
         case negativeRatedPressure
         case zeroRatedPressure
 
-        static let callSite: CallSite = "GasCalculator.respiratoryMinuteVolume(at:for:consuming:with:using:)"
+        static let callSite: CallSite = "GasCalculator.respiratoryMinuteVolume(at:for:consuming:with:)"
 
         var depth: Depth { self == .negativeDepth ? -40 : 40 }
         var minutes: Minutes { self == .negativeMinutes ? -15 : self == .zeroMinutes ? 0 : 15 }
@@ -119,8 +118,7 @@ extension GasCalculatorImperialSaltwaterTests {
                     at: input.depth,
                     for: input.minutes,
                     consuming: input.consuming,
-                    with: input.tank,
-                    using: self.physicsCalculator)
+                    with: input.tank)
             }
         } then: { input, result in
             try expectThrowsError(when: result.get(), then: input.expectedError) {

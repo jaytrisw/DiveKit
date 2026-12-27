@@ -3,7 +3,7 @@ import Testing
 @testable import DiveKit
 import DiveKitTestSupport
 
-@Suite(.tags(.localization))
+@Suite("Localization resolver", .tags(.localization))
 struct LocalizationResolverTests {
     @Test func scopedResolverDoesNotMutateOuterResolver() async {
         await withTestLocalization(.test) {

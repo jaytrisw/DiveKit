@@ -3,7 +3,7 @@ import Testing
 @testable import DiveKit
 import DiveKitTestSupport
 
-@Suite(.tags(.localization, .rate))
+@Suite("Rate format style", .tags(.localization, .rate))
 struct RateFormatStyleTests {
     @Test func formatStyle() async {
         await withTestLocalization(.test) {
@@ -70,16 +70,20 @@ struct RateFormatStyleTests {
                 return (
                     locale: locale,
                     singular: Rate<Pressure>(1),
-                    plural: Rate<Pressure>(2))
+                    plural: Rate<Pressure>(2),
+                    rounded: Rate<Pressure>(0.96))
             } when: { input in
                 (
                     singular: input.singular.formatted(
                         .rate(.perMinute(.psi), style: .full).locale(input.locale)),
                     plural: input.plural.formatted(
-                        .rate(.perMinute(.psi), style: .full).locale(input.locale)))
+                        .rate(.perMinute(.psi), style: .full).locale(input.locale)),
+                    rounded: input.rounded.formatted(
+                        .rate(.perMinute(.psi), style: .full).precision(.fractionLength(0)).locale(input.locale)))
             } then: { _, result in
                 #expect(result.singular == "1 pound per square inch per minute")
                 #expect(result.plural == "2 pounds per square inch per minute")
+                #expect(result.rounded == "1 pound per square inch per minute")
             }
         }
     }

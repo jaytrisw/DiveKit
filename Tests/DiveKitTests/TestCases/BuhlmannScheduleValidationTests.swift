@@ -29,9 +29,15 @@ struct BuhlmannScheduleValidationTests {
     }
 
     @Test
-    func fullGradientFactorsAreOne() {
-        #expect(GradientFactors.full.low.value == 1)
-        #expect(GradientFactors.full.high.value == 1)
+    func fullGradientFactorsAreOne() async {
+        await given {
+            GradientFactors.full
+        } when: { gradientFactors in
+            (low: gradientFactors.low.value, high: gradientFactors.high.value)
+        } then: { _, values in
+            #expect(values.low == 1)
+            #expect(values.high == 1)
+        }
     }
 
     @Test(arguments: [
@@ -51,6 +57,21 @@ struct BuhlmannScheduleValidationTests {
                 then: .range(expected, "AscentProfile.init(rate:stopInterval:lastStop:)")) { error in
                 #expect(error.localizationValue == .init(key))
             }
+        }
+    }
+
+    @Test(arguments: [
+        (rate: Double.nan, stopInterval: 3.0, lastStop: 3.0),
+        (rate: 9.0, stopInterval: .nan, lastStop: 3.0),
+        (rate: 9.0, stopInterval: 3.0, lastStop: .nan)
+    ])
+    func ascentRejectsNaN(rate: Double, stopInterval: Double, lastStop: Double) async throws {
+        try await given {
+            (rate: Rate<Depth>(rate), stopInterval: Depth(stopInterval), lastStop: Depth(lastStop))
+        } when: { ascent in
+            expectThrowsNaNUpperBound(
+                when: try AscentProfile(rate: ascent.rate, stopInterval: ascent.stopInterval, lastStop: ascent.lastStop),
+                callSite: "AscentProfile.init(rate:stopInterval:lastStop:)")
         }
     }
 

@@ -189,11 +189,13 @@ struct CatalogSynchronizerTests {
         (#"{"sourceLanguage": "en"}"#, "\"strings\" must be a JSON dictionary")])
     func invalidSourceCatalogThrows(contents: String, reason: String) async throws {
         try await withTemporaryDirectory { directory in
+            let target = directory.appendingPathComponent("Target.xcstrings")
             await expectSyncError(
                 source: try write(contents, named: "Source.xcstrings", in: directory),
-                target: directory.appendingPathComponent("Target.xcstrings")) { source, _ in
+                target: target) { source, _ in
                     .invalidCatalog(source, reason)
                 }
+            #expect(!FileManager.default.fileExists(atPath: target.path))
         }
     }
 
@@ -208,22 +210,32 @@ struct CatalogSynchronizerTests {
         }
     }
 
-    /// Malformed JSON surfaces Foundation's parsing error, not ``CatalogSyncError``.
-    @Test(.tags(.error))
-    func malformedJSONThrowsParsingError() async throws {
+    /// A `nil` target does not exist before the sync, and must not exist after it.
+    @Test(.tags(.error), arguments: [
+        ("{ not json", #"{"strings": {}}"#),
+        ("{ not json", nil),
+        (#"{"strings": {}}"#, "{ not json")
+    ] as [(String, String?)])
+    func malformedJSONNamesTheCatalog(source: String, target: String?) async throws {
         try await withTemporaryDirectory { directory in
             try await given {
-                (source: try write("{ not json", named: "Source.xcstrings", in: directory),
-                 target: directory.appendingPathComponent("Target.xcstrings"))
+                if let target {
+                    _ = try write(target, named: "Target.xcstrings", in: directory)
+                }
+                return (source: try write(source, named: "Source.xcstrings", in: directory),
+                        target: directory.appendingPathComponent("Target.xcstrings"))
             } when: { input in
                 Result { try CatalogSynchronizer().sync(source: input.source, target: input.target) }
             } then: { input, result in
-                guard case let .failure(error) = result else {
-                    Issue.record("Expected malformed JSON to throw.")
+                guard case let .failure(error) = result,
+                      case let .invalidCatalog(url, reason) = error as? CatalogSyncError else {
+                    Issue.record("Expected an invalid catalog error, got \(result).")
                     return
                 }
-                #expect(!(error is CatalogSyncError))
-                #expect(!FileManager.default.fileExists(atPath: input.target.path))
+                #expect(url == (source == "{ not json" ? input.source : input.target))
+                #expect(!reason.isEmpty)
+                let targetAfterSync = try? String(contentsOf: input.target, encoding: .utf8)
+                #expect(targetAfterSync == target)
             }
         }
     }

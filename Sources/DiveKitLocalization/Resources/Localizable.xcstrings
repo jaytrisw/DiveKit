@@ -136,7 +136,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Input must be greater than the allowed lower bound"
+            "value" : "Input is too low"
           }
         }
       }

@@ -107,6 +107,7 @@ struct BlendUnblendedMutationTests {
         } when: { blend in
             try mutation.applied(to: blend, pressure: 0.32)
         } then: { _, result in
+            #expect(result.components().count == 1)
             #expect(result.fractionalPressure(of: .oxygen) == 0.32)
         }
     }

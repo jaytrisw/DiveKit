@@ -5,24 +5,34 @@ import DiveKitTestSupport
 @Suite("Bühlmann calculator", .tags(.technicalDiving, .buhlmann, .buhlmannCalculator))
 struct BuhlmannCalculatorTests {
     @Test
-    func metricDefaults() {
-        let settings = BuhlmannCalculator(.metric, water: .salt).settings
-        #expect(settings.table == .zhl16c)
-        #expect(settings.gradientFactors == .full)
-        #expect(settings.ascent.rate.value == 9)
-        #expect(settings.ascent.stopInterval.value == 3)
-        #expect(settings.ascent.lastStop.value == 3)
-        #expect(settings.waterVapor == Tissue.alveolarWaterVapor)
-        #expect(settings.switchPartialPressure.value == 1.6)
+    func metricDefaults() async {
+        await given {
+            BuhlmannCalculator(.metric, water: .salt)
+        } when: { calculator in
+            calculator.settings
+        } then: { _, settings in
+            #expect(settings.table == .zhl16c)
+            #expect(settings.gradientFactors == .full)
+            #expect(settings.ascent.rate.value == 9)
+            #expect(settings.ascent.stopInterval.value == 3)
+            #expect(settings.ascent.lastStop.value == 3)
+            #expect(settings.waterVapor == Tissue.alveolarWaterVapor)
+            #expect(settings.switchPartialPressure.value == 1.6)
+        }
     }
 
     @Test
-    func imperialDefaults() {
-        let settings = BuhlmannCalculator(.imperial, water: .salt).settings
-        #expect(settings.ascent.rate.value == 30)
-        #expect(settings.ascent.stopInterval.value == 10)
-        #expect(settings.ascent.lastStop.value == 10)
-        #expect(settings == .defaults(for: .imperial))
+    func imperialDefaults() async {
+        await given {
+            BuhlmannCalculator(.imperial, water: .salt)
+        } when: { calculator in
+            calculator.settings
+        } then: { _, settings in
+            #expect(settings.ascent.rate.value == 30)
+            #expect(settings.ascent.stopInterval.value == 10)
+            #expect(settings.ascent.lastStop.value == 10)
+            #expect(settings == .defaults(for: .imperial))
+        }
     }
 
     @Test
@@ -94,10 +104,14 @@ struct BuhlmannCalculatorTests {
     }
 
     @Test
-    func emptyProfileLeavesTissuesUnchanged() throws {
-        let tissues = try Self.calculator.surfaceTissues()
-        let loaded = try Self.calculator.loaded(tissues, through: [])
-        #expect(loaded == tissues)
+    func emptyProfileLeavesTissuesUnchanged() async throws {
+        try await given {
+            try Self.calculator.surfaceTissues()
+        } when: { tissues in
+            try Self.calculator.loaded(tissues, through: [])
+        } then: { tissues, loaded in
+            #expect(loaded == tissues)
+        }
     }
 
     @Test
@@ -332,36 +346,24 @@ struct BuhlmannCalculatorTests {
             }
         }
 
-    @Test(arguments: [
-        (start: -1.0, end: 0.0, duration: 1.0, expected: Error.negative(.depth(.init(-1)), Self.segmentCallSite), key: "dive.kit.error.negative.depth"),
-        (start: 0.0, end: -2.0, duration: 1.0, expected: .negative(.depth(.init(-2)), Self.segmentCallSite), key: "dive.kit.error.negative.depth"),
-        (start: 0.0, end: 0.0, duration: -1.0, expected: .negative(.minutes(.init(-1)), Self.segmentCallSite), key: "dive.kit.error.negative.minutes"),
-        (start: .infinity, end: 0.0, duration: 1.0,
-         expected: .range(.upperBound(.infinity, .greatestFiniteMagnitude), Self.segmentCallSite), key: "dive.kit.error.range.upper.bound"),
-        (start: 0.0, end: -.infinity, duration: 1.0,
-         expected: .range(.upperBound(-.infinity, .greatestFiniteMagnitude), Self.segmentCallSite), key: "dive.kit.error.range.upper.bound"),
-        (start: 0.0, end: 0.0, duration: .infinity,
-         expected: .range(.upperBound(.infinity, .greatestFiniteMagnitude), Self.segmentCallSite), key: "dive.kit.error.range.upper.bound")
-    ])
-    func segmentRejectsInvalidValues(start: Double, end: Double, duration: Double, expected: Error, key: String) throws {
-        try expectThrowsError(
-            when: try DiveSegment(start: .init(start), end: .init(end), duration: .init(duration), blend: .air),
-            then: expected) { error in
-            #expect(error.localizationValue == String.LocalizationValue(key))
-        }
-    }
-
     @Test
-    func zeroLengthSegmentIsAccepted() throws {
-        let segment = try DiveSegment(start: .init(0), end: .init(0), duration: .init(0), blend: .air)
-        #expect(segment.duration.value == 0)
+    func scheduleRejectsNaNSwitchPartialPressure() async throws {
+        try await given { () throws -> (calculator: BuhlmannCalculator, tissues: BuhlmannCalculator.Tissues) in
+            var settings = try Self.calculator.settings
+            settings.switchPartialPressure = .init(.nan)
+            return (
+                calculator: BuhlmannCalculator(configuration: Self.configuration, settings: settings),
+                tissues: try Self.calculator.surfaceTissues())
+        } when: { sut in
+            expectThrowsNaNUpperBound(
+                when: try sut.calculator.schedule(of: sut.tissues, from: .init(0), breathing: .air, switchingTo: []),
+                callSite: "BuhlmannCalculator.schedule(of:from:breathing:switchingTo:)")
+        }
     }
 }
 
 extension BuhlmannCalculatorTests {
     static let configuration = Configuration(units: .metric, water: .salt)
-
-    static let segmentCallSite: CallSite = "DiveSegment.init(start:end:duration:blend:)"
 
     static var gradientFactors: GradientFactors {
         get throws { try .init(low: try .init(0.3), high: try .init(0.85)) }

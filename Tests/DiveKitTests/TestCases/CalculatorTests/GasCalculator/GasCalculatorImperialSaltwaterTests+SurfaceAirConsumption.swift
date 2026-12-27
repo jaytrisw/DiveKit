@@ -4,7 +4,7 @@ import DiveKitTestSupport
 
 extension GasCalculatorImperialSaltwaterTests {
 
-    // MARK: surfaceAirConsumption(at:for:consuming:using:)
+    // MARK: surfaceAirConsumption(at:for:consuming:)
 
     @Test
     func surfaceAirConsumptionConsumingValidInput() async throws {
@@ -17,8 +17,7 @@ extension GasCalculatorImperialSaltwaterTests {
             try self.sut.surfaceAirConsumption(
                 at: input.depth,
                 for: input.minutes,
-                consuming: input.consuming,
-                using: self.physicsCalculator)
+                consuming: input.consuming)
         } then: { _, calculation in
             try expectCalculation(calculation) { result, configuration in
                 // (600 psi / 10 min) / (1 + 90 / 33) = 1980 / 123 = 16.097560975609756… psi/min.
@@ -29,7 +28,7 @@ extension GasCalculatorImperialSaltwaterTests {
         }
     }
 
-    // MARK: surfaceAirConsumption(at:for:start:end:using:)
+    // MARK: surfaceAirConsumption(at:for:start:end:)
 
     @Test
     func surfaceAirConsumptionStartEndValidInput() async throws {
@@ -44,8 +43,7 @@ extension GasCalculatorImperialSaltwaterTests {
                 at: input.depth,
                 for: input.minutes,
                 start: input.startPressure,
-                end: input.endPressure,
-                using: self.physicsCalculator)
+                end: input.endPressure)
         } then: { _, calculation in
             try expectCalculation(calculation) { result, configuration in
                 // (600 psi / 10 min) / (1 + 90 / 33) = 1980 / 123 = 16.097560975609756… psi/min.
@@ -103,8 +101,8 @@ extension GasCalculatorImperialSaltwaterTests {
 
         var callSite: CallSite {
             usesStartAndEnd
-                ? "GasCalculator.surfaceAirConsumption(at:for:start:end:using:)"
-                : "GasCalculator.surfaceAirConsumption(at:for:consuming:using:)"
+                ? "GasCalculator.surfaceAirConsumption(at:for:start:end:)"
+                : "GasCalculator.surfaceAirConsumption(at:for:consuming:)"
         }
 
         var expectedError: Error {
@@ -128,10 +126,10 @@ extension GasCalculatorImperialSaltwaterTests {
             }
         }
 
-        func run(on sut: GasCalculator, using physicsCalculator: PhysicsCalculator) throws {
+        func run(on sut: GasCalculator) throws {
             _ = usesStartAndEnd
-                ? try sut.surfaceAirConsumption(at: depth, for: minutes, start: start, end: end, using: physicsCalculator)
-                : try sut.surfaceAirConsumption(at: depth, for: minutes, consuming: consuming, using: physicsCalculator)
+                ? try sut.surfaceAirConsumption(at: depth, for: minutes, start: start, end: end)
+                : try sut.surfaceAirConsumption(at: depth, for: minutes, consuming: consuming)
         }
     }
 
@@ -140,7 +138,7 @@ extension GasCalculatorImperialSaltwaterTests {
         try await given {
             input
         } when: { input in
-            Result { try input.run(on: self.sut, using: self.physicsCalculator) }
+            Result { try input.run(on: self.sut) }
         } then: { input, result in
             try expectThrowsError(when: result.get(), then: input.expectedError) {
                 #expect($0.localizationValue == .init(input.localizationValue))

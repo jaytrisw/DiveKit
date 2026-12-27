@@ -1,5 +1,5 @@
 import Foundation
-@_spi(Experimental) import DiveKitCore
+import DiveKitCore
 import DiveKitInternal
 
 public extension GasCalculator {
@@ -9,6 +9,10 @@ public extension GasCalculator {
     /// relative to nitrogen. The result is the depth at which `Blend.air`, under
     /// the same potencies, is equally narcotic, so the END of air always equals
     /// the actual depth.
+    ///
+    /// The depth is negative when the blend is less narcotic at `depth` than air
+    /// is at the surface. For example, Tx 18/45 at 10 m gives about -0.6 m in
+    /// metric salt water. Check the sign before presenting the result as a depth.
     ///
     /// Oxygen is not narcotic by default. To treat it as narcotic, as many
     /// agencies do, pass `.narcotic(.oxygen)`. Treatments apply to this
@@ -43,6 +47,10 @@ public extension GasCalculator {
         }
 
     /// Calculates the equivalent narcotic depth (END) for an unblended gas mixture.
+    ///
+    /// The depth is negative when the blend is less narcotic at `depth` than air
+    /// is at the surface. For example, Tx 18/45 at 10 m gives about -0.6 m in
+    /// metric salt water. Check the sign before presenting the result as a depth.
     ///
     /// - Parameters:
     ///   - depth: The actual depth.
@@ -87,10 +95,9 @@ private extension GasCalculator {
                 .validatedFiniteNonNegative(callSite)
                 .map { $0.value + increase }
                 .with { () throws(DiveKit.Error) in
-                    var potencies: [AnyGas: NarcoticPotency] = [:]
-                    for override in overrides {
-                        potencies[override.gas] = try validated(override.potency, callSite)
-                    }
+                    let potencies = Dictionary(try overrides.map { (override: NarcoticTreatment) throws(DiveKit.Error) in
+                        (override.gas, try validated(override.potency, callSite))
+                    }) { _, last in last }
                     let air = try narcoticLoad(of: .air, potencies, callSite)
                         .validate(using: .greater(than: 0)) { .range(.lowerBound($0, 0), callSite) }
                     return try narcoticLoad(of: blend, potencies, callSite) / air
@@ -101,20 +108,21 @@ private extension GasCalculator {
                 .map { .decimal($0, unit: \.depth, from: configuration) }
         }
 
+    /// Returns the sum of each gas's fraction times its narcotic potency.
+    ///
+    /// Gases are validated in type name order and their products are added
+    /// smallest first, because dictionary order changes with each process launch.
     func narcoticLoad(
         of blend: Blend<Blended>,
         _ potencies: [AnyGas: NarcoticPotency],
         _ callSite: CallSite) throws(DiveKit.Error) -> Double {
-            var load: Double = .zero
-            for gas in blend.components() {
-                let potency = if let override = potencies[.init(gas)] {
-                    override
-                } else {
-                    try validated(gas.narcoticPotency, callSite)
+            try blend.components()
+                .sorted { AnyGas($0).qualifiedTypeName < AnyGas($1).qualifiedTypeName }
+                .map { (gas: any GasRepresentable) throws(DiveKit.Error) in
+                    try validated(potencies[.init(gas)] ?? gas.narcoticPotency, callSite).value * blend.fractionalPressure(of: gas)
                 }
-                load += blend.fractionalPressure(of: gas) * potency.value
-            }
-            return load
+                .sorted()
+                .reduce(.zero, +)
         }
 
     func validated(_ potency: NarcoticPotency, _ callSite: CallSite) throws(DiveKit.Error) -> NarcoticPotency {

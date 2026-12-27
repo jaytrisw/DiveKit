@@ -21,12 +21,14 @@ public struct CatalogSyncResult: Equatable {
         /// - Since: 1.0.0
         case unchanged
 
-        /// A dry run determined that the source catalog would be copied to create the target catalog.
+        /// A dry run determined that the source catalog would be copied to create
+        /// the target catalog.
         ///
         /// - Since: 1.0.0
         case wouldCopy
 
-        /// A dry run determined that missing keys would be merged into the target catalog.
+        /// A dry run determined that missing keys would be merged into the target
+        /// catalog.
         ///
         /// - Since: 1.0.0
         case wouldMerge
@@ -52,7 +54,8 @@ public struct CatalogSyncResult: Equatable {
     /// - Since: 1.0.0
     public let targetKeyCountAfterSync: Int
 
-    /// The sorted list of localization keys added (or that would be added) to the target catalog.
+    /// The sorted list of localization keys added (or that would be added) to the
+    /// target catalog.
     ///
     /// - Since: 1.0.0
     public let addedKeys: [String]

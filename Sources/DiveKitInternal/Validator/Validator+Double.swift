@@ -61,7 +61,8 @@ package extension Validator where Value == Double {
         .init { $0 == other }
     }
 
-    /// Returns a validator that succeeds when the value is within a tolerance of another value.
+    /// Returns a validator that succeeds when the value is within a tolerance of
+    /// another value.
     ///
     /// Use this instead of ``Validator/equal(to:)`` for computed sums, whose last
     /// bit depends on the order of the additions.
@@ -82,12 +83,14 @@ package extension Validator where Value == Double {
 }
 
 package extension Validator where Value == Double {
-    /// Returns a validator that succeeds when the value is greater than or equal to a bound.
+    /// Returns a validator that succeeds when the value is greater than or equal
+    /// to a bound.
     ///
     /// This is composed from ``Validator/greater(than:)`` and ``Validator/equal(to:)``.
     ///
     /// - Parameter bound: The lower bound, inclusive.
-    /// - Returns: A validator that returns `true` if the value is greater than or equal to `bound`.
+    /// - Returns: A validator that returns `true` if the value is greater than or
+    ///   equal to `bound`.
     /// - Since: 1.0.0
     static func greaterThanOrEqual(to bound: Value) -> Self {
         .greater(than: bound).or(.equal(to: bound))
@@ -98,7 +101,8 @@ package extension Validator where Value == Double {
     /// This is composed from ``Validator/less(than:)`` and ``Validator/equal(to:)``.
     ///
     /// - Parameter bound: The upper bound, inclusive.
-    /// - Returns: A validator that returns `true` if the value is less than or equal to `bound`.
+    /// - Returns: A validator that returns `true` if the value is less than or
+    ///   equal to `bound`.
     /// - Since: 1.0.0
     static func lessThanOrEqual(to bound: Value) -> Self {
         .less(than: bound).or(.equal(to: bound))

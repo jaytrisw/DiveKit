@@ -35,11 +35,13 @@ extension LocalizationComponent: Equatable {}
 ///
 /// - Since: 1.0.0
 extension LocalizationComponent: TitleLocalizationComponent {}
-/// Allows ``LocalizationComponent/description(_:)`` to satisfy description component requirements.
+/// Allows ``LocalizationComponent/description(_:)`` to satisfy description
+/// component requirements.
 ///
 /// - Since: 1.0.0
 extension LocalizationComponent: DescriptionLocalizationComponent {}
-/// Allows ``LocalizationComponent/quantity(_:_:)`` to satisfy quantity component requirements.
+/// Allows ``LocalizationComponent/quantity(_:_:)`` to satisfy quantity component
+/// requirements.
 ///
 /// - Since: 1.0.0
 extension LocalizationComponent: QuantityLocalizationComponent {}

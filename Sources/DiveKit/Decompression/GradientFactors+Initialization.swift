@@ -1,5 +1,5 @@
 import Foundation
-@_spi(Experimental) import DiveKitCore
+import DiveKitCore
 import DiveKitInternal
 
 @_spi(Experimental)
@@ -25,16 +25,5 @@ public extension GradientFactors {
         _ = try low.value
             .validate(using: .lessThanOrEqual(to: high.value)) { .range(.upperBound($0, high.value), callSite) }
         self.init(unchecked: low, high: high)
-    }
-}
-
-extension GradientFactors {
-    /// Returns the gradient factor at `depth`, interpolated linearly from ``low``
-    /// at `firstStop` to ``high`` at the surface.
-    func gradientFactor(at depth: Double, firstStop: Double) -> GradientFactor {
-        guard firstStop > 0 else { return high }
-        let value = high.value - (high.value - low.value) * Swift.min(Swift.max(depth / firstStop, .zero), .one)
-        // Clamped so rounding can't leave the range of two valid gradient factors.
-        return .init(unchecked: Swift.min(Swift.max(value, low.value), high.value))
     }
 }

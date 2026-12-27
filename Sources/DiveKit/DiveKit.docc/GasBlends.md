@@ -67,7 +67,7 @@ let nitrogen = try FractionalPressure(of: Nitrogen(), fractionalPressure: 0.79)
 let air = try Blend<Unblended>(oxygen, nitrogen).blend()
 ```
 
-Fractional pressure values must be within `0...1`.
+Fractional pressure values must be within `0...1`. Creating a blend from fractional pressures throws `DiveKit.Error` if two of them are for the same gas.
 
 ## Use Preset Blends
 
@@ -82,18 +82,16 @@ let ean32 = try Blend.enrichedAir(0.32)
 
 The best blend for a depth is the enriched-air mix with the most oxygen that
 stays within an oxygen partial pressure limit.
-``GasCalculator/bestBlend(for:partialPressure:using:)`` finds it from the target
+``GasCalculator/bestBlend(for:partialPressure:)`` finds it from the target
 depth and the limit.
 
 ```swift
 let configuration = Configuration(units: .metric, water: .salt)
-let physicsCalculator = PhysicsCalculator(configuration: configuration)
 let gasCalculator = GasCalculator(configuration: configuration)
 
 let bestBlend = try gasCalculator.bestBlend(
     for: 33,
-    partialPressure: 1.4,
-    using: physicsCalculator)
+    partialPressure: 1.4)
 
 let oxygen = try bestBlend.result.fractionalPressure(of: Oxygen())
 print(oxygen.value) // 0.32

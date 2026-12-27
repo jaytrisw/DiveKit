@@ -15,7 +15,8 @@ Use a locale or precision when the caller needs a specific localization or
 numeric presentation. Format-style locale controls string-catalog lookup,
 plural selection, and numeric formatting for that formatting operation. When the
 catalog has no translation of a string in the locale's language, that string
-stays in the app's language.
+stays in the app's language. The unit name is singular or plural to match the
+number as displayed, so 1.04 feet with no decimals is "1 foot".
 
 ```swift
 let maximumDepth = Depth(33)
@@ -111,6 +112,16 @@ using that locale.
 Localization.standard.withLocale(Locale(identifier: "en_US")) {
     let localizedTitle = Depth.Unit.feet.localizedTitle
 }
+```
+
+### Keep the Number Format
+
+Quantity strings, such as `%.3f ft`, must keep `%.3f` exactly. DiveKit finds the number it produces and replaces it with the value at the requested precision, so with another format, such as `%.1f`, that precision may be ignored. To change how many decimals an app shows, leave the string alone and use `.precision(_:)` on the format style.
+
+```swift
+let roundedDepth = Depth(33.25).formatted(
+    .depth(.feet, style: .short)
+        .precision(.fractionLength(1)))
 ```
 
 ## Copy DiveKit's Strings into an App Catalog

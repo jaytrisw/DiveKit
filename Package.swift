@@ -36,60 +36,36 @@ let package = Package(
                 "DiveKitCatalogSyncCore",
                 .product(name: "ArgumentParser", package: "swift-argument-parser")
             ],
-            path: "Sources/DiveKitCatalogSync",
-            plugins: [
-                .plugin(name: "SwiftLintBuildToolPlugin", package: "SwiftLintPlugins")
-            ]
-        ),
+            path: "Sources/DiveKitCatalogSync"),
         .target(
-            name: "DiveKitCatalogSyncCore",
-            plugins: [
-                .plugin(name: "SwiftLintBuildToolPlugin", package: "SwiftLintPlugins")
-            ]
-        ),
+            name: "DiveKitCatalogSyncCore"),
         .plugin(
             name: "DiveKitCatalogSyncPlugin",
             capability: .command(
                 intent: .custom(
                     verb: "catalog-sync",
-                    description: "Copy missing DiveKit string catalog keys into a host app catalog."
-                ),
+                    description: "Copy missing DiveKit string catalog keys into a host app catalog."),
                 permissions: [
                     .writeToPackageDirectory(
-                        reason: "This command creates or updates host app string catalogs."
-                    )
-                ]
-            ),
+                        reason: "This command creates or updates host app string catalogs.")
+                ]),
             dependencies: [
                 .target(name: "catalog-sync")
-            ]
-        ),
+            ]),
         .target(
             name: "DiveKit",
             dependencies: [
                 "DiveKitCore",
                 "DiveKitInternal",
                 "DiveKitLocalization"
-            ],
-            plugins: [
-                .plugin(name: "SwiftLintBuildToolPlugin", package: "SwiftLintPlugins")
-            ]
-        ),
+            ]),
         .target(
-            name: "DiveKitCore",
-            plugins: [
-                .plugin(name: "SwiftLintBuildToolPlugin", package: "SwiftLintPlugins")
-            ]
-        ),
+            name: "DiveKitCore"),
         .target(
             name: "DiveKitInternal",
             dependencies: [
                 "DiveKitCore"
-            ],
-            plugins: [
-                .plugin(name: "SwiftLintBuildToolPlugin", package: "SwiftLintPlugins")
-            ]
-        ),
+            ]),
         .target(
             name: "DiveKitLocalization",
             dependencies: [
@@ -98,11 +74,7 @@ let package = Package(
             ],
             resources: [
                 .process("Resources")
-            ],
-            plugins: [
-                .plugin(name: "SwiftLintBuildToolPlugin", package: "SwiftLintPlugins")
-            ]
-        ),
+            ]),
         .target(
             name: "DiveKitTestSupport",
             dependencies: [
@@ -126,6 +98,7 @@ let package = Package(
             name: "DiveKitTests",
             dependencies: [
                 "DiveKit",
+                "DiveKitLocalization",
                 "DiveKitTestSupport"
             ],
             resources: [

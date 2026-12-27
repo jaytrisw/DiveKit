@@ -44,12 +44,16 @@ package extension CallSite {
 
     /// Creates a call site from an object instance or type.
     ///
+    /// The object is named by its type. An instance's own description can hold
+    /// its stored values or its address, which would make equal errors differ.
+    ///
     /// - Parameters:
     ///   - object: The object or type where the error originated.
     ///   - function: The function where the error originated.
     /// - Returns: A call site for the provided object and function.
     /// - Since: 1.0.0
     static func from<O>(_ object: O, function: StaticString = #function) -> Self {
-        self.init(object: .init(describing: object), function: function)
+        let type = object as? Any.Type ?? type(of: object)
+        return .init(object: .init(describing: type), function: function)
     }
 }

@@ -1,5 +1,5 @@
 import Foundation
-@_spi(Experimental) import DiveKitCore
+import DiveKitCore
 import DiveKitInternal
 
 @_spi(Experimental)
@@ -10,7 +10,8 @@ public extension BuhlmannCalculator {
     ///
     /// - Since: 1.0.0
     struct Settings: Sendable, Equatable {
-        /// The coefficient table for tissues created by ``BuhlmannCalculator/surfaceTissues()``.
+        /// The coefficient table for tissues created by
+        /// ``BuhlmannCalculator/surfaceTissues()``.
         ///
         /// Tissues keep the table they were created with; see ``Tissues/table``.
         ///

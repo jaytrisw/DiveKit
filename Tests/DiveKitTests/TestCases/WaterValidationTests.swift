@@ -27,25 +27,24 @@ struct WaterValidationTests {
             case .pressureChange: "PhysicsCalculator.pressureChange(from:to:)"
             case .airVolumeFromSurface: "PhysicsCalculator.airVolumeFromSurface(to:with:)"
             case .airVolumeToSurface: "PhysicsCalculator.airVolumeToSurface(from:with:)"
-            case .partialPressure: "GasCalculator.partialPressure(of:at:using:)"
-            case .partialPressureInBlend: "GasCalculator.partialPressure(of:in:at:using:)"
-            case .bestBlend: "GasCalculator.bestBlend(for:partialPressure:using:)"
+            case .partialPressure: "GasCalculator.partialPressure(of:at:)"
+            case .partialPressureInBlend: "GasCalculator.partialPressure(of:in:at:)"
+            case .bestBlend: "GasCalculator.bestBlend(for:partialPressure:)"
             case .equivalentAirDepth: "GasCalculator.equivalentAirDepth(for:with:)"
             case .maximumOperatingDepth: "GasCalculator.maximumOperatingDepth(for:in:)"
             case .equivalentNarcoticDepth: "GasCalculator.equivalentNarcoticDepth(for:with:treating:)"
             case .oxygenExposure: "GasCalculator.oxygenExposure(through:using:)"
-            case .surfaceAirConsumption: "GasCalculator.surfaceAirConsumption(at:for:start:end:using:)"
-            case .respiratoryMinuteVolume: "GasCalculator.respiratoryMinuteVolume(at:for:consuming:with:using:)"
+            case .surfaceAirConsumption: "GasCalculator.surfaceAirConsumption(at:for:start:end:)"
+            case .respiratoryMinuteVolume: "GasCalculator.respiratoryMinuteVolume(at:for:consuming:with:)"
             }
         }
 
         func run(in water: Water) throws {
-            let physics = PhysicsCalculator(.metric, water: water)
             switch self {
             case .gaugePressure, .atmospheresAbsolute, .pressureChange, .airVolumeFromSurface, .airVolumeToSurface:
-                try runPhysics(physics)
+                try runPhysics(PhysicsCalculator(.metric, water: water))
             default:
-                try runGas(GasCalculator(.metric, water: water), physics)
+                try runGas(GasCalculator(.metric, water: water))
             }
         }
 
@@ -59,25 +58,24 @@ struct WaterValidationTests {
             }
         }
 
-        private func runGas(_ gas: GasCalculator, _ physics: PhysicsCalculator) throws {
+        private func runGas(_ gas: GasCalculator) throws {
             switch self {
             case .partialPressure:
-                _ = try gas.partialPressure(of: FractionalPressure(of: .oxygen, fractionalPressure: 0.21), at: 30, using: physics)
-            case .partialPressureInBlend: _ = try gas.partialPressure(of: Oxygen(), in: .air, at: 30, using: physics)
-            case .bestBlend: _ = try gas.bestBlend(for: 30, partialPressure: 1.4, using: physics)
+                _ = try gas.partialPressure(of: FractionalPressure(of: .oxygen, fractionalPressure: 0.21), at: 30)
+            case .partialPressureInBlend: _ = try gas.partialPressure(of: Oxygen(), in: .air, at: 30)
+            case .bestBlend: _ = try gas.bestBlend(for: 30, partialPressure: 1.4)
             case .equivalentAirDepth: _ = try gas.equivalentAirDepth(for: 30, with: .air)
             case .maximumOperatingDepth: _ = try gas.maximumOperatingDepth(for: 1.4, in: .air)
             case .equivalentNarcoticDepth: _ = try gas.equivalentNarcoticDepth(for: 30, with: .air)
             case .oxygenExposure: _ = try gas.oxygenExposure(through: [])
             case .surfaceAirConsumption:
-                _ = try gas.surfaceAirConsumption(at: 30, for: 10, start: 200, end: 150, using: physics)
+                _ = try gas.surfaceAirConsumption(at: 30, for: 10, start: 200, end: 150)
             default:
                 _ = try gas.respiratoryMinuteVolume(
                     at: 30,
                     for: 10,
                     consuming: 50,
-                    with: Tank(blend: .air, size: .init(volume: 12, ratedPressure: 200, unit: .liters)),
-                    using: physics)
+                    with: Tank(blend: .air, size: .init(volume: 12, ratedPressure: 200, unit: .liters)))
             }
         }
     }
@@ -180,6 +178,15 @@ struct WaterValidationTests {
                 then: input.expectedError) { error in
                 #expect(error.localizationValue == "dive.kit.error.range.upper.bound")
             }
+        }
+    }
+
+    @Test(arguments: BuoyancyOperation.allCases)
+    func rejectsNaNWaterWeight(operation: BuoyancyOperation) async throws {
+        try await given {
+            water(weight: .nan)
+        } when: { water in
+            expectThrowsNaNUpperBound(when: try operation.run(in: water), callSite: operation.callSite)
         }
     }
 

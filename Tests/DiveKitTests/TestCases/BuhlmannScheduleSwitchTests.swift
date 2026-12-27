@@ -58,4 +58,30 @@ struct BuhlmannScheduleSwitchTests {
             #expect(ascents.map(\.blend) == blends)
         }
     }
+
+    @Test
+    func switchesSharingAStopAreUndoneTogether() async throws {
+        // As the reference "Air, 45 m, EAN50 at 22 m undone at the first stop", with a second
+        // switch before the 21 m stop, which the tissues do not tolerate on arrival.
+        try await given {
+            try BuhlmannScheduleReferenceTests.compartments(
+                breathing: try .trimix(oxygen: 0.21, helium: 0),
+                at: 45,
+                runtime: 40)
+        } when: { compartments in
+            try BuhlmannScheduleReferenceTests.table.schedule(
+                of: compartments,
+                from: .init(45),
+                breathing: try .trimix(oxygen: 0.21, helium: 0),
+                switches: [.init(22): try .trimix(oxygen: 0.45, helium: 0), .init(21.5): try .trimix(oxygen: 0.5, helium: 0)],
+                gradientFactors: BuhlmannScheduleTests.gradientFactors,
+                ascent: try .init(rate: .init(10), stopInterval: .init(3), lastStop: .init(3)),
+                configuration: BuhlmannScheduleReferenceTests.configuration).result
+        } then: { _, schedule in
+            let blends = try [0.21, 0.21, 0.21, 0.5].map { try Blend.trimix(oxygen: $0, helium: 0) }
+            let segments = schedule.segments.prefix(4)
+            #expect(segments.map { [$0.start.value, $0.end.value] } == [[45, 24], [24, 24], [24, 21], [21, 21]])
+            #expect(segments.map(\.blend) == blends)
+        }
+    }
 }
