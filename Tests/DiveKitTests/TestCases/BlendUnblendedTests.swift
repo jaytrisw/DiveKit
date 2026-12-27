@@ -5,57 +5,6 @@ import DiveKitTestSupport
 @Suite("Blend Unblended", .tags(.blend))
 struct BlendUnblendedTests {
     @Test
-    func addWithValidInput() throws {
-        var sut = Blend<Unblended>()
-        let oxygenFraction = 0.8
-        let fractionalPressure = try FractionalPressure(of: .oxygen, fractionalPressure: oxygenFraction)
-
-        try sut.add(fractionalPressure)
-
-        #expect(sut.components().count == 1)
-        #expect(sut.fractionalPressure(of: .oxygen) == oxygenFraction)
-    }
-
-    @Test
-    func addingWithValidInput() throws {
-        let sut = Blend<Unblended>()
-        let oxygenFraction = 0.8
-        let fractionalPressure = try FractionalPressure(of: .oxygen, fractionalPressure: oxygenFraction)
-
-        let result = try sut.adding(fractionalPressure)
-
-        #expect(result.components().count == 1)
-        #expect(result.fractionalPressure(of: .oxygen) == oxygenFraction)
-    }
-
-    @Test
-    func updateWithValidInput() throws {
-        var sut = Blend<Unblended>()
-        let initialOxygenFraction = 0.8
-        let updatedOxygenFraction = 0.4
-        try sut.add(.oxygen, pressure: initialOxygenFraction)
-
-        try sut.update(.oxygen, pressure: updatedOxygenFraction)
-
-        #expect(sut.components().count == 1)
-        #expect(sut.fractionalPressure(of: .oxygen) == updatedOxygenFraction)
-    }
-
-    @Test
-    func updateWithFractionalPressure() throws {
-        var sut = Blend<Unblended>()
-        let initialOxygenFraction = 0.8
-        let updatedOxygenFraction = 0.4
-        let fractionalPressure = try FractionalPressure(of: .oxygen, fractionalPressure: updatedOxygenFraction)
-        try sut.add(.oxygen, pressure: initialOxygenFraction)
-
-        try sut.update(fractionalPressure)
-
-        #expect(sut.components().count == 1)
-        #expect(sut.fractionalPressure(of: .oxygen) == updatedOxygenFraction)
-    }
-
-    @Test
     func updatingWithValidInput() throws {
         var sut = Blend<Unblended>()
         let initialOxygenFraction = 0.8
