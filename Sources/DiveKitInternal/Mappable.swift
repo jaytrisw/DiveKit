@@ -83,6 +83,10 @@ extension Object: Mappable {}
 ///
 /// - Since: 1.0.0
 extension FractionalPressure: Mappable {}
+/// Allows oxygen exposures to be transformed with the internal mapping helpers.
+///
+/// - Since: 1.0.0
+extension OxygenExposure: Mappable {}
 /// Allows partial pressures to be transformed with the internal mapping helpers.
 ///
 /// - Since: 1.0.0

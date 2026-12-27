@@ -62,6 +62,8 @@ public typealias NoDecompressionLimit = DiveKitCore.NoDecompressionLimit
 public typealias Object = DiveKitCore.Object
 @_documentation(visibility: private)
 public typealias Oxygen = DiveKitCore.Oxygen
+@_spi(Experimental) @_documentation(visibility: private)
+public typealias OxygenExposure = DiveKitCore.OxygenExposure
 @_documentation(visibility: private)
 public typealias PartialPressure = DiveKitCore.PartialPressure
 @_documentation(visibility: private)
