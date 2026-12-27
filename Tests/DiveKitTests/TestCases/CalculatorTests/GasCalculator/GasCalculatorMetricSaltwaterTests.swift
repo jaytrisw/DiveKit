@@ -2,7 +2,7 @@ import Testing
 @testable import DiveKit
 import DiveKitTestSupport
 
-@Suite("Gas Calculator", .tags(.gasCalculator, .saltWater, .metric))
+@Suite("Gas calculator, metric salt water", .tags(.gasCalculator, .saltWater, .metric))
 struct GasCalculatorMetricSaltwaterTests {
 
     @Test

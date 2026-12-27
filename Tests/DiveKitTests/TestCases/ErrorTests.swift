@@ -2,7 +2,7 @@ import Testing
 @testable import DiveKit
 import DiveKitTestSupport
 
-@Suite(.tags(.error, .localization))
+@Suite("Error", .tags(.error, .localization))
 struct ErrorTests {
     @Test func localizedDescriptionModuleBundle() async {
         await withTestLocalization(.test) {

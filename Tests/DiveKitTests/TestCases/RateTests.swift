@@ -2,7 +2,7 @@ import Testing
 @testable import DiveKit
 import DiveKitTestSupport
 
-@Suite(.tags(.rate))
+@Suite("Rate", .tags(.rate))
 struct RateTests {
     @Test func initialization() async {
         await given {

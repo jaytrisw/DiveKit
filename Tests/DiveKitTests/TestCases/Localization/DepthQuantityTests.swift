@@ -2,7 +2,7 @@ import Testing
 @testable import DiveKit
 import DiveKitTestSupport
 
-@Suite(.tags(.localization))
+@Suite("Depth quantities", .tags(.localization))
 struct DepthQuantityTests {
     @Test(arguments: [
         (Quantity(value: -100, style: .full), "-100 feet"),

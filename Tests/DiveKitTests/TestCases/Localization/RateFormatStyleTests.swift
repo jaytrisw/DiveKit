@@ -3,7 +3,7 @@ import Testing
 @testable import DiveKit
 import DiveKitTestSupport
 
-@Suite(.tags(.localization, .rate))
+@Suite("Rate format style", .tags(.localization, .rate))
 struct RateFormatStyleTests {
     @Test func formatStyle() async {
         await withTestLocalization(.test) {

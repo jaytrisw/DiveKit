@@ -2,7 +2,7 @@ import Testing
 @testable import DiveKit
 import DiveKitTestSupport
 
-@Suite("Physics Calculator", .tags(.physicsCalculator, .saltWater, .metric))
+@Suite("Physics calculator, metric salt water", .tags(.physicsCalculator, .saltWater, .metric))
 struct PhysicsCalculatorMetricSaltwaterTests {
 
     @Test

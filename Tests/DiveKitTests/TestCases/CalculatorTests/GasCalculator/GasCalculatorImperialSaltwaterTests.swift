@@ -2,7 +2,7 @@ import Testing
 @testable import DiveKit
 import DiveKitTestSupport
 
-@Suite("Gas Calculator", .tags(.gasCalculator, .saltWater, .imperial))
+@Suite("Gas calculator, imperial salt water", .tags(.gasCalculator, .saltWater, .imperial))
 final class GasCalculatorImperialSaltwaterTests {
 
     let sut: GasCalculator
