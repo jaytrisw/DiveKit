@@ -25,6 +25,19 @@ public struct Water: Sendable {
     /// - Parameters:
     ///   - weight: A closure that returns water weight density for a unit system.
     ///   - pressure: A closure that returns pressure increase for a unit system.
+    ///
+    /// ```swift
+    /// // Brackish water of 1.01 kg/L, where one atmosphere is
+    /// // 101325 Pa / (1010 kg/m³ × 9.80665 m/s²) = 10.23 m.
+    /// let brackish = Water(
+    ///     weight: { _ in
+    ///         Water.Weight(1.01, unit: .kilograms, per: .liters)
+    ///     },
+    ///     pressure: { _ in
+    ///         Water.Pressure(increase: .init(value: 10.23, unit: .meters))
+    ///     })
+    /// ```
+    ///
     /// - Since: 1.0.0
     public init(
         weight: @escaping @Sendable (Units) -> Weight,

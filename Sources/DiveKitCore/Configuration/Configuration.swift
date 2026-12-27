@@ -26,6 +26,11 @@ public struct Configuration: Sendable {
     /// - Parameters:
     ///   - units: The unit system used for calculation results.
     ///   - water: The water model used for density and pressure calculations.
+    ///
+    /// ```swift
+    /// let configuration = Configuration(units: .metric, water: .salt)
+    /// ```
+    ///
     /// - Since: 1.0.0
     public init(units: Units, water: Water) {
         self.units = units

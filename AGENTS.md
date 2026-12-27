@@ -60,7 +60,9 @@ for it in `Sources/DiveKit/CoreAliases.swift`. Do the same for a `DiveKitLocaliz
 
 - Every public declaration has a doc comment ending in `- Since: 1.0.0`. Include `- Parameters:`,
   `- Returns:`, and `- Throws:` where they apply, and a short `swift` example for initializers and
-  entry points.
+  entry points. An initializer needs no example if it takes no arguments, only wraps a number, as
+  in `Depth(30)`, or is called through a literal. Neither does a mock's initializer if the mock's
+  own documentation shows one.
 - State units in prose (atmospheres, minutes) and say what a type does not do when the boundary
   matters for safety.
 - Cite the source of physical constants and coefficients, such as Bennett and Rostain (2003).

@@ -49,6 +49,19 @@ public extension Tissue {
         /// Creates a loading model from a closure.
         ///
         /// - Parameter load: Returns the tension after a segment. See ``load``.
+        ///
+        /// ```swift
+        /// // Loads each segment at the higher of its two inspired pressures.
+        /// let highestPressure = Tissue.Loading { tension, inspired, halfTime, duration in
+        ///     let highest = max(inspired.from, inspired.to)
+        ///     return Tissue.Loading.haldane.load(
+        ///         tension,
+        ///         (from: highest, to: highest),
+        ///         halfTime,
+        ///         duration)
+        /// }
+        /// ```
+        ///
         /// - Since: 1.0.0
         public init(
             load: @escaping @Sendable (

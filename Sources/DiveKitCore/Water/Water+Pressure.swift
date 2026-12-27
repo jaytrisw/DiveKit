@@ -16,6 +16,12 @@ public extension Water {
         /// Creates a water pressure model.
         ///
         /// - Parameter increase: The depth increase equivalent to one atmosphere.
+        ///
+        /// ```swift
+        /// let pressure = Water.Pressure(
+        ///     increase: Water.Pressure.Increase(value: 10.23, unit: .meters))
+        /// ```
+        ///
         /// - Since: 1.0.0
         public init(increase: Increase) {
             self.increase = increase
@@ -43,6 +49,11 @@ public extension Water.Pressure {
         /// - Parameters:
         ///   - value: The numeric depth interval.
         ///   - unit: The depth unit for `value`.
+        ///
+        /// ```swift
+        /// let increase = Water.Pressure.Increase(value: 10.23, unit: .meters)
+        /// ```
+        ///
         /// - Since: 1.0.0
         public init(value: Double, unit: Depth.Unit) {
             self.value = value
@@ -54,6 +65,12 @@ public extension Water.Pressure {
         /// - Parameters:
         ///   - value: The numeric depth interval.
         ///   - units: The unit system that supplies the depth unit.
+        ///
+        /// ```swift
+        /// // 10.23 meters per atmosphere.
+        /// let increase = Water.Pressure.Increase(10.23, units: .metric)
+        /// ```
+        ///
         /// - Since: 1.0.0
         public init(_ value: Double, units: Units) {
             self.init(value: value, unit: units.depth)
