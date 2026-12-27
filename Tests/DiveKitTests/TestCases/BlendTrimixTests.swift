@@ -30,11 +30,18 @@ struct BlendTrimixTests {
         #expect(sut.totalPressure == 1.0)
     }
 
-    @Test
-    func trimixAcceptsBoundaryValues() throws {
-        _ = try Blend<Blended>.trimix(oxygen: 0.0, helium: 0.0)
-        _ = try Blend<Blended>.trimix(oxygen: 1.0, helium: 0.0)
-        _ = try Blend<Blended>.trimix(oxygen: 0.0, helium: 1.0)
+    @Test(arguments: [
+        (oxygen: 0.0, helium: 0.0, nitrogen: 1.0),
+        (oxygen: 1.0, helium: 0.0, nitrogen: 0.0),
+        (oxygen: 0.0, helium: 1.0, nitrogen: 0.0)
+    ])
+    func trimixAcceptsBoundaryValues(oxygen: Double, helium: Double, nitrogen: Double) throws {
+        let sut = try Blend<Blended>.trimix(oxygen: oxygen, helium: helium)
+
+        #expect(try sut.fractionalPressure(of: .oxygen).value == oxygen)
+        #expect(try sut.fractionalPressure(of: .helium).value == helium)
+        #expect(try sut.fractionalPressure(of: .nitrogen).value == nitrogen)
+        #expect(sut.totalPressure == 1.0)
     }
 
     @Test(.tags(.error))

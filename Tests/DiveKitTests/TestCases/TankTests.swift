@@ -13,7 +13,11 @@ struct TankTests {
         let pressure: Pressure = 3000
         let size = Tank.Size(volume: volume, ratedPressure: pressure, unit: .cubicFeet)
 
-        _ = try Tank(blend: blend, size: size)
+        let sut = try Tank(blend: blend, size: size)
+
+        #expect(try sut.blend.fractionalPressure(of: .oxygen).value == fractionalPressure)
+        #expect(sut.blend.totalPressure == 1.0)
+        #expect(sut.size == size)
     }
 
     @Test(.tags(.error))

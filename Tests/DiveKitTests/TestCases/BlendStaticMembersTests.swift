@@ -63,9 +63,12 @@ struct BlendStaticMembersTests {
             }
     }
 
-    @Test
-    func enrichedAirAcceptsBoundaryValues() throws {
-        _ = try Blend.enrichedAir(0.0)
-        _ = try Blend.enrichedAir(1.0)
+    @Test(arguments: [(oxygen: 0.0, nitrogen: 1.0), (oxygen: 1.0, nitrogen: 0.0)])
+    func enrichedAirAcceptsBoundaryValues(oxygen: Double, nitrogen: Double) throws {
+        let sut = try Blend.enrichedAir(oxygen)
+
+        #expect(try sut.fractionalPressure(of: .oxygen).value == oxygen)
+        #expect(try sut.fractionalPressure(of: .nitrogen).value == nitrogen)
+        #expect(sut.totalPressure == 1.0)
     }
 }
