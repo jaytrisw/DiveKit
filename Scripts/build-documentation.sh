@@ -59,7 +59,7 @@ SYMBOL_GRAPH_DIR="$(find "$WORK_DIR/build" -type d -name symbolgraph -print -qui
 
 # The dump also tries the test module and fails on it, so check for the graphs
 # this build needs rather than the exit status.
-for module in DiveKit DiveKitCore DiveKitLocalization; do
+for module in DiveKit DiveKitCore DiveKitLocalization DiveKitMocks; do
   if [[ ! -f "$SYMBOL_GRAPH_DIR/$module.symbols.json" ]]; then
     echo "Missing $module symbol graph; dump-symbol-graph exited with status ${DUMP_SYMBOL_GRAPH_STATUS}." >&2
     exit 1
@@ -97,11 +97,14 @@ convert DiveKitLocalization \
 convert DiveKit Sources/DiveKit/DiveKit.docc \
   --dependency "$WORK_DIR/DiveKitCore.doccarchive" \
   --dependency "$WORK_DIR/DiveKitLocalization.doccarchive"
+convert DiveKitMocks Sources/DiveKitMocks/DiveKitMocks.docc \
+  --dependency "$WORK_DIR/DiveKitCore.doccarchive"
 
 xcrun docc merge \
   "$WORK_DIR/DiveKit.doccarchive" \
   "$WORK_DIR/DiveKitCore.doccarchive" \
   "$WORK_DIR/DiveKitLocalization.doccarchive" \
+  "$WORK_DIR/DiveKitMocks.doccarchive" \
   --synthesized-landing-page-name DiveKit \
   --synthesized-landing-page-kind Package \
   --output-path "$OUTPUT_DIR"

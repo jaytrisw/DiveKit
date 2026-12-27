@@ -136,6 +136,15 @@ Oxygen exposure has its own limitations:
 - The built-in model keeps the 1991 limit of 180 minutes at 1.3 atmospheres. It does not include the longer limit [Hoyt et al.](https://doi.org/10.28920/dhm55.3.262-270) recommended in 2025: 240 minutes of working time, then 240 minutes of resting decompression.
 - A CNS fraction below `1` does not mean an exposure is safe.
 
+### Mocks
+
+The `DiveKitMocks` product has mocks of the experimental APIs for use in tests: `DecompressionCalculatorMock`, `Tissue.Loading.Mock`, and `OxygenExposure.Model.Mock`. They need the same opt-in:
+
+```swift
+@_spi(Experimental) import DiveKit
+@_spi(Experimental) import DiveKitMocks
+```
+
 ## Limitations
 
 The limitations in <doc:DiveKit> apply here too. In particular, surface pressure is fixed at one atmosphere, so at altitude no-decompression limits are too long and ceilings too shallow.
