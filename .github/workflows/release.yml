@@ -52,6 +52,8 @@ jobs:
 
       - name: Read and validate version
         id: version
+        env:
+          PULL_REQUEST_BRANCH: ${{ github.event.pull_request.head.ref }}
         run: |
           set -euo pipefail
 
@@ -74,7 +76,7 @@ jobs:
           fi
 
           if [[ "${{ github.event_name }}" == "pull_request" ]]; then
-            RELEASE_BRANCH="${{ github.event.pull_request.head.ref }}"
+            RELEASE_BRANCH="$PULL_REQUEST_BRANCH"
           elif [[ "${GITHUB_REF_NAME}" == release-* ]]; then
             RELEASE_BRANCH="${GITHUB_REF_NAME}"
           else
