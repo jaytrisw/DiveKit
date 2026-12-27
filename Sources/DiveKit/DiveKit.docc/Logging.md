@@ -57,9 +57,22 @@ An app that validates a text field by calling a calculator logs an `error` entry
 
 A client's own `GasCalculating` type logs nothing itself, so on such a type these two methods log only a blend that is not valid. If the type passes the call on to a `GasCalculator`, that calculator logs its own entry.
 
+### Gas Switches in a Schedule
+
+A decompression schedule shows which gas is breathed on each segment, but not why another one is not. The entry of `BuhlmannCalculator.schedule(of:from:breathing:switchingTo:)` therefore lists every gas that was offered, in the order given, with its switch depth. For an ascent on air from 45 m with two gases:
+
+```
+returned switches [Nitrogen 0.5 Oxygen 0.5 at 22.0 undone, Nitrogen 0.0 Oxygen 1.0 at 6.0] and segments [45.0 to 24.0 in …
+```
+
+- `undone` means that the switch was tried before the first stop and taken back, because the tissues did not tolerate the next stop. The gas can still be breathed from a later stop.
+- `unused` means that the gas is not breathed on any segment. A direct ascent switches no gas. In a schedule with stops, compare the switch depth with the starting depth, the last stop, and the other gases to see why.
+
+Without gases to switch to, the entry has only the segments.
+
 ### What Is Not Logged
 
-- The decisions inside an ascent, such as an undone gas switch.
+- The gas switches that a schedule had tried before it threw an error.
 - Initializers that throw, such as `Blend.enrichedAir(_:)`, and the building blocks in `Tissue` and `Buhlmann`.
 - What an `OxygenExposure.Model` contains. It holds only closures, so its entry says `model`.
 - The tensions in a set of tissues. The entry has their number of compartments and their table.
@@ -72,7 +85,7 @@ OSLog does not store `debug` entries by default, so results appear only while th
 log stream --level debug --predicate 'subsystem == "DiveKit"'
 ```
 
-OSLog cuts a line at about 1,024 bytes. The result comes before the inputs for that reason, but an entry with a long profile can lose some of its inputs, and one with a long decompression schedule can lose all of them. Another logger receives the whole message.
+OSLog cuts a line at about 1,024 bytes. The result comes before the inputs for that reason, but an entry with a long profile can lose some of its inputs, and one with a long decompression schedule can lose all of them. A schedule's gas switches come before its segments, so they are normally kept. Another logger receives the whole message.
 
 > Important: OSLog entries show their values. Anyone who can read the device's log, or a sysdiagnose from it, can read the depths, times, and gases. To hide them, use a logger that marks the message as private.
 

@@ -358,20 +358,21 @@ extension BuhlmannCalculator: DecompressionCalculating {
                     .validatedFiniteNonNegative(callSite)
                     .validate(using: .greater(than: .zero)) { .range(.lowerBound($0.value, .zero), callSite) }
                 let gasCalculator = GasCalculator(configuration: configuration)
-                let switches = Dictionary(try gases.map { (gas: Blend<Blended>) throws(DiveKit.Error) in
+                let switches = try gases.map { (gas: Blend<Blended>) throws(DiveKit.Error) in
                     try gasCalculator.maximumOperatingDepth(for: settings.switchPartialPressure, in: gas, callSite)
-                        .map { (switchDepth(at: $0.result.value, from: depth), gas) }
-                }) { first, _ in first }
-                return try tissues.table.schedule(
+                        .map { Buhlmann.Ascent.GasSwitch(depth: switchDepth(at: $0.result.value, from: depth).value, blend: gas) }
+                }
+                let ascent = try tissues.table.schedule(
                     of: tissues.compartments,
                     from: depth,
                     breathing: blend,
-                    switches: switches,
+                    switches: Dictionary(switches.map { (Depth($0.depth), $0.blend) }) { first, _ in first },
                     gradientFactors: settings.gradientFactors,
                     ascent: settings.ascent,
                     waterVapor: settings.waterVapor,
                     configuration: configuration,
                     callSite)
-            }
+                return LoggedSchedule(schedule: ascent.schedule, switches: switches, undone: ascent.undone)
+            }.schedule
         }
 }
