@@ -91,8 +91,10 @@ A new category also needs a case in `Sources/DiveKitCore/Error/Error.swift`, a b
 
 ## Swift Style
 
-SwiftLint runs in strict mode through the build-tool plugin on every target except the command
-plugin, `DiveKitCatalogSyncPlugin`. Fix warnings; do not disable rules inline.
+SwiftLint runs in strict mode. The build-tool plugin is only on the test targets. Do not add it to
+any other target: every app that builds DiveKit would then run it too. Check the library and the
+catalog sync tool with the `swiftlint` command under Validation. Fix warnings; do not disable rules
+inline.
 
 This project uses a custom wrapping style that `swift-format` cannot express. Do not run
 `swift format` unless the user asks for its output.
