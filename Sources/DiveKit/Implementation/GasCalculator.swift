@@ -254,11 +254,11 @@ extension GasCalculator: GasCalculating {
             let callSite: CallSite = .from(self)
             return try startGas
                 .validatedFiniteNonNegative(callSite)
-                .map { (_: Pressure) throws(DiveKit.Error) in
+                .with { () throws(DiveKit.Error) in
                     try endGas
                         .validatedFiniteNonNegative(callSite)
                 }
-                .map { startGas.value - endGas.value }
+                .map { $0.first.value - $0.second.value }
                 .map { (consumedPressure: Double) throws(DiveKit.Error) in
                     try surfaceAirConsumption(
                         at: depth,

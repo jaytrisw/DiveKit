@@ -117,16 +117,3 @@ private extension Double {
             .validate(using: .greaterThanOrEqual(to: 0)) { .range(.lowerBound($0, 0), callSite) }
     }
 }
-
-private extension Sequence {
-    /// Combines the elements in order. Unlike `reduce`, it keeps the typed error.
-    func accumulate<Result>(
-        from initial: Result,
-        _ next: (Result, Element) throws(DiveKit.Error) -> Result) throws(DiveKit.Error) -> Result {
-            var result = initial
-            for element in self {
-                result = try next(result, element)
-            }
-            return result
-        }
-}

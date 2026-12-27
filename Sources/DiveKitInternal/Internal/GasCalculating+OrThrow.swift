@@ -113,11 +113,11 @@ package extension GasCalculating {
             try minutes
                 .validatedFiniteNonNegative(callSite)
                 .validate(using: .greater(than: 0)) { .range(.lowerBound($0.value, 0), callSite) }
-                .map { (_: Minutes) throws(Error) in
+                .with { () throws(Error) in
                     try gasConsumed
                         .validatedFiniteNonNegative(callSite)
                 }
-                .map { gasConsumed.value / minutes.value }
+                .map { $0.second.value / $0.first.value }
                 .validatedFinite(callSite)
                 .map { .decimal($0, unit: .perMinute(configuration.units.pressure), configuration: configuration) }
         }
