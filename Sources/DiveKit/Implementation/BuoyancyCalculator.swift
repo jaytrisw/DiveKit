@@ -13,7 +13,7 @@ import DiveKitInternal
 ///   tables, or training.
 ///
 /// - Since: 1.0.0
-public final class BuoyancyCalculator: ConfigurationProviding {
+public final class BuoyancyCalculator: ConfigurationProviding, Sendable {
 
     /// The configuration used for all buoyancy calculations.
     ///

@@ -38,7 +38,7 @@ import DiveKitInternal
 ///
 /// - Since: 1.0.0
 @_spi(Experimental)
-final public class BuhlmannCalculator: ConfigurationProviding {
+public final class BuhlmannCalculator: ConfigurationProviding, Sendable {
 
     /// The configuration used for all calculations.
     ///

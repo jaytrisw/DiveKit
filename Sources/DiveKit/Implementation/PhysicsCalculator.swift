@@ -18,7 +18,7 @@ import DiveKitInternal
 ///   tables, or training.
 ///
 /// - Since: 1.0.0
-public class PhysicsCalculator: ConfigurationProviding {
+public final class PhysicsCalculator: ConfigurationProviding, Sendable {
 
     /// The configuration used for all calculations.
     ///

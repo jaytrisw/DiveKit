@@ -19,7 +19,7 @@ import DiveKitInternal
 ///   tables, or training.
 ///
 /// - Since: 1.0.0
-final public class GasCalculator: ConfigurationProviding {
+public final class GasCalculator: ConfigurationProviding, Sendable {
 
     /// The configuration used for all calculations.
     ///
