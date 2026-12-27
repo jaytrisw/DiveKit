@@ -50,7 +50,8 @@ extension GasCalculatorImperialSaltwaterTests {
                 with: input.tank)
         } then: { _, calculation in
             try expectCalculation(calculation) { result, configuration in
-                #expect(result.value.isApproximately(0.029218386, with: .loose))
+                // 12 L/bar × 0.06894757293168362 bar/psi / 28.316846592 L/ft³ = 0.029218326712055216… cu ft/min.
+                #expect(result.value.isApproximately(0.029218326712055216))
                 #expect(result.unit == .perMinute(.cubicFeet))
                 #expect(configuration == self.sut.configuration)
             }

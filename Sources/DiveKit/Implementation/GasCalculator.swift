@@ -363,22 +363,13 @@ private extension Tank.Size {
     /// - Parameter units: The unit system of the pressure input and volume result.
     /// - Returns: The volume per unit of pressure, in `units`.
     func conversionFactor(for units: Units) -> Double {
-        let (tankVolumeUnit, tankPressureUnit): (UnitVolume, UnitPressure) = switch unit {
-            case .liters: (.liters, .bars)
-            case .cubicFeet: (.cubicFeet, .poundsForcePerSquareInch)
+        let (volumePerPressure, pressureUnit): (Double, Pressure.Unit) = switch unit {
+            case .liters: (volume.value, .bar)
+            case .cubicFeet: (volume.value / ratedPressure.value, .psi)
         }
-        let volumePerPressure = switch unit {
-            case .liters: volume.value
-            case .cubicFeet: volume.value / ratedPressure.value
-        }
-        let (resultVolumeUnit, sourcePressureUnit): (UnitVolume, UnitPressure) = switch units {
-            case .imperial: (.cubicFeet, .poundsForcePerSquareInch)
-            case .metric: (.liters, .bars)
-        }
-        let pressureFactor = Measurement(value: 1, unit: sourcePressureUnit)
-            .converted(to: tankPressureUnit).value
 
-        return Measurement(value: volumePerPressure * pressureFactor, unit: tankVolumeUnit)
-            .converted(to: resultVolumeUnit).value
+        return volumePerPressure
+            * (units.pressure.bars / pressureUnit.bars)
+            * (unit.liters / units.volume.liters)
     }
 }

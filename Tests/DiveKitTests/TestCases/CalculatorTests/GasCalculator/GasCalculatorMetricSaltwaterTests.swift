@@ -51,7 +51,8 @@ struct GasCalculatorMetricSaltwaterTests {
                 consuming: 1,
                 with: Tank.cubicFeet(80, ratedPressure: 3000, with: .air))
         } then: { sut, calculation in
-            #expect(calculation.result.value.isApproximately(10.952008, with: .loose))
+            // 80 ft³ / 3000 psi × 28.316846592 L/ft³ / 0.06894757293168362 bar/psi = 10.952030318285505… L/min.
+            #expect(calculation.result.value.isApproximately(10.952030318285505))
             #expect(calculation.result.unit == .perMinute(.liters))
             #expect(calculation.configuration == sut.configuration)
         }

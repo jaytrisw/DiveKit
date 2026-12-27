@@ -62,36 +62,3 @@ private extension Water.Weight {
         return value * (self.unit.kilograms / unit.kilograms) * (volume.liters / self.volume.liters)
     }
 }
-
-// These factors are exact by definition. Foundation's `UnitMass` and
-// `UnitVolume` round theirs to six digits.
-
-private extension Depth.Unit {
-    /// The number of meters in one unit.
-    var meters: Double {
-        switch self {
-            case .feet: 0.3048
-            case .meters: 1
-        }
-    }
-}
-
-private extension Mass.Unit {
-    /// The number of kilograms in one unit.
-    var kilograms: Double {
-        switch self {
-            case .pounds: 0.45359237
-            case .kilograms: 1
-        }
-    }
-}
-
-private extension Volume.Unit {
-    /// The number of liters in one unit.
-    var liters: Double {
-        switch self {
-            case .cubicFeet: 28.316846592
-            case .liters: 1
-        }
-    }
-}
