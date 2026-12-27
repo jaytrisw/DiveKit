@@ -13,6 +13,59 @@
 [![CodeFactor](https://www.codefactor.io/repository/github/jaytrisw/divekit/badge)](https://www.codefactor.io/repository/github/jaytrisw/divekit)
 [![Codecov.io](https://codecov.io/github/jaytrisw/DiveKit/graph/badge.svg?token=NOoje9nTQv)](https://codecov.io/github/jaytrisw/DiveKit)
 
+DiveKit is a Swift package for common recreational diving calculations: pressure and gas volume, partial pressure, blend planning, gas consumption, and buoyancy. It works in metric and imperial units and in fresh and salt water. Inputs are typed values, results carry their units, and invalid input throws `DiveKit.Error`.
+
+> [!WARNING]
+> DiveKit's calculations have not been validated for planning real dives. Do not use them as a substitute for a dive computer, published tables, or training. See [Limitations](Sources/DiveKit/DiveKit.docc/DiveKit.md#limitations).
+
+## Installation
+
+DiveKit supports macOS 13 and iOS 16 or later. Add the package to the dependencies in `Package.swift`, then add the `DiveKit` product to each target that uses it:
+
+```swift
+dependencies: [
+    .package(url: "https://github.com/jaytrisw/DiveKit", from: "1.0.0")
+],
+targets: [
+    .target(
+        name: "App",
+        dependencies: [
+            .product(name: "DiveKit", package: "DiveKit")
+        ])
+]
+```
+
+In an Xcode project, choose File > Add Package Dependencies and enter the same URL.
+
+## Usage
+
+Create a configuration, choose a calculator, and call a calculation:
+
+```swift
+import DiveKit
+
+let configuration = Configuration(units: .metric, water: .salt)
+let calculator = GasCalculator(configuration: configuration)
+
+let maximumDepth = try calculator.maximumOperatingDepth(
+    for: 1.4,
+    in: .enrichedAir(0.32))
+
+print(maximumDepth.result.value) // 33.75
+print(maximumDepth.result.unit) // meters
+```
+
+To learn more, read the articles:
+
+- [Getting Started](Sources/DiveKit/DiveKit.docc/GettingStarted.md)
+- [Calculations](Sources/DiveKit/DiveKit.docc/Calculations.md)
+- [Gas Blends](Sources/DiveKit/DiveKit.docc/GasBlends.md)
+- [Localization](Sources/DiveKit/DiveKit.docc/Localization.md)
+- [Errors](Sources/DiveKit/DiveKit.docc/Errors.md)
+- [Experimental APIs](Sources/DiveKit/DiveKit.docc/ExperimentalAPIs.md), such as decompression schedules and oxygen exposure
+
+To read them with the tutorials and the API reference, run `Scripts/build-documentation.sh`, which explains how to preview the result.
+
 ## Development
 
 Run SwiftLint with the Swift Package plugin:
