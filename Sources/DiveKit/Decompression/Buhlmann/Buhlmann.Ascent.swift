@@ -41,7 +41,7 @@ extension Buhlmann.Ascent {
     typealias Tissues = [[Buhlmann.Table.MatchedGas]]
 
     /// A gas and the depth at which it is switched to.
-    struct GasSwitch {
+    struct GasSwitch: Equatable {
         let depth: Double
         let blend: Blend<Blended>
     }
@@ -54,19 +54,23 @@ extension Buhlmann.Ascent {
 
         /// The ascent so far.
         var segments: [DiveSegment] = []
+
+        /// The switches that were tried before the first stop and undone. The segments
+        /// do not show them.
+        var undone: [GasSwitch] = []
     }
 
-    /// Returns the segments of an ascent from `depth` to the surface.
-    func segments(from depth: Double, tissues: Tissues) throws(Error) -> [DiveSegment] {
+    /// Returns the diver at the surface, after an ascent from `depth`.
+    func surfaced(from depth: Double, tissues: Tissues) throws(Error) -> Diver {
         let diver = Diver(depth: depth, blend: startingGas, tissues: tissues)
         guard depth > 0 else {
             // Nothing to plan, but tissues without a finite tolerated pressure are still an error.
             _ = try toleratedPressure(of: tissues, gradientFactor: gradientFactors.high)
-            return []
+            return diver
         }
         let direct = try ascended(diver, to: .zero)
-        guard try !tolerates(direct.tissues, .zero, gradientFactor: gradientFactors.high) else { return direct.segments }
-        return try decompressed(try ascendedToFirstStop(diver)).segments
+        guard try !tolerates(direct.tissues, .zero, gradientFactor: gradientFactors.high) else { return direct }
+        return try decompressed(try ascendedToFirstStop(diver))
     }
 }
 
@@ -98,7 +102,12 @@ private extension Buhlmann.Ascent {
                 // the stop itself is handled on arrival.
                 let group = remaining.prefix { $0.depth == next.depth || $0.depth > stop }
                 let switched = try ascended(diver, to: stop, through: group)
-                guard try tolerates(switched.tissues, stop, gradientFactor: gradientFactors.low) else { return diver }
+                guard try tolerates(switched.tissues, stop, gradientFactor: gradientFactors.low) else {
+                    // A gas switched to at the diver's own depth is breathed there anyway, so it
+                    // is not undone.
+                    if stop < diver.depth { diver.undone = Array(group) }
+                    return diver
+                }
                 diver = switched
                 remaining = remaining.dropFirst(group.count)
             }

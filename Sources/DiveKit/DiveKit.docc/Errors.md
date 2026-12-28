@@ -32,6 +32,8 @@ func printGaugePressure(at depth: Depth, configuration: Configuration) {
 Each case carries a payload that describes the failure, and the `CallSite`
 where it occurred. Switch over the cases to respond to specific failures.
 
+Later releases can add cases to `DiveKit.Error` and to its payloads, so a `switch` over either needs an `@unknown default` case. The compiler then warns when a new case is not handled. A plain `default` also works, without that warning.
+
 ```swift
 func message(for error: DiveKit.Error) -> String {
     switch error {
@@ -47,6 +49,8 @@ func message(for error: DiveKit.Error) -> String {
              .tank(_, let callSite),
              .gas(_, let callSite):
             "\(error.localizedDescription) (\(callSite))"
+        @unknown default:
+            error.localizedDescription
     }
 }
 ```

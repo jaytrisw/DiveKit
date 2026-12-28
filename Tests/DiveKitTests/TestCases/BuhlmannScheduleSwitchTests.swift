@@ -84,4 +84,84 @@ struct BuhlmannScheduleSwitchTests {
             #expect(segments.map(\.blend) == blends)
         }
     }
+
+    // MARK: - Undone switches
+
+    @Test(arguments: [
+        // As in the rule test `groupOfSwitchesIsUndone`: 3.2 at 21 m, which allows only 3.1.
+        (offGassing: 0.3, undone: [22, 21.5]),
+        // As in the rule test `groupOfSwitchesIsKept`: 3.05 at 21 m.
+        (offGassing: 0.75, undone: [])
+    ])
+    func undoneSwitchesAreReported(offGassing: Double, undone: [Double]) async throws {
+        try await given {
+            BuhlmannScheduleRuleTests.offGassing(offGassing)
+        } when: { model in
+            try Self.schedule(
+                from: 24,
+                tension: 3.3,
+                switches: [22: BuhlmannScheduleRuleTests.gasB, 21.5: BuhlmannScheduleRuleTests.gasC],
+                using: model)
+        } then: { _, result in
+            #expect(result.undone.map(\.depth) == undone)
+        }
+    }
+
+    @Test
+    func switchAtTheFirstStopIsNotUndone() async throws {
+        // 3.0 allows 21 m, but the ascent there, which starts at an inspired pressure of 3.9,
+        // raises it to 3.3. The diver has to stop at 21 m, and breathes the new gas there. After
+        // a minute it is 2.7, which 18 m allows.
+        try await given {
+            Tissue.Loading { tension, inspired, _, duration in
+                guard inspired.from != inspired.to else { return max(tension - 0.6 * duration, 0) }
+                return inspired.from > 3 ? tension + 0.3 : tension
+            }
+        } when: { model in
+            try Self.schedule(from: 40, tension: 3, switches: [21: BuhlmannScheduleRuleTests.gasB], using: model)
+        } then: { _, result in
+            #expect(result.schedule.result.segments.prefix(2) == [
+                BuhlmannScheduleRuleTests.segment(40, 21, 19.0 / 9, BuhlmannScheduleRuleTests.gasA),
+                BuhlmannScheduleRuleTests.segment(21, 21, 1, BuhlmannScheduleRuleTests.gasB)
+            ])
+            #expect(result.undone.isEmpty)
+        }
+    }
+
+    @Test
+    func directAscentUndoesNothing() async throws {
+        try await given {
+            BuhlmannScheduleRuleTests.offGassing(0)
+        } when: { model in
+            try Self.schedule(from: 24, tension: 1, switches: [22: BuhlmannScheduleRuleTests.gasB], using: model)
+        } then: { _, result in
+            #expect(result.schedule.result.segments.count == 1)
+            #expect(result.undone.isEmpty)
+        }
+    }
+}
+
+private extension BuhlmannScheduleSwitchTests {
+    /// The schedule of one compartment, whose tolerated pressure is its tension.
+    static func schedule(
+        from depth: Double,
+        tension: Double,
+        switches: [Double: Blend<Blended>],
+        using model: Tissue.Loading) throws -> (schedule: Calculation<DecompressionSchedule>, undone: [Buhlmann.Ascent.GasSwitch]) {
+            let table = Buhlmann.Table([
+                .init(
+                    nitrogen: try .init(of: .nitrogen, halfTime: .init(5), a: .init(0), b: 1),
+                    helium: try .init(of: .helium, halfTime: .init(5), a: .init(0), b: 1))
+            ])
+            return try table.schedule(
+                of: [.init(try .init(of: .nitrogen, halfTime: .init(5), tension: .init(tension)))],
+                from: .init(depth),
+                breathing: BuhlmannScheduleRuleTests.gasA,
+                switches: BuhlmannScheduleRuleTests.switches(switches),
+                gradientFactors: .init(low: .init(0.3), high: .init(0.85)),
+                ascent: try .init(rate: .init(9), stopInterval: .init(3), lastStop: .init(3)),
+                configuration: .init(units: .metric, water: .salt),
+                using: model,
+                "Site")
+        }
 }

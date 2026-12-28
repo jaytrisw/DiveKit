@@ -43,7 +43,10 @@ public extension GasCalculator {
         for depth: Depth,
         with blend: Blend<Blended>,
         treating overrides: NarcoticTreatment...) throws(DiveKit.Error) -> Calculation<DecimalResult<Depth>> {
-            try equivalentNarcoticDepth(for: depth, with: blend, treating: overrides, .from(self))
+            let callSite: CallSite = .from(self)
+            return try Log.standard.calculation(callSite, configuration, [depth, blend, overrides]) { () throws(DiveKit.Error) in
+                try equivalentNarcoticDepth(for: depth, with: blend, treating: overrides, callSite)
+            }
         }
 
     /// Calculates the equivalent narcotic depth (END) for an unblended gas mixture.
@@ -77,10 +80,12 @@ public extension GasCalculator {
         with blend: Blend<Unblended>,
         treating overrides: NarcoticTreatment...) throws(DiveKit.Error) -> Calculation<DecimalResult<Depth>> {
             let callSite: CallSite = .from(self)
-            return try blend.blend(callSite)
-                .map { (blended: Blend<Blended>) throws(DiveKit.Error) in
-                    try equivalentNarcoticDepth(for: depth, with: blended, treating: overrides, callSite)
-                }
+            return try Log.standard.calculation(callSite, configuration, [depth, blend, overrides]) { () throws(DiveKit.Error) in
+                try blend.blend(callSite)
+                    .map { (blended: Blend<Blended>) throws(DiveKit.Error) in
+                        try equivalentNarcoticDepth(for: depth, with: blended, treating: overrides, callSite)
+                    }
+            }
         }
 }
 

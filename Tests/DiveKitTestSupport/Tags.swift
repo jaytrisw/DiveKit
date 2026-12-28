@@ -17,6 +17,7 @@ package extension Tag {
     @Tag static var haldane: Self
     @Tag static var imperial: Self
     @Tag static var localization: Self
+    @Tag static var logging: Self
     @Tag static var metric: Self
     @Tag static var mocks: Self
     @Tag static var oxygenExposure: Self

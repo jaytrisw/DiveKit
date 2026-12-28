@@ -51,7 +51,10 @@ extension BuoyancyCalculator: BuoyancyCalculating {
     /// - Since: 1.0.0
     public func buoyancy(
         of object: Object) throws(DiveKit.Error) -> Calculation<Buoyancy> {
-            try buoyancy(of: object, with: configuration, .from(self))
+            let callSite: CallSite = .from(self)
+            return try Log.standard.calculation(callSite, configuration, [object]) { () throws(DiveKit.Error) in
+                try buoyancy(of: object, with: configuration, callSite)
+            }
         }
 
     /// Calculates the buoyancy of an object from its `Mass` and displaced `Volume`.
@@ -76,10 +79,12 @@ extension BuoyancyCalculator: BuoyancyCalculating {
         weighing weight: Mass,
         andDisplacing volume: Volume) throws(DiveKit.Error) -> Calculation<Buoyancy> {
             let callSite: CallSite = .from(self)
-            return try buoyancy(
-                of: .init(weight: weight, volume: volume),
-                with: configuration,
-                callSite)
+            return try Log.standard.calculation(callSite, configuration, [weight, volume]) { () throws(DiveKit.Error) in
+                try buoyancy(
+                    of: .init(weight: weight, volume: volume),
+                    with: configuration,
+                    callSite)
+            }
         }
 
     /// Calculates the volume of an object given its `Mass` and `Buoyancy`.
@@ -104,21 +109,23 @@ extension BuoyancyCalculator: BuoyancyCalculating {
         weighing weight: Mass,
         with buoyancy: Buoyancy) throws(DiveKit.Error) -> Calculation<DecimalResult<Volume>> {
             let callSite: CallSite = .from(self)
-            let waterWeight = try configuration.waterWeight(callSite)
-            switch buoyancy {
-                case let .positive(magnitude), let .negative(magnitude):
-                    try magnitude
-                        .validatedFinite(callSite)
-                        .validate(using: .greater(than: 0)) { .range(.lowerBound($0, 0), callSite) }
-                case .neutral:
-                    break
+            return try Log.standard.calculation(callSite, configuration, [weight, buoyancy]) { () throws(DiveKit.Error) in
+                let waterWeight = try configuration.waterWeight(callSite)
+                switch buoyancy {
+                    case let .positive(magnitude), let .negative(magnitude):
+                        try magnitude
+                            .validatedFinite(callSite)
+                            .validate(using: .greater(than: 0)) { .range(.lowerBound($0, 0), callSite) }
+                    case .neutral:
+                        break
+                }
+                return try weight
+                    .validatedFiniteNonNegative(callSite)
+                    .map { $0.value + buoyancy.buoyantForce }
+                    .validatedFinite(callSite)
+                    .map { Volume($0 / waterWeight) }
+                    .validatedFiniteNonNegative(callSite)
+                    .map { .decimal($0.value, unit: \.volume, from: configuration) }
             }
-            return try weight
-                .validatedFiniteNonNegative(callSite)
-                .map { $0.value + buoyancy.buoyantForce }
-                .validatedFinite(callSite)
-                .map { Volume($0 / waterWeight) }
-                .validatedFiniteNonNegative(callSite)
-                .map { .decimal($0.value, unit: \.volume, from: configuration) }
         }
 }

@@ -135,13 +135,13 @@ public extension Buhlmann.Table {
                 waterVapor: waterVapor,
                 configuration: configuration,
                 using: model,
-                .from(Self.self))
+                .from(Self.self)).schedule
         }
 }
 
 extension Buhlmann.Table {
     /// Returns an ascent to the surface with decompression stops and gas switches,
-    /// reporting errors at `callSite`.
+    /// and the switches that were undone, reporting errors at `callSite`.
     func schedule(
         of compartments: [Tissue.Compartment],
         from depth: Depth,
@@ -152,7 +152,7 @@ extension Buhlmann.Table {
         waterVapor: Pressure = Tissue.alveolarWaterVapor,
         configuration: Configuration,
         using model: Tissue.Loading = .schreiner,
-        _ callSite: CallSite) throws(Error) -> Calculation<DecompressionSchedule> {
+        _ callSite: CallSite) throws(Error) -> (schedule: Calculation<DecompressionSchedule>, undone: [Buhlmann.Ascent.GasSwitch]) {
             let waterVapor = try Tissue.validatedWaterVapor(waterVapor, callSite)
             let increase = try configuration.pressureIncrease(callSite)
             // Unlike `>`, the total order also places NaN, so the error reported for several
@@ -176,8 +176,7 @@ extension Buhlmann.Table {
                 increase: increase,
                 model: model,
                 callSite: callSite)
-            return .init(
-                result: .init(segments: try planner.segments(from: depth.value, tissues: tissues)),
-                configuration: configuration)
+            let diver = try planner.surfaced(from: depth.value, tissues: tissues)
+            return (.init(result: .init(segments: diver.segments), configuration: configuration), diver.undone)
         }
 }

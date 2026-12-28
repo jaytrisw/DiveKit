@@ -25,10 +25,13 @@ public extension GasCalculating where Self: ConfigurationProviding {
         of gas: Gas,
         blending blend: Blend<Unblended>,
         at depth: Depth) throws(DiveKit.Error) -> Calculation<PartialPressure<Gas>> {
-            try blend.blend(.from(self))
-                .map { (blended: Blend<Blended>) throws(DiveKit.Error) in
-                    try partialPressure(of: gas, in: blended, at: depth)
-                }
+            let callSite: CallSite = .from(self)
+            return try Log.standard.failure(callSite, configuration, [AnyGas(gas), blend, depth]) { () throws(DiveKit.Error) in
+                try blend.blend(callSite)
+            }
+            .map { (blended: Blend<Blended>) throws(DiveKit.Error) in
+                try partialPressure(of: gas, in: blended, at: depth)
+            }
         }
 
     /// Calculates the surface air consumption (SAC) rate.
@@ -59,12 +62,15 @@ public extension GasCalculating where Self: ConfigurationProviding {
         at depth: Depth,
         for minutes: Minutes,
         consuming gasConsumed: Pressure) throws(DiveKit.Error) -> Calculation<DecimalResult<Rate<Pressure>>> {
-            try surfaceAirConsumption(
-                at: depth,
-                for: minutes,
-                consuming: gasConsumed,
-                with: configuration,
-                .from(self))
+            let callSite: CallSite = .from(self)
+            return try Log.standard.calculation(callSite, configuration, [depth, minutes, gasConsumed]) { () throws(DiveKit.Error) in
+                try surfaceAirConsumption(
+                    at: depth,
+                    for: minutes,
+                    consuming: gasConsumed,
+                    with: configuration,
+                    callSite)
+            }
         }
 
     /// Calculates the equivalent air depth (EAD) for a given depth and gas mixture.
@@ -93,9 +99,12 @@ public extension GasCalculating where Self: ConfigurationProviding {
     func equivalentAirDepth(
         for depth: Depth,
         with blend: Blend<Unblended>) throws(DiveKit.Error) -> Calculation<DecimalResult<Depth>> {
-            try blend.blend(.from(self))
-                .map { (blended: Blend<Blended>) throws(DiveKit.Error) in
-                    try equivalentAirDepth(for: depth, with: blended)
-                }
+            let callSite: CallSite = .from(self)
+            return try Log.standard.failure(callSite, configuration, [depth, blend]) { () throws(DiveKit.Error) in
+                try blend.blend(callSite)
+            }
+            .map { (blended: Blend<Blended>) throws(DiveKit.Error) in
+                try equivalentAirDepth(for: depth, with: blended)
+            }
         }
 }

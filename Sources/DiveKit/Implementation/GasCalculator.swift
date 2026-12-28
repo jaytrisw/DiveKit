@@ -62,11 +62,14 @@ extension GasCalculator: GasCalculating {
     public func partialPressure<Gas: GasRepresentable>(
         of fractionalPressure: FractionalPressure<Gas>,
         at depth: Depth) throws(DiveKit.Error) -> Calculation<PartialPressure<Gas>> {
-            try partialPressure(
-                of: fractionalPressure,
-                at: depth,
-                with: configuration,
-                .from(self))
+            let callSite: CallSite = .from(self)
+            return try Log.standard.calculation(callSite, configuration, [fractionalPressure, depth]) { () throws(DiveKit.Error) in
+                try partialPressure(
+                    of: fractionalPressure,
+                    at: depth,
+                    with: configuration,
+                    callSite)
+            }
         }
 
     /// Calculates the best enriched air blend for a target partial pressure at depth.
@@ -98,25 +101,27 @@ extension GasCalculator: GasCalculating {
         for depth: Depth,
         partialPressure: PartialPressure<Oxygen>) throws(DiveKit.Error) -> Calculation<Blend<Blended>> {
             let callSite: CallSite = .from(self)
-            return try depth
-                .validatedFiniteNonNegative(callSite)
-                .map { (_: Depth) throws(DiveKit.Error) in
-                    try partialPressure
-                        .validatedFiniteNonNegative(callSite)
-                        .validate(using: .greater(than: 0)) { .range(.lowerBound($0.value, 0), callSite) }
-                }
-                .map { (_: PartialPressure<Oxygen>) throws(DiveKit.Error) in
-                    try configuration.atmospheresAbsolute(at: depth, callSite)
-                }
-                .map { partialPressure.value / $0.result.value }
-                .map { min($0, .one) }
-                // Nudge up by a relative 1e-12 so an exact percent survives truncation:
-                // 1.45 / 5 * 100 is 28.999999999999996, which would otherwise give 0.28.
-                .map { ($0 * 100 * (1 + 1e-12)).rounded(.down) / 100 }
-                .validate(using: .greater(than: 0)) { .range(.lowerBound($0, 0), callSite) }
-                .map { (fraction: Double) throws(DiveKit.Error) in
-                    try .blend(.enrichedAir(fraction), configuration: configuration)
-                }
+            return try Log.standard.calculation(callSite, configuration, [depth, partialPressure]) { () throws(DiveKit.Error) in
+                try depth
+                    .validatedFiniteNonNegative(callSite)
+                    .map { (_: Depth) throws(DiveKit.Error) in
+                        try partialPressure
+                            .validatedFiniteNonNegative(callSite)
+                            .validate(using: .greater(than: 0)) { .range(.lowerBound($0.value, 0), callSite) }
+                    }
+                    .map { (_: PartialPressure<Oxygen>) throws(DiveKit.Error) in
+                        try configuration.atmospheresAbsolute(at: depth, callSite)
+                    }
+                    .map { partialPressure.value / $0.result.value }
+                    .map { min($0, .one) }
+                    // Nudge up by a relative 1e-12 so an exact percent survives truncation:
+                    // 1.45 / 5 * 100 is 28.999999999999996, which would otherwise give 0.28.
+                    .map { ($0 * 100 * (1 + 1e-12)).rounded(.down) / 100 }
+                    .validate(using: .greater(than: 0)) { .range(.lowerBound($0, 0), callSite) }
+                    .map { (fraction: Double) throws(DiveKit.Error) in
+                        try .blend(.enrichedAir(fraction), configuration: configuration)
+                    }
+            }
         }
 
     /// Calculates the equivalent air depth (EAD).
@@ -147,17 +152,19 @@ extension GasCalculator: GasCalculating {
         for depth: Depth,
         with blend: Blend<Blended>) throws(DiveKit.Error) -> Calculation<DecimalResult<Depth>> {
             let callSite: CallSite = .from(self)
-            let increase = try configuration.pressureIncrease(callSite)
-            return try depth
-                .validatedFiniteNonNegative(callSite)
-                .map { $0.value + increase }
-                .with { () throws(DiveKit.Error) in
-                    try blend.fractionalPressure(of: .nitrogen).value / Blend.air.fractionalPressure(of: .nitrogen).value
-                }
-                .map { $0.first * $0.second }
-                .validatedFinite(callSite)
-                .map { $0 - increase }
-                .map { .decimal($0, unit: \.depth, from: configuration) }
+            return try Log.standard.calculation(callSite, configuration, [depth, blend]) { () throws(DiveKit.Error) in
+                let increase = try configuration.pressureIncrease(callSite)
+                return try depth
+                    .validatedFiniteNonNegative(callSite)
+                    .map { $0.value + increase }
+                    .with { () throws(DiveKit.Error) in
+                        try blend.fractionalPressure(of: .nitrogen).value / Blend.air.fractionalPressure(of: .nitrogen).value
+                    }
+                    .map { $0.first * $0.second }
+                    .validatedFinite(callSite)
+                    .map { $0 - increase }
+                    .map { .decimal($0, unit: \.depth, from: configuration) }
+            }
         }
 
     /// Calculates the maximum operating depth (MOD) for a gas mixture.
@@ -186,7 +193,10 @@ extension GasCalculator: GasCalculating {
     public func maximumOperatingDepth(
         for partialPressure: PartialPressure<Oxygen>,
         in blend: Blend<Blended>) throws(DiveKit.Error) -> Calculation<DecimalResult<Depth>> {
-            try maximumOperatingDepth(for: partialPressure, in: blend, .from(self))
+            let callSite: CallSite = .from(self)
+            return try Log.standard.calculation(callSite, configuration, [partialPressure, blend]) { () throws(DiveKit.Error) in
+                try maximumOperatingDepth(for: partialPressure, in: blend, callSite)
+            }
         }
 
     /// Calculates the partial pressure of a gas in a blend at depth.
@@ -212,12 +222,15 @@ extension GasCalculator: GasCalculating {
         of gas: Gas,
         in blend: Blend<Blended>,
         at depth: Depth) throws(DiveKit.Error) -> Calculation<PartialPressure<Gas>> {
-            try partialPressure(
-                of: gas,
-                in: blend,
-                at: depth,
-                with: configuration,
-                .from(self))
+            let callSite: CallSite = .from(self)
+            return try Log.standard.calculation(callSite, configuration, [AnyGas(gas), blend, depth]) { () throws(DiveKit.Error) in
+                try partialPressure(
+                    of: gas,
+                    in: blend,
+                    at: depth,
+                    with: configuration,
+                    callSite)
+            }
         }
 
     /// Calculates surface air consumption (SAC) from start and end pressures.
@@ -252,21 +265,23 @@ extension GasCalculator: GasCalculating {
         start startGas: Pressure,
         end endGas: Pressure) throws(DiveKit.Error) -> Calculation<DecimalResult<Rate<Pressure>>> {
             let callSite: CallSite = .from(self)
-            return try startGas
-                .validatedFiniteNonNegative(callSite)
-                .with { () throws(DiveKit.Error) in
-                    try endGas
-                        .validatedFiniteNonNegative(callSite)
-                }
-                .map { $0.first.value - $0.second.value }
-                .map { (consumedPressure: Double) throws(DiveKit.Error) in
-                    try surfaceAirConsumption(
-                        at: depth,
-                        for: minutes,
-                        consuming: .init(consumedPressure),
-                        with: configuration,
-                        callSite)
-                }
+            return try Log.standard.calculation(callSite, configuration, [depth, minutes, startGas, endGas]) { () throws(DiveKit.Error) in
+                try startGas
+                    .validatedFiniteNonNegative(callSite)
+                    .with { () throws(DiveKit.Error) in
+                        try endGas
+                            .validatedFiniteNonNegative(callSite)
+                    }
+                    .map { $0.first.value - $0.second.value }
+                    .map { (consumedPressure: Double) throws(DiveKit.Error) in
+                        try surfaceAirConsumption(
+                            at: depth,
+                            for: minutes,
+                            consuming: .init(consumedPressure),
+                            with: configuration,
+                            callSite)
+                    }
+            }
         }
 
     /// Calculates respiratory minute volume (RMV).
@@ -306,25 +321,27 @@ extension GasCalculator: GasCalculating {
         consuming gasConsumed: Pressure,
         with tank: Tank) throws(DiveKit.Error) -> Calculation<DecimalResult<Rate<Volume>>> {
             let callSite: CallSite = .from(self)
-            return try tank.size.volume
-                .validatedFinite(callSite)
-                .validate(using: .nonNegative, orThrow: { .tank(.volume($0, tank), callSite) })
-                .map { (_: Volume) throws(DiveKit.Error) in
-                    try tank.size.ratedPressure
-                        .validatedFinite(callSite)
-                        .validate(using: .greater(than: 0), orThrow: { .tank(.ratedPressure($0, tank), callSite) })
-                }
-                .map { (_: Pressure) throws(DiveKit.Error) in
-                    try surfaceAirConsumption(
-                        at: depth,
-                        for: minutes,
-                        consuming: gasConsumed,
-                        with: configuration,
-                        callSite)
-                }
-                .map { $0.result.value * tank.size.conversionFactor(for: configuration.units) }
-                .validatedFinite(callSite)
-                .map { .decimal($0, unit: .perMinute(configuration.units.volume), configuration: configuration) }
+            return try Log.standard.calculation(callSite, configuration, [depth, minutes, gasConsumed, tank]) { () throws(DiveKit.Error) in
+                try tank.size.volume
+                    .validatedFinite(callSite)
+                    .validate(using: .nonNegative, orThrow: { .tank(.volume($0, tank), callSite) })
+                    .map { (_: Volume) throws(DiveKit.Error) in
+                        try tank.size.ratedPressure
+                            .validatedFinite(callSite)
+                            .validate(using: .greater(than: 0), orThrow: { .tank(.ratedPressure($0, tank), callSite) })
+                    }
+                    .map { (_: Pressure) throws(DiveKit.Error) in
+                        try surfaceAirConsumption(
+                            at: depth,
+                            for: minutes,
+                            consuming: gasConsumed,
+                            with: configuration,
+                            callSite)
+                    }
+                    .map { $0.result.value * tank.size.conversionFactor(for: configuration.units) }
+                    .validatedFinite(callSite)
+                    .map { .decimal($0, unit: .perMinute(configuration.units.volume), configuration: configuration) }
+            }
         }
 }
 

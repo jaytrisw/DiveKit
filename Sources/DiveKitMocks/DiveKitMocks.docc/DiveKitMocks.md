@@ -85,6 +85,14 @@ let string = Localization.standard.withResolver(mock.resolver) {
 verify(mock).resolve(arguments: .value([30])).called(.once)
 ```
 
+### Test a Logger
+
+DiveKit creates the entries that a `Log.Logger` receives. Use `Log.Entry.mock(level:callSite:message:)` to create one in a test:
+
+```swift
+logger.log(.mock(level: .error, message: "threw negative depth -1.0"))
+```
+
 ### Mock an Experimental API
 
 The mocks of DiveKit's experimental APIs need the same opt-in as the APIs themselves:

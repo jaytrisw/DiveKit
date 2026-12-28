@@ -3,7 +3,13 @@ import Foundation
 public extension Error {
     /// Payloads for blend validation errors.
     ///
+    /// Later releases can add cases, so a `switch` over a payload needs an
+    /// `@unknown default` case.
+    ///
     /// - Since: 1.0.0
+    #if hasAttribute(nonexhaustive) // Swift 6.2.3
+    @nonexhaustive
+    #endif
     enum Blend: Sendable {
         /// The blend's total fractional pressure did not satisfy the expected invariant.
         ///

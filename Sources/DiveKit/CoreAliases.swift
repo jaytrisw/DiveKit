@@ -47,6 +47,8 @@ public typealias GradientFactors = DiveKitCore.GradientFactors
 @_spi(Experimental) @_documentation(visibility: private)
 public typealias Helium = DiveKitCore.Helium
 @_documentation(visibility: private)
+public typealias Log = DiveKitCore.Log
+@_documentation(visibility: private)
 public typealias Mass = DiveKitCore.Mass
 @_documentation(visibility: private)
 public typealias Metabolism = DiveKitCore.Metabolism

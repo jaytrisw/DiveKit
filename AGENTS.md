@@ -53,6 +53,11 @@ for it in `Sources/DiveKit/CoreAliases.swift`. Do the same for a `DiveKitLocaliz
   payload cases, stay plain `public`, because clients cannot SPI-import `DiveKitCore` and so could
   not name them.
 - Throwing APIs use typed throws, `throws(Error)`, and attach a `CallSite`.
+- Every public calculator method logs one entry for each call. Put its body in
+  `Log.standard.calculation` and pass the inputs in the order of the parameters. A method that only
+  validates its input and forwards to another calculator method uses `Log.standard.failure` for the
+  validation. Give a new input or result type a `LogDescribable` conformance, and add both a success
+  and a failure to `LoggedCall` in the tests.
 - Validate finiteness before sign or range. Reuse the validators in
   `Sources/DiveKitInternal/Validator` instead of writing ad hoc checks.
 
@@ -89,10 +94,13 @@ A new payload case, such as `Error.Gas.unmodeled`, touches all of these:
 4. `Sources/DiveKitLocalization/Resources/Localizable.xcstrings`, with a `comment` that tells
    translators when the text appears and what its diving terms and placeholders mean. On macOS,
    `LocalizationCatalogSourceTests` fails if a key from step 2 is missing here or has no comment.
-5. `Sources/DiveKit/DiveKit.docc/Errors.md`, when the category's description no longer covers it.
+5. `Sources/DiveKitInternal/Log/Error+LogDescribable.swift`, with the text for log messages, and its
+   expected text in `LogDescriptionTests`.
+6. `Sources/DiveKit/DiveKit.docc/Errors.md`, when the category's description no longer covers it.
 
 A new category also needs a case in `Sources/DiveKitCore/Error/Error.swift`, a branch in
-`Error.localizationValue` (in the step 3 file), and an entry in the `Errors.md` category list.
+`Error.localizationValue` (in the step 3 file), and an entry in the `Errors.md` category list. Mark
+its payload enum `@nonexhaustive`, as the others are, so that a later case does not break clients.
 
 ## Swift Style
 

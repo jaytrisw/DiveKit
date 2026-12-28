@@ -3,7 +3,13 @@ import Foundation
 public extension Error {
     /// Payloads for gas validation errors.
     ///
+    /// Later releases can add cases, so a `switch` over a payload needs an
+    /// `@unknown default` case.
+    ///
     /// - Since: 1.0.0
+    #if hasAttribute(nonexhaustive) // Swift 6.2.3
+    @nonexhaustive
+    #endif
     enum Gas: Sendable {
         /// A metabolic gas was provided where only an inert gas is valid.
         ///
