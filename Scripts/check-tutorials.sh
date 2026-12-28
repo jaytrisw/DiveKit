@@ -82,7 +82,7 @@ for snapshot in "${snapshots[@]}"; do
 done
 
 cat > "$WORK_DIR/Package.swift" <<MANIFEST
-// swift-tools-version: 6.2
+// swift-tools-version: 6.3
 import PackageDescription
 
 let executables = [
