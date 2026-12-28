@@ -1,7 +1,7 @@
 # Agent Instructions
 
 DiveKit is a Swift package of dive-planning calculations: gas blends, partial pressures, buoyancy,
-tank math, and an experimental decompression model. It targets Swift 6.2, macOS 13, and iOS 16.
+tank math, and an experimental decompression model. It targets Swift 6.3, macOS 13, and iOS 16.
 
 ## Working With the User
 
